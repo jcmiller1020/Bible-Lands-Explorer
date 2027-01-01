@@ -1,9 +1,14 @@
+# Turns elevation tiles into the map's height and color files.
+# Usage: python3 tools/terrain.py tiles/ public/data/ [detail] [holy|world]
+# detail 1 is the original map; 2 (the default) has twice as many points each way.
 import math, os, sys, json, heapq
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
 from scipy import ndimage
 
 TILES, OUT = sys.argv[1], sys.argv[2]
+D = int(sys.argv[3]) if len(sys.argv) > 3 else 2   # detail; blurs and widths in pixels are multiplied by it
+ONLY = sys.argv[4] if len(sys.argv) > 4 else None
 os.makedirs(OUT, exist_ok=True)
 
 def tx(lon, z): return (np.asarray(lon) + 180) / 360 * 2**z
@@ -27,6 +32,17 @@ def sample(M, x0, y0, z, lons, lats):
     px = tx(LON, z) * 256 - x0 * 256 - 0.5
     py = ty(LAT, z) * 256 - y0 * 256 - 0.5
     return ndimage.map_coordinates(M, [py, px], order=1, mode="nearest")
+
+# Flaws in the source data, bridged from the rows above and below: (lat north, lat south, lon west, lon east)
+FLAWS = [(29.052, 29.012, 35.98, 37.02)]   # a false trench along 29.03 N, about 400 m deep
+
+def patch(M, x0, y0, z):
+    for n, s, w, e in FLAWS:
+        r0, r1 = int(ty(n, z) * 256) - y0 * 256, int(math.ceil(ty(s, z) * 256)) - y0 * 256
+        c0, c1 = int(tx(w, z) * 256) - x0 * 256, int(tx(e, z) * 256) - x0 * 256
+        if r0 < 0 or c0 < 0 or r1 >= M.shape[0] or c1 >= M.shape[1]: continue
+        t = np.linspace(0, 1, r1 - r0 + 1)[:, None]
+        M[r0:r1 + 1, c0:c1] = M[r0, c0:c1] * (1 - t) + M[r1, c0:c1] * t
 
 def smoothstep(a, b, x):
     t = np.clip((x - a) / (b - a), 0, 1)
@@ -78,6 +94,7 @@ def noise(shape, seed, scales=(8, 32, 96)):
     rng = np.random.default_rng(seed)
     out = np.zeros(shape, np.float32)
     for i, s in enumerate(scales):
+        s *= D
         small = rng.random((max(2, shape[0] // s), max(2, shape[1] // s))).astype(np.float32)
         img = Image.fromarray((small * 255).astype(np.uint8)).resize((shape[1], shape[0]), Image.BICUBIC)
         out += (np.asarray(img, np.float32) / 255 - 0.5) / (i + 1)
@@ -137,9 +154,15 @@ HILL_SKY = np.array([1, 1, 1], np.float32)
 
 def build(name, lon0, lon1, lat0, lat1, z, tex_step, grid_step, lakes, rivers, model):
     M, x0, y0 = mosaic(lon0, lon1, lat0, lat1, z)
+    if D > 1: patch(M, x0, y0, z)
     tl = np.arange(lon0, lon1 + 1e-9, tex_step); tb = np.arange(lat1, lat0 - 1e-9, -tex_step)
     h = sample(M, x0, y0, z, tl, tb)
     LON, LAT = np.meshgrid(tl, tb)
+    sea_z = model.get("sea_z", z)
+    if sea_z != z:  # the finest tiles say 0 for open sea, so take depths from coarser ones
+        C, cx, cy = mosaic(lon0, lon1, lat0, lat1, sea_z)
+        hc = sample(C, cx, cy, sea_z, tl, tb)
+        h = np.where((h <= 0.5) & (hc < 0), hc, h)
     latm = (lat0 + lat1) / 2
     kmx = 111.32 * math.cos(math.radians(latm)); kmy = 110.57
     dx, dy = tex_step * kmx * 1000, tex_step * kmy * 1000
@@ -147,11 +170,13 @@ def build(name, lon0, lon1, lat0, lat1, z, tex_step, grid_step, lakes, rivers, m
     lake = lake_mask(LON, LAT, h, lakes)
     water = sea | lake
     shade, slope = hillshade(np.where(sea, 0, h), dx, dy, z=model.get("hz", 1.0))
+    if D > 1:  # judge rockiness on the broad slope, or every small bump would be painted as bare rock
+        slope = hillshade(ndimage.gaussian_filter(np.where(sea, 0, h), D / 2), dx, dy, z=model.get("hz", 1.0))[1]
     col, extra = model["color"](LON, LAT, h, slope, sea, dx, dy, kmx, kmy)
     shade_f = 0.30 + 0.95 * shade
     rgb = col * shade_f[..., None]
     # water
-    depth = np.clip(-ndimage.gaussian_filter(np.where(water, h, 0), 4) / 900, 0, 1)
+    depth = np.clip(-ndimage.gaussian_filter(np.where(water, h, 0), 4 * D) / 900, 0, 1)
     wcol = lerpc((104, 162, 176), (38, 84, 118), depth)
     shallow = ndimage.distance_transform_edt(~water & True) if False else None
     rgb[water] = wcol[water]
@@ -186,7 +211,9 @@ def build(name, lon0, lon1, lat0, lat1, z, tex_step, grid_step, lakes, rivers, m
         else:
             a, b, c, d = L["bbox"]; box = (GLAT >= a) & (GLAT <= b) & (GLON >= c) & (GLON <= d)
         gh = np.where(glake & box, lvl, gh)
-    gh.astype("<i2").tofile(os.path.join(OUT, f"{name}_h.bin"))
+    # heights go in a PNG: meters + 32768, high byte in red, low byte in green (see loadTerrain in src/app.js)
+    u = (gh.astype("<i2").astype(np.int32) + 32768).astype(np.uint16)
+    Image.fromarray(np.dstack([u >> 8, u & 255, np.zeros_like(u)]).astype(np.uint8)).save(os.path.join(OUT, f"{name}_h.png"), optimize=True)
     meta = dict(lon0=float(lon0), lon1=float(gl[-1]), lat0=float(gb[-1]), lat1=float(lat1),
                 w=len(gl), h=len(gb), texW=img.width, texH=img.height, kmx=kmx, kmy=kmy)
     print(name, json.dumps(meta), "tex", img.size, "min/max", float(gh.min()), float(gh.max()))
@@ -202,7 +229,7 @@ def holy_color(LON, LAT, h, slope, sea, dx, dy, kmx, kmy):
     # shift so window looks west only
     shift = win // 2
     maxw = np.concatenate([np.repeat(maxw[:, :1], shift, axis=1), maxw[:, :-shift]], axis=1)
-    drop = ndimage.gaussian_filter(np.maximum(0, maxw - hl), 6)
+    drop = ndimage.gaussian_filter(np.maximum(0, maxw - hl), 6 * D)
     shadow = 0.25 + 0.75 * np.exp(-np.maximum(0, drop - 150) / 400)
     base = np.interp(LAT, [29.5, 30.5, 31.0, 31.3, 31.6, 32.0, 32.5, 33.0, 33.4],
                           [15, 40, 90, 220, 420, 540, 640, 760, 880])
@@ -210,7 +237,7 @@ def holy_color(LON, LAT, h, slope, sea, dx, dy, kmx, kmy):
     east = np.clip(1 - (LON - 35.75) / 0.5, 0.12, 1) ** 1.5
     # north-east (Bashan/Hermon) gets more rain than pure longitude decay implies
     east = np.maximum(east, smoothstep(32.6, 33.4, LAT) * 0.45)
-    rain = ndimage.gaussian_filter(base * oro * shadow * east, 2)
+    rain = ndimage.gaussian_filter(base * oro * shadow * east, 2 * D)
     seadist = ndimage.distance_transform_edt(~sea, sampling=(dy / 1000, dx / 1000))
     n = noise(h.shape, 7)
     veg = smoothstep(90, 620, rain * (1 + 0.18 * n))
@@ -238,7 +265,7 @@ def holy_color(LON, LAT, h, slope, sea, dx, dy, kmx, kmy):
     yarmuk_box = (LON > 35.55) & (LON < 36.1) & (LAT > 32.6) & (LAT < 32.82)
     jabbok_box = (LON > 35.53) & (LON < 35.95) & (LAT > 32.0) & (LAT < 32.35)
     rivers = ((area > np.where(LAT > 32.88, 700, 2500)) & jordan_box) | ((area > 1500) & yarmuk_box) | ((area > 900) & jabbok_box)
-    rivers = ndimage.binary_dilation(rivers, iterations=1)
+    rivers = ndimage.binary_dilation(rivers, iterations=D)
     # green ribbon along the Jordan ("the thicket of the Jordan", Jer 12:5)
     rd = ndimage.distance_transform_edt(~rivers, sampling=(dy / 1000, dx / 1000))
     ribbon = np.exp(-rd / 1.2) * 0.75
@@ -288,7 +315,7 @@ def world_color(LON, LAT, h, slope, sea, dx, dy, kmx, kmy):
     c = c * (1 - irrig[..., None]) + np.array((96, 124, 58)) * irrig[..., None]
     snow = smoothstep(2900, 3800, hl)
     c = c * (1 - snow[..., None]) + np.array((240, 240, 236)) * snow[..., None]
-    rivers = ndimage.binary_dilation(rm, iterations=1)
+    rivers = ndimage.binary_dilation(rm, iterations=D)
     return c.astype(np.float32), dict(rivers=rivers)
 
 HOLY_LAKES = [
@@ -303,8 +330,13 @@ WORLD_LAKES = HOLY_LAKES[:2] + [
     dict(bbox=(38.4, 39.2, 33.0, 33.7), level=907, surface=905),     # Tuz
 ]
 
-holy = build("holy", 34.0, 36.8, 29.45, 33.65, 10, 0.0025, 0.01, HOLY_LAKES, None,
-             dict(color=holy_color, hz=2.2, sea=dict(seed_thr=-3, flood_thr=0.5)))
-world = build("world", 10.5, 50.5, 23.5, 43.5, 6, 0.02, 0.1, WORLD_LAKES, None,
-              dict(color=world_color, hz=4.0, sea=dict(seed_thr=-30, flood_thr=-1.0)))
-json.dump(dict(holy=holy, world=world), open(os.path.join(OUT, "meta.json"), "w"), indent=1)
+Z = 0 if D == 1 else 1   # finer tiles for the finer maps
+MAPS = dict(
+    holy=lambda: build("holy", 34.0, 36.8, 29.45, 33.65, 10 + Z, 0.0025 / D, 0.01 / D, HOLY_LAKES, None,
+                       dict(color=holy_color, hz=2.2, sea_z=10, sea=dict(seed_thr=-3, flood_thr=0.5))),
+    world=lambda: build("world", 10.5, 50.5, 23.5, 43.5, 6 + 2 * Z, 0.02 / D, 0.1 / D, WORLD_LAKES, None,
+                        dict(color=world_color, hz=4.0, sea=dict(seed_thr=-30, flood_thr=-1.0))))
+mp = os.path.join(OUT, "meta.json")
+meta = json.load(open(mp)) if ONLY and os.path.exists(mp) else {}
+for name in ([ONLY] if ONLY else MAPS): meta[name] = MAPS[name]()
+json.dump(meta, open(mp, "w"), indent=1)

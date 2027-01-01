@@ -20,7 +20,9 @@ def get(t):
     urllib.request.urlretrieve(URL.format(z=z, x=x, y=y), p)
 
 os.makedirs(OUT, exist_ok=True)
-jobs = tiles(33.9, 36.9, 29.35, 33.75, 10) + tiles(10.4, 50.6, 23.4, 43.6, 6)
+HOLY, WORLD = (33.9, 36.9, 29.35, 33.75), (10.4, 50.6, 23.4, 43.6)
+# zooms 11 and 8 make the map; 10 also gives the sea depths; 10 and 6 alone make the original, coarser map
+jobs = tiles(*HOLY, 11) + tiles(*WORLD, 8) + tiles(*HOLY, 10) + tiles(*WORLD, 6)
 with cf.ThreadPoolExecutor(12) as ex:
     list(ex.map(get, jobs))
 print(len(jobs), "tiles")
