@@ -21,8 +21,8 @@ def get(t):
 
 os.makedirs(OUT, exist_ok=True)
 HOLY, WORLD = (33.9, 36.9, 29.35, 33.75), (10.4, 50.6, 23.4, 43.6)
-# zooms 11 and 8 make the map; 10 also gives the sea depths; 10 and 6 alone make the original, coarser map
-jobs = tiles(*HOLY, 11) + tiles(*WORLD, 8) + tiles(*HOLY, 10) + tiles(*WORLD, 6)
+# zooms 12 and 9 make the zoomed-in squares (tools/detail.py); 11 and 8 make the map; 10 also gives the sea depths; 10 and 6 alone make the original, coarser map
+jobs = tiles(*HOLY, 11) + tiles(*WORLD, 8) + tiles(*HOLY, 10) + tiles(*WORLD, 6) + tiles(*HOLY, 12) + tiles(*WORLD, 9)
 with cf.ThreadPoolExecutor(12) as ex:
     list(ex.map(get, jobs))
 print(len(jobs), "tiles")

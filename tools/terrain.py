@@ -6,9 +6,10 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
 from scipy import ndimage
 
-TILES, OUT = sys.argv[1], sys.argv[2]
-D = int(sys.argv[3]) if len(sys.argv) > 3 else 2   # detail; blurs and widths in pixels are multiplied by it
-ONLY = sys.argv[4] if len(sys.argv) > 4 else None
+ARGS = sys.argv if __name__ == "__main__" else ["", sys.argv[1], "."]   # tools/detail.py borrows the functions below
+TILES, OUT = ARGS[1], ARGS[2]
+D = int(ARGS[3]) if len(ARGS) > 3 else 2   # detail; blurs and widths in pixels are multiplied by it
+ONLY = ARGS[4] if len(ARGS) > 4 else None
 os.makedirs(OUT, exist_ok=True)
 
 def tx(lon, z): return (np.asarray(lon) + 180) / 360 * 2**z
@@ -173,6 +174,9 @@ def build(name, lon0, lon1, lat0, lat1, z, tex_step, grid_step, lakes, rivers, m
     if D > 1:  # judge rockiness on the broad slope, or every small bump would be painted as bare rock
         slope = hillshade(ndimage.gaussian_filter(np.where(sea, 0, h), D / 2), dx, dy, z=model.get("hz", 1.0))[1]
     col, extra = model["color"](LON, LAT, h, slope, sea, dx, dy, kmx, kmy)
+    if os.environ.get("KEEP"):  # tools/detail.py builds the zoomed-in squares from these
+        none = np.zeros(sea.shape, bool); rv = extra.get("rivers"); rv = none if rv is None else rv
+        np.savez(os.path.join(os.environ["KEEP"], name + ".npz"), col=np.clip(col, 0, 255).astype(np.uint8), sea=sea, lake=lake, rivers=rv, depth=np.clip(-ndimage.gaussian_filter(np.where(water, h, 0), 4 * D) / 900, 0, 1).astype(np.float32))
     shade_f = 0.30 + 0.95 * shade
     rgb = col * shade_f[..., None]
     # water
@@ -336,7 +340,8 @@ MAPS = dict(
                        dict(color=holy_color, hz=2.2, sea_z=10, sea=dict(seed_thr=-3, flood_thr=0.5))),
     world=lambda: build("world", 10.5, 50.5, 23.5, 43.5, 6 + 2 * Z, 0.02 / D, 0.1 / D, WORLD_LAKES, None,
                         dict(color=world_color, hz=4.0, sea=dict(seed_thr=-30, flood_thr=-1.0))))
-mp = os.path.join(OUT, "meta.json")
-meta = json.load(open(mp)) if ONLY and os.path.exists(mp) else {}
-for name in ([ONLY] if ONLY else MAPS): meta[name] = MAPS[name]()
-json.dump(meta, open(mp, "w"), indent=1)
+if __name__ == "__main__":
+    mp = os.path.join(OUT, "meta.json")
+    meta = json.load(open(mp)) if ONLY and os.path.exists(mp) else {}
+    for name in ([ONLY] if ONLY else MAPS): meta[name] = MAPS[name]()
+    json.dump(meta, open(mp, "w"), indent=1)

@@ -45,6 +45,7 @@ index.html        the page: layout and styles; it starts src/app.js
 src/
   app.js          the map: terrain, markers, side panel, search, tours, narration playback
   scene.js        the street-level towns: every town style, the people, walking and flying
+  detail.js       loads sharper squares of the map when you zoom in
   gfx.js          the look of the towns: stone and plaster textures, sky, light, shadows
   audio.js        the background music, made in the browser as it plays
   content.js      all the text: periods, stops, places, languages, artifacts
@@ -110,7 +111,7 @@ If you change any narrated text, tour text or a person's line, that line needs r
 
 ### Remaking the terrain
 
-`python3 tools/fetch_tiles.py tiles/` downloads the elevation tiles, and `python3 tools/terrain.py tiles/ public/data/` turns them into the height and color files in `public/data/`. It needs `pip install numpy scipy pillow`. You only need this to change the map area or its look. To change how sharp the map is, add a detail number to the second command: 2 is the current map, 1 is the original, coarser one. Higher detail means a bigger download and more work for a phone.
+`python3 tools/fetch_tiles.py tiles/` downloads the elevation tiles, and `python3 tools/terrain.py tiles/ public/data/` turns them into the height and color files in `public/data/`. It needs `pip install numpy scipy pillow`. You only need this to change the map area or its look. To change how sharp the map is, add a detail number to the second command: 2 is the current map, 1 is the original, coarser one. The sharper squares you see when zoomed in (`public/data/detail/`) come from `tools/detail.py`; the two commands are at the top of that file. Higher detail means a bigger download and more work for a phone.
 
 ## Credits
 

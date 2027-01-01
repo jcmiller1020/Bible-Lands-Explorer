@@ -5,6 +5,7 @@ import './sources.js';
 import * as THREE from 'three';
 import { MapControls } from 'three/addons/controls/MapControls.js';
 import { createTown, STYLE_NAMES } from './scene.js';
+import { addDetail } from './detail.js';
 import { Music, PERIOD_MUSIC, SCENE_MUSIC } from './audio.js';
 
 const B = window.BLE;
@@ -94,6 +95,7 @@ async function loadTerrain(key, meta, weight, base) {
     skGeo.attributes.position.needsUpdate = true; skGeo.computeBoundingSphere();
   };
   t.apply(BASE_EXAG[key]);
+  t.detail = addDetail(t, key === 'world' ? -5 : -430, matchMedia('(pointer: coarse)').matches ? 8 : 14, tex.anisotropy); // fewer sharp squares at once on phones
   return t;
 }
 function xz(t, lat, lon) { return [(lon - t.lonc) * t.m.kmx, -(lat - t.latc) * t.m.kmy]; }
@@ -567,6 +569,7 @@ function loop(now) {
     if (document.body.classList.contains('starting')) { const a = now * 0.00003; const d = 2600; controls.target.set(300, 0, 80); map.camera.position.set(300 + Math.sin(a) * d * 0.6, d * 0.55, 80 + Math.cos(a) * d * 0.6); map.camera.lookAt(controls.target); }
     else { stepFly(dt); controls.update(); }
     const d = map.camera.position.distanceTo(controls.target);
+    for (const k in map.terr) map.terr[k].detail(controls.target, map.camera.position, d);
     map.camera.near = Math.max(0.05, d * 0.004); map.camera.far = d * 12 + 500; viewOffset(); map.camera.updateProjectionMatrix();
     map.scene.fog.near = d * 1.4; map.scene.fog.far = d * 5 + (S.view === 'world' ? 800 : 120);
     renderer.shadowMap.enabled = false;
