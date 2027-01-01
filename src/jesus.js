@@ -84,13 +84,66 @@ export const PLACES = {
       { name: 'Disciple', at: [103, -144.2], look: ANDREW, words: [['Teacher, look! What massive stones! What impressive buildings!', 'Mark 13:1, said on leaving the Temple']] },
       { name: 'Scribe', at: [99, -153.6], look: man('#efe8d6', '#3e5b7a', { head: 'turban', hairColor: '#8d867c', beardLength: 0.06 }), words: [['Which command is the most important of all?', 'Mark 12:28']] },
     ],
+    also: [ // not Gospel quotations: lines written for this page from what the sources say each group taught (see src/sources.js)
+      { name: 'Pharisee', at: [80, -119], toward: [81.6, -116.4], look: man('#efe8d6', '#3e5b7a', { head: 'turban', tassels: 0.13, beardLength: 0.05 }), lines: ['The dead will rise. Daniel wrote that many who sleep in the dust will awake, some to everlasting life.', 'God rules over everything, and still each of us must choose to do right.'], notes: ['Dan 12:2; Acts 23:6-8; Josephus, Antiquities 18.14: Pharisees believed in life after death and the resurrection.', 'Josephus, Jewish War 2.162-163: Pharisees held that God governs all things, yet people act freely.'] },
+      { name: 'Sadducee', at: [81.6, -116.4], toward: [80, -119], look: man('#f4f0e4', '#8e3b2e', { head: 'turban', headColor: '#f4f0e4', hairColor: '#8d867c', beardLength: 0.03, long: true }), lines: ['Show me the resurrection in the books of Moses. When a man dies, his soul dies with him.', 'Suppose seven brothers each married the same widow, one after another. If the dead rise, whose wife will she be?'], notes: ['Acts 23:8; Josephus, Antiquities 18.16. Jesus answers the Sadducees from the book of Moses in Mark 12:26-27.', 'Mark 12:18-23: the question the Sadducees brought to Jesus.'] },
+      { name: 'Pharisee', at: [88.5, -131], toward: [95, -140], look: man('#d9ccb2', '#5f6f7d', { head: 'scarf', tassels: 0.13 }), lines: ['We keep the written Law, and the traditions our fathers handed down to us. Wash your hands before you eat.', 'Give a tenth of everything, even the mint and the cumin from your garden.', 'Some of us have shared a table with the teacher from Galilee. Others say he breaks the Sabbath. We do not agree about him.'], notes: ['Mark 7:3-5; Josephus, Antiquities 13.297: Pharisees passed on rules from earlier generations.', 'Matt 23:23. Jesus says they kept this and neglected justice, mercy and faithfulness.', 'Luke 7:36; John 9:16: Pharisees were divided over Jesus.'] },
+      { name: 'Sadducee', at: [66, -128], toward: [70, -120], look: man('#f4f0e4', '#7a3f6d', { head: 'turban', headColor: '#f4f0e4', long: true }), lines: ['Only what is written is law. The customs the Pharisees have added do not bind us.', 'Do not blame fate when you do wrong. The choice is yours, and so is the guilt.'], notes: ['Josephus, Antiquities 13.297: Sadducees rejected the Pharisees\' traditions.', 'Josephus, Jewish War 2.164-165: Sadducees denied fate and stressed free choice.'] },
+      { name: 'Sadducee of a chief priest\'s family', at: [58, -104], toward: [62, -96], look: man('#f4f0e4', '#d2a24a', { head: 'turban', headColor: '#f4f0e4', hairColor: '#8d867c', beardLength: 0.05, long: true }), lines: ['Keep the offerings going and keep the crowds calm. If there is a riot, the Romans will punish us all.'], notes: ['Acts 5:17; John 11:47-48: the high priest\'s circle were Sadducees, and the leaders feared what Rome might do.'] },
+      { name: 'Nicodemus, a Pharisee', at: [93, -128], toward: [88.5, -131], look: man('#cbbfa8', '#22344a', { head: 'turban', hairColor: '#8d867c', beardLength: 0.06, tassels: 0.1 }), lines: ['Our law doesn’t judge a man before it hears from him and knows what he’s doing, does it?'], refs: ['John 7:51, spoken in the council'] },
+    ],
     crowd: [[97.6, -152], [96.4, -154.6], [99.6, -156.2], [95.6, -147], [97, -144.6], [100, -143.4]],
+  },
+  gethsemane: {
+    at: [-3, 0], face: -2.1, pose: 'pray', fixed: true, flow: true, from: [0.6, 4.2],
+    note: 'John places the long prayer just before they crossed the valley to this garden (John 18:1). The last two prayers are the ones Matthew records here.',
+    words: [
+      ['Father, the hour has come. Glorify your Son so that the Son may glorify you, since you gave him authority over all people, so that he may give eternal life to everyone you have given him. This is eternal life: that they may know you, the only true God, and the one you have sent—Jesus Christ. I have glorified you on the earth by completing the work you gave me to do. Now, Father, glorify me in your presence with that glory I had with you before the world existed.', 'John 17:1-5'],
+      ['I have revealed your name to the people you gave me from the world. They were yours, you gave them to me, and they have kept your word. Now they know that everything you have given me is from you, because I have given them the words you gave me. They have received them and have known for certain that I came from you. They have believed that you sent me. I pray for them. I am not praying for the world but for those you have given me, because they are yours. Everything I have is yours, and everything you have is mine, and I am glorified in them.', 'John 17:6-10'],
+      ['I am no longer in the world, but they are in the world, and I am coming to you. Holy Father, protect them by your name that you have given me, so that they may be one as we are one. While I was with them, I was protecting them by your name that you have given me. I guarded them and not one of them is lost, except the son of destruction, so that the Scripture may be fulfilled. Now I am coming to you, and I speak these things in the world so that they may have my joy completed in them.', 'John 17:11-13'],
+      ['I have given them your word. The world hated them because they are not of the world, just as I am not of the world. I am not praying that you take them out of the world but that you protect them from the evil one. They are not of the world, just as I am not of the world. Sanctify them by the truth; your word is truth. As you sent me into the world, I also have sent them into the world. I sanctify myself for them, so that they also may be sanctified by the truth.', 'John 17:14-19'],
+      ['I pray not only for these, but also for those who believe in me through their word. May they all be one, as you, Father, are in me and I am in you. May they also be in us, so that the world may believe you sent me. I have given them the glory you have given me, so that they may be one as we are one. I am in them and you are in me, so that they may be made completely one, that the world may know you have sent me and have loved them as you have loved me.', 'John 17:20-23'],
+      ['Father, I want those you have given me to be with me where I am, so that they will see my glory, which you have given me because you loved me before the world’s foundation. Righteous Father, the world has not known you. However, I have known you, and they have known that you sent me. I made your name known to them and will continue to make it known, so that the love you have loved me with may be in them and I may be in them.', 'John 17:24-26'],
+      ['My Father, if it is possible, let this cup pass from me. Yet not as I will, but as you will.', 'Matt 26:39, in the garden'],
+      ['My Father, if this cannot pass unless I drink it, your will be done.', 'Matt 26:42, the second time'],
+    ],
+    with: [], crowd: [],
+    // who is asleep: place, direction, looks, and how they rest. Peter, James and John are nearest; the others wait farther back.
+    asleep: [[6.75, 8.35, -2.5, PETER, 'slump'], [7.4, 4, 0.9, JAMES, 'lie'], [10, 6.6, 2.6, JOHN, 'lie'],
+      [11.4, 33.4, 0.4, ANDREW, 'lie'], [13.6, 35, 2.2, man('#8e3b2e', '#c9b79a'), 'lie'], [8.6, 36.4, -1, man('#3e5b7a', null), 'lie'], [15.6, 32.2, 1.2, man('#d9ccb2', '#7b6a57'), 'lie'], [6, 33.6, 2.9, man('#a68d6c', '#5f6f7d'), 'lie'], [11, 38.6, -2, man('#c9b79a', null), 'lie'], [17.4, 35.6, 0.2, man('#7b6a57', '#d9ccb2'), 'lie'], [5.9, 27.9, 0.6, man('#cbbfa8', '#8e3b2e'), 'slump']],
+  },
+  golgotha: {
+    at: [0, -7.83], face: 0, pose: 'cross', raise: 0.42, fixed: true, flow: true, from: [1.9, -1.7],
+    view: [0.3, -0.12], // camera turn and tilt, lower than usual because he is raised up
+    note: 'His last words are spread over the four Gospels. This order is the traditional one.',
+    words: [
+      ['Father, forgive them, because they do not know what they are doing.', 'Luke 23:34, missing from some early manuscripts'],
+      ['Truly I tell you, today you will be with me in paradise.', 'Luke 23:43, to the man crucified beside him'],
+      ['Woman, here is your son.', 'John 19:26, to his mother'],
+      ['Here is your mother.', 'John 19:27, to the disciple he loved'],
+      ['My God, my God, why have you abandoned me?', 'Mark 15:34, from Psalm 22:1'],
+      ['I’m thirsty.', 'John 19:28'],
+      ['It is finished.', 'John 19:30'],
+      ['Father, into your hands I entrust my spirit.', 'Luke 23:46, from Psalm 31:5'],
+    ],
+    with: [
+      { name: 'A man crucified beside him', at: [-4.55, -7.04], face: 0.3, raise: 0.42, pose: 'cross', look: man('#8c5e3c', null, { skin: '#8c5e3c', hairColor: '#1d140e', beardLength: 0.04 }), words: [['Aren’t you the Messiah? Save yourself and us!', 'Luke 23:39']] },
+      { name: 'The other man crucified with him', at: [4.55, -7.04], face: -0.3, raise: 0.42, pose: 'cross', look: man('#a9774f', null, { skin: '#a9774f', hairColor: '#3a281a' }), words: [['Don’t you even fear God, since you are undergoing the same punishment? We are punished justly, because we’re getting back what we deserve for the things we did, but this man has done nothing wrong.', 'Luke 23:40-41'], ['Jesus, remember me when you come into your kingdom.', 'Luke 23:42']] },
+      { name: 'The centurion', at: [4.4, -1.2], look: { robe: '#a8352a', head: 'helmet', crest: true, skin: '#b8865c', beard: false, cloak: null }, words: [['Truly this man was the Son of God!', 'Mark 15:39'], ['This man really was righteous!', 'Luke 23:47']] },
+      { name: 'Soldier', at: [9.4, -3.6], sit: true, face: 0.6, look: { robe: '#b23a2a', head: 'helmet', skin: '#b8865c', beard: false }, words: [['Let’s not tear it, but cast lots for it, to see who gets it.', 'John 19:24, over his seamless tunic'], ['If you are the king of the Jews, save yourself!', 'Luke 23:37']] },
+      { name: 'Chief priest', at: [7.6, 6.4], look: man('#f4f0e4', '#3e5b7a', { head: 'turban', headColor: '#f0eadb', hairColor: '#8d867c', beardLength: 0.06, long: true }), words: [['He saved others, but he cannot save himself! Let the Messiah, the King of Israel, come down now from the cross, so that we may see and believe.', 'Mark 15:31-32']] },
+      { name: 'Passerby', at: [-3.4, 11], look: man('#8e3b2e', '#c9b79a', { head: 'scarf' }), words: [['Ha! The one who would destroy the temple and rebuild it in three days, save yourself by coming down from the cross!', 'Mark 15:29-30']] },
+      { name: 'Bystander', at: [3.2, 8.6], look: man('#a68d6c', null, { head: 'cap' }), words: [['See, he’s calling for Elijah.', 'Mark 15:35']] },
+    ],
+    crowd: [[11.6, 8], [-7, 13], [6, 12]],
+    asleep: [], // the women and John, by name in the note beside them; nobody invents words for them
+    standing: [[-5.6, -1.6, { female: true, robe: '#3e5b7a', head: 'veil', headColor: '#d9ccb2', skin: '#a9774f', belt: '#22344a' }], [-4.6, -1, JOHN], [-7.2, -1.4, { female: true, robe: '#8e3b2e', head: 'veil', headColor: '#cbbfa8', skin: '#9b6a45' }, 'pray'], [-8.4, -0.4, { female: true, robe: '#a68d6c', head: 'veil', headColor: '#7a3b34', skin: '#a9774f' }], [-9.3, -1.6, { female: true, robe: '#7b6a57', head: 'veil', headColor: '#c9b79a', skin: '#b8865c' }], [8, -4.6, { robe: '#b23a2a', head: 'helmet', skin: '#a9774f', beard: false, sit: true }, 'sit'], [6.4, -0.2, { robe: '#b23a2a', head: 'helmet', skin: '#b8865c', beard: false, carry: 'spear' }]],
   },
 };
 
 // Houses and trees are scattered differently in each town, so slide the whole group to the nearest spot with nothing in the way.
 function clearSpot(W, p) {
-  if (!p) return null;
+  if (!p || p.fixed) return p || null;
   const all = [p.at, p.from, ...p.with.map(d => d.at), ...p.crowd];
   const hit = (x, z) => W.colliders.some(c => { if (p.y && c.top <= p.y) return false; const dx = x - c.x, dz = z - c.z, r = c.r ?? Math.hypot(c.hw, c.hd); return Math.hypot(dx, dz) < r + 1; });
   const tries = []; for (let dx = -40; dx <= 40; dx += 2) for (let dz = -30; dz <= 0; dz += 2) tries.push([dx, dz, Math.abs(dx) + 2 * Math.abs(dz)]);
@@ -102,12 +155,22 @@ function clearSpot(W, p) {
 export function addJesus(W, site) {
   const p = clearSpot(W, PLACES[site]); if (!p) return;
   const r = rng(site.length * 7 + site.charCodeAt(1)), pick = a => a[Math.floor(r() * a.length)], [jx, jz] = p.at;
-  const put = (x, z, s) => { const n = W.npc(x, z, { y: p.y, ...s }); n.phase = r() * 10; return n; };
+  const put = (x, z, s) => { const n = W.npc(x, z, { y: p.y, ...s }); n.phase = r() * 10; if (s.raise) n.mesh.position.y += s.raise; return n; };
   const spoken = w => ({ lines: w.map(a => a[0]), refs: w.map(a => a[1]) });
   if (p.well) W.well(...p.well);
-  W.jesus = { from: p.from, y: p.y, npc: put(jx, jz, { name: 'Jesus', him: true, kv: J, behavior: p.sit ? 'sit' : 'teach', face: p.face, look: { ...HIM, carry: p.carry }, note: p.note, ...spoken(p.words) }) };
+  W.jesus = { from: p.from, view: p.view, y: p.y, npc: put(jx, jz, { name: 'Jesus', him: true, kv: J, raise: p.raise, flow: p.flow, behavior: p.pose || (p.sit ? 'sit' : 'teach'), face: p.face, look: { ...HIM, carry: p.carry, pose: p.pose }, note: p.note, ...spoken(p.words) }) };
   const toHim = (x, z) => Math.atan2(jx - x, jz - z);
-  for (const d of p.with) put(d.at[0], d.at[1], { name: d.name, gospel: true, behavior: d.sit ? 'sit' : 'stand', face: d.face ?? toHim(...d.at), look: d.look, ...spoken(d.words) });
+  for (const d of p.with) put(d.at[0], d.at[1], { name: d.name, gospel: true, raise: d.raise, behavior: d.pose || (d.sit ? 'sit' : 'stand'), face: d.face ?? toHim(...d.at), look: { ...d.look, pose: d.pose }, ...spoken(d.words) });
+  for (const [x, z, face, look, pose] of p.asleep || []) {
+    const m = put(x, z, { behavior: pose, face, look: { ...look, pose } }).mesh;
+    if (pose === 'slump') m.position.y -= 0.3; // sitting right down on the grass, not on a bench
+    if (pose === 'lie') { // rest flat along the slope, head and feet both on the ground
+      const s = Math.sin(face), c = Math.cos(face), h = (a, b) => W.gy(x + a * c - b * s, z - a * s - b * c); // a: across, b: toward the head
+      m.rotation.set(Math.atan2(h(0, 1.7) - h(0, 0), 1.7), face, -Math.atan2(h(-0.3, 0.85) - h(0.3, 0.85), 0.6), 'YXZ');
+    }
+  }
+  for (const [x, z, look, pose] of p.standing || []) put(x, z, { behavior: pose || 'stand', face: toHim(x, z), look: { ...look, pose } });
+  for (const a of p.also || []) put(...a.at, { ...a, behavior: 'talk', face: Math.atan2(a.toward[0] - a.at[0], a.toward[1] - a.at[1]) });
   for (const [x, z] of p.crowd) { // listeners: nobody to talk to, they are listening
     const f = r() < 0.4, robe = pick(['#d9ccb2', '#a68d6c', '#7b6a57', '#c9b79a', '#8e3b2e', '#3e5b7a', '#cbbfa8']);
     put(x, z, { behavior: r() < 0.6 ? 'sit' : 'stand', face: toHim(x, z), look: { robe, female: f, beard: !f && r() < 0.85, head: f ? 'veil' : pick(['scarf', 'cap', 'bare', 'turban']), headColor: pick(['#cbbfa8', '#e6dcc6', '#a68d6c', '#7a3b34']), cloak: !f && r() < 0.5 ? pick(['#c9b79a', '#7b6a57', '#d9ccb2', '#5f6f7d']) : null, skin: pick(['#a9774f', '#9b6a45', '#b8865c']), scale: r() < 0.15 ? 0.68 : undefined } });

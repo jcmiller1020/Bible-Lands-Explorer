@@ -139,4 +139,4 @@ export class Music {
 
 // Which music goes with each period and each 3D scene
 export const PERIOD_MUSIC = { patriarchs: 'desert', exodus: 'egypt', monarchy: 'israel', kingdoms: 'israel', jesus: 'israel', church: 'greek' };
-export const SCENE_MUSIC = { galilee: 'israel', jerusalem: 'israel', iron: 'israel', judean: 'israel', nazareth: 'israel', bronze: 'canaan', camp: 'desert', tabernacle: 'desert', desert: 'desert', egypt: 'egypt', mesopotamia: 'meso', roman: 'greek', ephesus: 'greek', lachish: 'lament' };
+export const SCENE_MUSIC = { gethsemane: 'lament', golgotha: 'lament', galilee: 'israel', jerusalem: 'israel', iron: 'israel', judean: 'israel', nazareth: 'israel', bronze: 'canaan', camp: 'desert', tabernacle: 'desert', desert: 'desert', egypt: 'egypt', mesopotamia: 'meso', roman: 'greek', ephesus: 'greek', lachish: 'lament' };

@@ -18,7 +18,7 @@ function paint(geo, color, light) {
   geo.setAttribute('color', new THREE.BufferAttribute(a, 3)); return geo;
 }
 // a smooth surface from a function (u, v in 0..1) => [x, y, z, brightness]
-function surface(nu, nv, fn, color, closed) {
+export function surface(nu, nv, fn, color, closed) {
   const pos = new Float32Array((nu + 1) * (nv + 1) * 3), col = new Float32Array(pos.length), idx = [], c = C(color);
   for (let j = 0; j <= nv; j++) for (let i = 0; i <= nu; i++) {
     const k = (j * (nu + 1) + i) * 3, q = fn(closed && i === nu ? 0 : i / nu, j / nv), b = q[3] ?? 1;
@@ -123,9 +123,10 @@ function bodyAt(shape, a, y, out = 0, seed = 0, k = 1) { // a: angle, 0 = front
 }
 function robe(parts, o, seed, seg, rows) {
   const sh = SHAPE[o.female ? 'f' : 'm'], hem = o.hem, girth = o.girth;
-  const S = (a, y, out, k) => { const p = bodyAt(sh, a, y, out, seed, k); p[0] *= girth; p[2] *= girth; return p; };
-  const ys = []; for (let j = 0; j <= rows; j++) { const t = j / rows; ys.push(t < 0.3 ? mix(1.535, 1.38, t / 0.3) : mix(1.38, hem, (t - 0.3) / 0.7)); }
-  parts.push(surface(seg, rows, (u, t) => { const y = ys[Math.round(t * rows)]; return S(u * Math.PI * 2, y, 0); }, o.robe, true));
+  const bare = o.pose === 'cross';
+  const S = (a, y, out, k) => { if (bare && k === undefined) k = 0.12; const p = bodyAt(sh, a, y, out, seed, k); p[0] *= girth; p[2] *= girth; return p; };
+  const ys = []; for (let j = 0; j <= rows; j++) { const t = j / rows; ys.push(t < 0.3 ? mix(1.535, 1.38, t / 0.3) : mix(1.38, bare ? 0.86 : hem, (t - 0.3) / 0.7)); }
+  parts.push(surface(seg, rows, (u, t) => { const y = ys[Math.round(t * rows)]; return S(u * Math.PI * 2, y, 0); }, bare ? o.skin : o.robe, true));
   return S;
 }
 function farBody(o, seed, f) {
@@ -136,7 +137,7 @@ function farBody(o, seed, f) {
   const cap = new THREE.SphereGeometry(0.1, 10, 6, 0, Math.PI * 2, 0, Math.PI * (o.head === 'veil' || o.head === 'scarf' ? 0.62 : 0.5)); cap.scale(0.95, 1.28, 1.08); cap.rotateX(-0.35); cap.translate(0, 1.668, -0.012); parts.push(paint(cap, top));
   if (o.beard) parts.push(ball(0.062, 0.06, 0.055, 0, 1.578, 0.05, o.hair, 8, 6));
   for (const s of [-1, 1]) {
-    const arm = new THREE.CylinderGeometry(0.05, 0.04, 0.58, 6); arm.rotateZ(s * 0.13); arm.translate(s * 0.245 * o.girth, 1.17, 0.02); parts.push(paint(arm, o.cloak || o.robe));
+    const arm = new THREE.CylinderGeometry(0.05, 0.04, 0.58, 6), out = o.pose === 'cross'; arm.rotateZ(s * (out ? 1.78 : 0.13)); arm.translate(s * (out ? 0.48 : 0.245 * o.girth), out ? 1.5 : 1.17, 0.02); parts.push(paint(arm, out ? o.skin : o.cloak || o.robe));
     if (o.sit) { const th = new THREE.CylinderGeometry(0.08, 0.05, 0.55, 6); th.rotateX(Math.PI / 2); th.translate(s * 0.1, 0.86, 0.24); parts.push(paint(th, o.robe)); }
     else if (o.hem > 0.15) { const leg = new THREE.CylinderGeometry(0.045, 0.036, o.hem + 0.05, 6); leg.translate(s * 0.085, o.hem / 2, 0); parts.push(paint(leg, o.skin)); }
   }
@@ -149,6 +150,11 @@ function nearBody(o, seed) {
   const cloth = []; const S = robe(cloth, o, seed, 56, 26), skin = [];
   const neck = new THREE.CylinderGeometry(0.046, 0.056, 0.13, 12); neck.translate(0, 1.53, 0); cloth.push(paint(neck, shade(o.skin, 0.9)));
   if (o.head === 'helmet') cloth.push(surface(48, 16, (u, t) => { const a = u * Math.PI * 2, y = mix(1.5, 0.8, t), p = S(a, y, 0.014, 0.4); p[3] = 0.8 + 0.3 * ((Math.round(u * 48) + Math.round(t * 16)) % 2); return p; }, '#8b8b86', true));
+  if (o.pose === 'cross') { // only a cloth round the waist
+    cloth.push(surface(48, 8, (u, t) => S(u * Math.PI * 2, mix(1.0, 0.64, t), 0.006 + 0.01 * t, 1.6), '#d9cdb4', true));
+    for (const s of [-1, 1]) cloth.push(surface(12, 6, (u, t) => { const a = u * Math.PI * 2, r = mix(0.082, 0.052, t); return [s * 0.085 + Math.sin(a) * r, mix(0.88, 0.47, t), Math.cos(a) * r, 1]; }, o.skin, true));
+    return merge(cloth);
+  }
   // belt: a wound sash with a hanging end
   cloth.push(surface(48, 4, (u, t) => { const p = S(u * Math.PI * 2, mix(1.095, 1.035, t), (o.head === 'helmet' ? 0.02 : 0.007) + 0.008 * Math.sin(t * Math.PI), 0.3); p[3] = 0.85 + 0.25 * Math.abs(Math.sin(t * 9 + Math.sin(u * 12))); return p; }, o.belt, true));
   if (!o.cloak) cloth.push(surface(3, 6, (u, t) => { const p = S(0.42 + u * 0.16, mix(1.05, 0.8, t), 0.016); return p; }, o.belt));
@@ -164,13 +170,14 @@ function nearBody(o, seed) {
     cloth.push(surface(40, 3, (u, t) => { const a = u * Math.PI * 2, p = S(a, top(a) + 0.014 - t * 0.04, 0.03 + 0.012 * Math.sin(t * Math.PI), 0.8); p[3] = 0.8 + 0.3 * t; return p; }, o.cloak, true)); // rolled edge
     if (o.tassels) for (const a of [0.55, -0.75, 2.5, -2.4]) { const p = S(a, bot(a), 0.03); for (let k = -1; k <= 1; k++) cloth.push(tube([[p[0], p[1] + 0.01, p[2]], [p[0] + k * 0.004, p[1] - 0.05, p[2]], [p[0] + k * 0.009, p[1] - o.tassels, p[2]]], 0.0028, k ? '#efe8d6' : '#3c5a86', 4, 4)); }
   }
+  if (o.pose === 'pray') cloth.push(surface(20, 10, (u, t) => { const a = (u - 0.5) * Math.PI * 1.1, b = (t - 0.5) * Math.PI, w = Math.sin(a * 9 + seed) * 0.006; return [Math.sin(a) * Math.cos(b) * (0.24 + w), 0.52 + Math.sin(b) * 0.13, -0.05 - Math.cos(a) * Math.cos(b) * (0.52 + w), 0.92 + w * 14]; }, o.cloak || o.robe));
   if (o.sit) cloth.push(surface(20, 10, (u, t) => { const a = (u - 0.5) * Math.PI * 1.15, b = (t - 0.5) * Math.PI, w = Math.sin(a * 9 + seed) * 0.006; return [Math.sin(a) * Math.cos(b) * (0.25 + w), 0.86 + Math.sin(b) * 0.1, 0.02 + Math.cos(a) * Math.cos(b) * (0.42 + w), 0.92 + w * 14]; }, o.robe));
   return merge(cloth);
 }
 // an arm hangs from the shoulder; the elbow is a second joint
 function armParts(o, side) {
-  const sleeve = side > 0 && o.cloak ? o.cloak : o.robe, long = o.female || o.longSleeves, U = 0.285, F = 0.235;
-  const wide = o.female ? 0.05 : 0.058;
+  const bare = o.pose === 'cross', sleeve = bare ? o.skin : side > 0 && o.cloak ? o.cloak : o.robe, long = o.female || o.longSleeves, U = 0.285, F = 0.235;
+  const wide = bare ? 0.03 : o.female ? 0.05 : 0.058;
   const up = [surface(16, 8, (u, t) => { const a = u * Math.PI * 2, w = Math.sin(a * 4 + 1) * 0.005 * t, r = mix(0.052, wide + 0.012, t) + w; return [Math.sin(a) * r, mix(0.03, -U - 0.01, t), Math.cos(a) * r * 1.05, 0.9 + w * 20]; }, sleeve, true), ball(0.052, 0.034, 0.056, 0, 0.02, 0, sleeve, 14, 8)];
   const lo = [surface(12, 6, (u, t) => { const a = u * Math.PI * 2, r = mix(0.039, 0.0255, t) + 0.004 * Math.sin(t * 2.6); return [Math.sin(a) * r, mix(0.01, -F, t), Math.cos(a) * r, 1]; }, o.skin, true), ball(0.041, 0.041, 0.041, 0, 0, 0, o.skin, 10, 8)];
   if (long) lo.push(surface(16, 6, (u, t) => { const a = u * Math.PI * 2, w = Math.sin(a * 5) * 0.005 * t, r = mix(0.055, 0.062, t) + w; return [Math.sin(a) * r, mix(0.03, -F + 0.035, t), Math.cos(a) * r, 0.9 + w * 20]; }, sleeve, true));
@@ -197,13 +204,14 @@ export function buildPerson(o, r, clothMat, skinMat, prop) {
   o.hair = o.hairColor || (old && !o.young ? '#8d867c' : pickHair);
   o.headColor ||= o.head === 'veil' ? '#cbbfa8' : o.head === 'cap' ? '#6b4a2f' : '#e6dcc6';
   const child = (o.scale || 1) < 0.9; if (child) { o.beard = false; o.young = true; }
-  if (o.sit) o.hem = 0.8;
+  if (o.pose === 'slump') o.sit = true;
+  if (o.sit) o.hem = 0.8; if (o.pose === 'pray') o.hem = 0.45; if (o.pose === 'cross') { o.hem = 0.6; o.cloak = null; o.barefoot = true; o.girth = 0.96; }
   o.hem ??= o.female ? 0.07 : o.long ? 0.1 : mix(0.3, 0.42, r());
   o.girth = o.girth || 0.95 + r() * 0.12; o.beardLength ??= old ? 0.055 : 0.012 + r() * 0.03;
-  const far = new THREE.Mesh(farBody(o, seed, f), clothMat), down = o.sit ? -0.36 : 0; far.position.y = down; g.add(far);
+  const far = new THREE.Mesh(farBody(o, seed, f), clothMat), down = o.sit ? -0.36 : o.pose === 'pray' ? -0.44 : 0, lie = m => { if (o.pose === 'lie') { m.rotation.x = -Math.PI / 2; m.position.y = 0.17; } }; far.position.y = down; lie(far); g.add(far);
   const u = g.userData = { far, near: null, carry: o.carry };
   u.detail = () => { // build the detailed body the first time someone comes close
-    if (u.near) return; const n = u.near = new THREE.Group(), top = new THREE.Group(); top.position.y = down; n.add(top); g.add(n); u.sit = !!o.sit;
+    if (u.near) return; const n = u.near = new THREE.Group(), top = new THREE.Group(); top.position.y = down; n.add(top); lie(n); g.add(n); u.sit = !!o.sit; u.pose = o.pose;
     const body = u.body = new THREE.Mesh(nearBody(o, seed), clothMat); top.add(body);
     const head = u.head = new THREE.Mesh(merge(headParts(o, f, r)), skinMat); head.position.set(0, 1.655, 0.012); if (child) head.scale.setScalar(1.22); top.add(head);
     for (const s of [-1, 1]) {
@@ -212,6 +220,7 @@ export function buildPerson(o, r, clothMat, skinMat, prop) {
       const L = new THREE.Mesh(legGeo(o), skinMat); L.position.set(s * 0.085, 0.5, 0); n.add(L);
       if (s < 0) { u.aL = a; u.eL = e; u.lL = L; } else { u.aR = a; u.eR = e; u.lR = L; }
     }
+    if (o.pose === 'pray') for (const L of [u.lL, u.lR]) { L.position.y = 0.06; L.rotation.x = 1.5; }
     if (o.carry) prop(n, u);
     n.traverse(m => { if (m.isMesh) m.castShadow = true; }); far.visible = false;
   };
@@ -224,7 +233,16 @@ export function movePerson(u, ph, act) {
   if (!u.near || !u.near.visible) return;
   const s = Math.sin(ph), free = { R: u.carry !== 'jar', L: u.carry !== 'basket' };
   const arm = (k, x, e, z) => { if (!free[k]) return; u['a' + k].rotation.x = x; u['a' + k].rotation.z = (k === 'R' ? 1 : -1) * (z ?? 0.1); u['e' + k].rotation.x = e; };
-  const legs = (a, b) => { if (u.sit) a = b = -1.45; u.lL.rotation.x = a; u.lR.rotation.x = b; };
+  const legs = (a, b) => { if (u.pose === 'pray') return; if (u.sit) a = b = -1.45; u.lL.rotation.x = a; u.lR.rotation.x = b; };
+  if (u.pose === 'lie') { // asleep on his back, one arm across the chest, breathing slowly
+    const b = Math.sin(ph * 0.5); u.lL.rotation.x = -0.12; u.lR.rotation.x = -0.3; u.aR.rotation.set(-0.3, -1.2, 0.1); u.eR.rotation.set(-1.45, 0, 0); u.aL.rotation.set(-0.05, 0.5, -0.14); u.eL.rotation.set(-0.3, 0, 0); u.head.rotation.y = 0.65; u.head.rotation.x = 0.12; u.near.scale.z = 1 + b * 0.012; return;
+  }
+  if (u.pose === 'cross') {
+    const b = Math.sin(ph * 0.6); for (const k of ['R', 'L']) { const d = k === 'R' ? 1 : -1; u['a' + k].rotation.set(0.08, 0, d * 2.04); u['e' + k].rotation.set(-0.04, 0, d * 0.05); }
+    u.lL.rotation.x = u.lR.rotation.x = 0.1; u.head.rotation.x = 0.38 + b * 0.03; u.head.rotation.z = 0.12; u.body.scale.z = 1 + b * 0.01; return;
+  }
+  if (u.pose === 'slump') { u.lL.rotation.x = u.lR.rotation.x = -1.45; arm('R', -0.35, -0.7, 0.05); arm('L', -0.3, -0.85, 0.02); u.head.rotation.x = 0.5 + Math.sin(ph * 0.5) * 0.02; u.head.rotation.y = 0.15; return; }
+  if (u.pose === 'pray') { const b = Math.sin(ph * 0.5) * 0.03; arm('R', -0.7 + b, -1.55, 0.12); arm('L', -0.7 - b * 0.6, -1.55, 0.12); u.head.rotation.x = -0.24 + Math.sin(ph * 0.3) * 0.05; u.head.rotation.y = 0; return; }
   u.near.position.y = 0; u.head.rotation.x = 0;
   if (act === 'walk') { legs(s * 0.5, -s * 0.5); arm('R', s * 0.38, -0.3 - Math.max(0, -s) * 0.25); arm('L', -s * 0.38, -0.3 - Math.max(0, s) * 0.25); u.near.position.y = Math.abs(Math.cos(ph)) * 0.018; u.near.rotation.y = s * 0.05; u.head.rotation.y = -s * 0.05; return; }
   u.near.rotation.y = 0; const slow = Math.sin(ph * 0.35);

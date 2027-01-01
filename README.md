@@ -47,6 +47,8 @@ src/
   scene.js        the street-level towns: every town style, the people, walking and flying
   people.js       builds and moves the people
   jesus.js        where Jesus and the disciples stand, and the Gospel words they speak
+  garden.js       Gethsemane at night
+  golgotha.js     Golgotha, outside the city wall
   detail.js       loads sharper squares of the map when you zoom in
   gfx.js          the look of the towns: stone and plaster textures, sky, light, shadows
   audio.js        the background music, made in the browser as it plays
@@ -110,7 +112,7 @@ If you change any narrated text, tour text or a person's line, that line needs r
 3. List the lines: `node tools/stops.mjs` and `node --import ./tools/three-addons.mjs tools/towns.mjs`.
 4. Record them: `python3 tools/render.py tools/stops.json`, then the same with `tools/towns.json`. Only missing clips are recorded.
 
-The words of Jesus and the people around him (`src/jesus.js`) are quoted from the Christian Standard Bible and never reworded; `tools/check-words.mjs` compares them with the Bible text. The publisher allows up to 1,000 verses to be quoted with the credit line shown under "Why it looks this way".
+The words of Jesus and the people around him (`src/jesus.js`) are quoted from the Christian Standard Bible and never reworded; `tools/check-words.mjs` compares them with the Bible text. The publisher allows up to 1,000 verses to be quoted with the credit line shown under "Why it looks this way". The Pharisees and Sadducees in the Temple courts are the exception: their lines are written for this page from what the New Testament and Josephus say they taught, and each line shows its source.
 5. Rebuild the clip list: `python3 -c "import os,json; json.dump(sorted(f[:-4] for f in os.listdir('public/audio') if f.endswith('.mp3')), open('public/audio/index.json','w'))"`
 
 ### Remaking the terrain

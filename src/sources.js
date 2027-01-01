@@ -18,6 +18,13 @@
     taylorJ: { a: 'Joan E. Taylor', t: 'What Did Jesus Look Like?', p: 'Bloomsbury T&T Clark, London', y: '2018', u: 'https://search.worldcat.org/title/What-did-Jesus-look-like/oclc/1012838369' },
     yadinCave: { a: 'Yigael Yadin', t: 'The Finds from the Bar Kokhba Period in the Cave of Letters', p: 'Israel Exploration Society, Jerusalem', y: '1963', u: 'https://ociana.osu.edu/citations/5482', note: 'link is a catalog entry for one chapter' },
     gospels: { a: 'The Gospels', t: 'Matthew, Mark, Luke and John', p: '', y: '1st century AD', ancient: true },
+    gethBath: { a: 'Friends of the Israel Antiquities Authority', t: "Second Temple Period Remains Unearthed at Jerusalem's Gethsemane (excavation directed by Amit Re'em and David Yeger, with the Studium Biblicum Franciscanum)", p: '', y: '2020', u: 'https://friendsofiaa.org/news/2020/12/29/second-temple-period-remains-unearthed-at-jerusalems-gethsemane-the-first-remains-from-the-era-that-jesus-visited-the-site-according-to-christian-belief' },
+    taylorG: { a: 'Joan E. Taylor', t: "The Garden of Gethsemane: Not the Place of Jesus' Arrest", p: 'Biblical Archaeology Review 21:4, July/August', y: '1995', u: 'https://library.biblicalarchaeology.org/article/the-garden-of-gethsemane-not-the-place-of-jesus-arrest' },
+    bernabei: { a: 'Mauro Bernabei', t: 'The age of the olive trees in the Garden of Gethsemane', p: 'Journal of Archaeological Science', y: '2015', u: 'https://agris.fao.org/search/en/records/65de2b6c4c5aef494fda8a7d' },
+    zias: { a: "Biblical Archaeology Society, reporting Joseph Zias and Eliezer Sekeles", t: "Scholars' Corner: New Analysis of the Crucified Man", p: 'Biblical Archaeology Review', y: '1985', u: 'https://library.biblicalarchaeology.org/department/scholars-corner-new-analysis-of-the-crucified-man' },
+    josSects: { a: 'Josephus', t: 'Jewish Antiquities 13.171–173, 13.297–298 and 18.11–17; The Jewish War 2.162–166 (Pharisees and Sadducees)', p: '', y: 'late 1st century AD', ancient: true },
+    blomberg: { a: 'Craig L. Blomberg', t: 'Jesus and the Gospels: An Introduction and Survey, 3rd edition', p: 'B&H Academic, Nashville', y: '2022', u: 'https://bhacademic.bhpublishinggroup.com/product/jesus-and-the-gospels-3rd-edition/' },
+    sievers: { a: 'Joseph Sievers and Amy-Jill Levine, eds.', t: 'The Pharisees', p: 'Eerdmans, Grand Rapids', y: '2021', u: 'https://search.worldcat.org/oclc/1237694143' },
     bahat: { a: 'Dan Bahat', t: 'Does the Holy Sepulchre Church Mark the Burial of Jesus?', p: 'Biblical Archaeology Review 12:3, May/June', y: '1986', u: 'https://library.biblicalarchaeology.org/article/does-the-holy-sepulchre-church-mark-the-burial-of-jesus/' },
     gibson: { a: 'Shimon Gibson', t: 'The Final Days of Jesus: The Archaeological Evidence', p: 'HarperOne, New York', y: '2009', u: 'https://bibleinterp.arizona.edu/node/2531', note: 'link is his essay summarizing the book' },
     herodPalace: { a: 'Biblical Archaeology Society', t: "Herod's Jerusalem palace and the trial of Jesus", p: 'Bible History Daily', y: '', u: 'https://www.biblicalarchaeology.org/daily/news/herods-jerusalem-palace-trial-of-jesus/' },
@@ -67,6 +74,22 @@
       { c: 'The synagogue', b: 'debated', n: 'The white synagogue seen at Capernaum today is from the 4th or 5th century. Basalt foundations under it may belong to the synagogue of Jesus\' day.', r: ['grey', 'loffreda'] },
       { c: 'The fishing boats', b: 'dug', n: 'A wooden fishing boat of the period was recovered from the mud of the Sea of Galilee in 1986; the boats here follow its size and shape.', r: ['wachsmann'] },
       { c: 'People and daily life', b: 'guess', n: 'Fishermen, nets, grinding grain and the people\'s words are informed guesses drawn from the finds and the Gospels.', r: ['grey'] },
+    ] },
+    golgotha: { title: 'Golgotha, outside the wall of Jerusalem', items: [
+      { c: 'The place', b: 'debated', n: 'John says it was near the city and beside a garden; Hebrews 13:12 says outside the gate. Most archaeologists accept the Church of the Holy Sepulchre, built over an old quarry with tombs of the period. Others prefer the Garden Tomb.', r: ['gospels', 'bahat', 'gibson'] },
+      { c: 'The shape and height of the crosses', b: 'debated', n: 'No cross has been found, and the Gospels do not describe one. Romans used more than one shape. The sign above his head (Matt 27:37) fits a beam rising over the crossbar. The low height is a guess.', r: ['gospels', 'zias'] },
+      { c: 'How people were crucified', b: 'dug', n: 'The heel bone of a crucified man named Yehohanan, with the nail still in it, was found in Jerusalem in 1968. A later study corrected the first report and suggested his arms were tied. John 20:25 speaks of nails in the hands of Jesus. The scene leaves out wounds on purpose.', r: ['zias', 'gospels'] },
+      { c: 'The sign', b: 'text', n: "John says the charge was written in Aramaic, Latin and Greek (John 19:19-20). The Greek shown is John's wording. The Latin and the Hebrew-letter lines are modern reconstructions.", r: ['gospels'] },
+      { c: 'The dark sky', b: 'text', n: 'The Gospels report darkness over the land from noon until three (Mark 15:33).', r: ['gospels'] },
+      { c: 'The knoll, road, gate and tomb', b: 'guess', n: 'Their exact places and looks are informed guesses. The round stone is one of two kinds of tomb door known from this time.', r: ['gibson', 'bahat'] },
+    ] },
+    gethsemane: { title: 'The Garden of Gethsemane, on the night of the arrest', items: [
+      { c: 'Where the garden was', b: 'debated', n: "John puts the garden across the Kidron valley, and Luke on the Mount of Olives. The Church of All Nations marks the traditional garden. Joan Taylor argues the arrest happened at the cave just north of it. This scene shows both.", r: ['gospels', 'taylorG'] },
+      { c: 'The olive-press cave', b: 'dug', n: 'Digging in the 1950s found signs of an olive press in the cave. In 2020 a ritual bath from about the time of Jesus was found beside the modern church; the excavators linked it to oil or wine making. The press shown outside the cave is simplified.', r: ['taylorG', 'gethBath'] },
+      { c: 'The old olive trees', b: 'guess', n: 'The famous trees there today have been studied with radiocarbon dating, but nothing shows that any tree standing now was there that night. The number and places of the trees here are guesses.', r: ['bernabei'] },
+      { c: 'The full moon', b: 'text', n: 'Passover falls in the middle of a lunar month, when the moon is full or nearly so. Clear weather is a guess.', r: ['gospels'] },
+      { c: 'The Temple across the valley', b: 'text', n: "The Temple is a simplified copy of the one in the Jerusalem scene, drawn closer than it really was so you can see it well.", r: ['josephusWar', 'middot', 'ritmeyer'] },
+      { c: 'The walls, path, flowers and lamps', b: 'guess', n: 'These are informed guesses for a farmed hillside in spring.', r: [] },
     ] },
     nazareth: { title: 'Nazareth, a small village', items: [
       { c: 'A small hillside village', b: 'dug', n: 'Nazareth was a small Jewish village. A house of Jesus\' day with rock-cut rooms was excavated in 2009, and surveys show farmed terraces around it.', r: ['dark', 'nazarethHouse'] },
@@ -128,13 +151,17 @@
     sychar: ['text', "John places this talk at Jacob's well near Sychar (John 4:5-6). The well's surroundings here are guessed."],
     jerusalem: ['text', "John says Jesus walked in Solomon's porch on the Temple's east side (John 10:23). The other sayings belong to the Temple courts but not to this exact spot; each one lists its passage."]
   };
+  WHERE.gethsemane = ['debated', "Matthew, Mark and Luke tell of the short prayers in the garden. John instead records a long prayer (John 17) and says Jesus then crossed the Kidron to the garden, so it was spoken just before this scene. Both are heard here. Kneeling follows Luke 22:41."];
+  WHERE.golgotha = ['text', 'His words on the cross come from Luke, John and Mark. No single Gospel has them all, and the order here is the traditional one. Luke 23:34 is missing from some early manuscripts.'];
   function jesusItems(site) {
     var w = WHERE[site]; if (!w) return [];
-    return [
+    return (site === 'jerusalem' ? [
+      { c: 'What the Pharisees and Sadducees say', b: 'text', n: 'Except for Nicodemus, who is quoted from John 7:51, their lines are written for this page and are not quotations. They follow what the New Testament and Josephus say each group taught. Many teachers kept to these views sincerely, and Pharisees disagreed about Jesus. Scholars still debate how far Josephus and the Gospels give a full picture.', r: ['josSects', 'gospels', 'blomberg', 'sievers'] }
+    ] : []).concat([
       { c: 'Where Jesus is teaching', b: w[0], n: w[1], r: ['gospels'] },
       { c: 'What Jesus and the others say', b: 'text', n: 'Their words are quoted from the Gospels in the Christian Standard Bible, with the passage shown each time. Sayings from different days are gathered in one place, and the voices are computer-made.', r: ['gospels'] },
       { c: 'What Jesus and the disciples look like', b: 'guess', n: 'The Gospels never describe his face. Joan Taylor argues from texts, art and clothing finds for a plain tunic, an undyed mantle with tassels, and fairly short hair and beard, and this figure follows her. Later art often shows long hair instead.', r: ['taylorJ', 'yadinCave'] }
-    ];
+    ]);
   }
   function html(style, site) {
     var base = S[style] || S.desert, s = { title: base.title, items: jesusItems(site).concat(base.items) }, order = [], num = {};

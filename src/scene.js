@@ -4,6 +4,8 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { makeMaterial, guessKind, makeSky, envFromSky, makePost, HIGH } from './gfx.js';
 import { buildPerson, movePerson, rng } from './people.js';
 import { addJesus } from './jesus.js';
+import { buildGarden } from './garden.js';
+import { buildGolgotha, cross } from './golgotha.js';
 
 // ---------- small helpers ----------
 function hash2(x, z) { const s = Math.sin(x * 127.1 + z * 311.7) * 43758.5453; return s - Math.floor(s); }
@@ -212,7 +214,7 @@ class World {
   }
   finalize() {
     const [top, bottom] = this.skyArgs || ['#8ab8d8', '#efe9da'];
-    const sky = makeSky(top, bottom, this.sunDir || new THREE.Vector3(0.5, 0.6, 0.3)); this.scene.add(sky); this.skyMesh = sky;
+    const sky = makeSky(top, bottom, this.sunDir || new THREE.Vector3(0.5, 0.6, 0.3), this.night); this.scene.add(sky); this.skyMesh = sky;
     for (const [mat, geos] of this.statics) {
       for (let i = 0; i < geos.length; i += 400) {
         const merged = mergeGeometries(geos.slice(i, i + 400).map(g => { if (g.index) g = g.toNonIndexed(); for (const k of Object.keys(g.attributes)) if (k !== 'position' && k !== 'normal') g.deleteAttribute(k); if (!g.attributes.normal) g.computeVertexNormals(); return g; }), false);
@@ -849,6 +851,7 @@ STYLES.jerusalem = (W, o) => {
   // Golgotha and the garden tomb, in an old quarry outside the wall (traditional site)
   { const gx = -420, gz = -560, gy = W.gy(gx, gz);
     const g = new THREE.DodecahedronGeometry(9, 1); g.scale(1.3, 0.9, 1); W.add(g, '#b9ab8c', gx, gy + 2, gz, 0.4); W.colliders.push({ x: gx, z: gz, r: 11 });
+    if (o && o.jesus) for (const [cx, k] of [[0, 1], [-4.2, 0], [4.2, 0]]) cross(W, gx + cx, gy + 9.3, gz + 1, 0, !!k); // empty: the people are in the Golgotha scene
     { const fm = W.footMin(gx + 30, gz + 12, 24, 6, 0); W.box(24, 8 + gy - fm, 6, '#b3a587', gx + 30, fm - 1, gz + 12, 0, true); } W.box(1.6, 2, 0.4, PAL.dark, gx + 30, gy - 0.6, gz + 15.1, 0);
     { const d = new THREE.CylinderGeometry(1.3, 1.3, 0.5, 14); d.rotateX(Math.PI / 2); W.add(d, '#a99b7e', gx + 28, gy + 0.7, gz + 15.5); }
     for (let i = 0; i < 10; i++) W.tree(W.pick(['olive', 'fig']), gx + W.rand(10, 50), gz + W.rand(18, 45), W.rand(0.7, 1));
@@ -1292,6 +1295,9 @@ STYLES.nazareth = (W, o) => {
   W.center.set(0, 0, -20); W.overviewDist = 190;
 };
 
+STYLES.gethsemane = W => buildGarden(W); // see garden.js
+STYLES.golgotha = W => buildGolgotha(W); // see golgotha.js
+
 // ---------- voices: each person keeps one voice, chosen from who they are ----------
 export const KV = { women: ['af_bella', 'af_nicole', 'af_sarah', 'af_aoede', 'af_kore'], men: ['am_michael', 'am_adam', 'am_eric', 'am_liam', 'am_onyx', 'bm_george', 'bm_lewis', 'am_fenrir'], child: 'af_sky' };
 export function npcVoice(n) {
@@ -1304,7 +1310,7 @@ export function npcVoice(n) {
 }
 
 // ---------- public API ----------
-export const STYLE_NAMES = { galilee: 'Galilean lakeside village', jerusalem: "Herod's Temple Mount", iron: 'Israelite walled town', bronze: 'Canaanite city', camp: "Herdsmen's tent camp", judean: 'Jewish hill village', roman: 'Greco-Roman city', mesopotamia: 'Mesopotamian city', egypt: 'Egyptian town on the Nile', tabernacle: 'Wilderness camp and tabernacle', desert: 'Open country', lachish: 'Lachish under Assyrian siege, 701 BC', ephesus: 'Ephesus in Paul\'s day', nazareth: 'The village of Nazareth' };
+export const STYLE_NAMES = { gethsemane: 'Garden on the Mount of Olives', golgotha: 'Outside the city wall', galilee: 'Galilean lakeside village', jerusalem: "Herod's Temple Mount", iron: 'Israelite walled town', bronze: 'Canaanite city', camp: "Herdsmen's tent camp", judean: 'Jewish hill village', roman: 'Greco-Roman city', mesopotamia: 'Mesopotamian city', egypt: 'Egyptian town on the Nile', tabernacle: 'Wilderness camp and tabernacle', desert: 'Open country', lachish: 'Lachish under Assyrian siege, 701 BC', ephesus: 'Ephesus in Paul\'s day', nazareth: 'The village of Nazareth' };
 
 export function createTown(style, opt, host) {
   const W = new World(opt);
@@ -1421,7 +1427,7 @@ class Viewer {
   goToJesus() { // walk mode, standing a few steps in front of him
     const j = this.W.jesus; if (!j) return; const [x, z] = j.from, q = j.npc.mesh.position;
     this.setMode('walk'); this.player.position.set(x, this.W.heightAt(x, z, j.y ?? 200), z); this.vy = 0;
-    this.pyaw = Math.atan2(q.x - x, q.z - z); this.player.rotation.y = this.pyaw; this.cyaw = this.pyaw + Math.PI + 0.3; this.cpitch = 0.2; this.near = null;
+    this.pyaw = Math.atan2(q.x - x, q.z - z); this.player.rotation.y = this.pyaw; const [turn, tilt] = j.view || [0.3, 0.2]; this.cyaw = this.pyaw + Math.PI + turn; this.cpitch = tilt; this.near = null;
   }
   talk() {
     const n = this.near; if (!n) return;
@@ -1430,10 +1436,12 @@ class Viewer {
     const lines = n.lines || ['Shalom!']; const line = lines[(n.said = (n.said ?? -1) + 1) % lines.length];
     this.$('scCardT').textContent = n.name;
     this.$('scCardP').textContent = '“' + line + '”';
-    this.$('scCardR').textContent = n.refs ? n.refs[n.said % lines.length] + ' (CSB). ' + (n.note || '') : n.note || '';
+    this.$('scCardR').textContent = n.refs ? n.refs[n.said % lines.length] + ' (CSB). ' + (n.note || '') : n.notes ? n.notes[n.said % lines.length] : n.note || '';
     this.$('scTalk').textContent = n.refs ? (lines.length > 1 ? 'Hear more' : 'Hear again') : lines.length > 1 ? 'Ask more' : 'Talk again'; card.scrollTop = 0;
     card.hidden = false; n.talking = n.refs ? Math.max(4, line.length / 13) : 4; if (!n.him) n.mesh.lookAt(this.player.position.x, n.mesh.position.y, this.player.position.z);
-    if (this.opt.speak) this.opt.speak(line, this.voiceFor(n));
+    const said = this.opt.speak && this.opt.speak(line, this.voiceFor(n)), at = n.said;
+    // a long prayer carries on by itself while you stay near
+    if (n.flow && said && said.then) said.then(ok => { if (ok && n.said === at && at < lines.length - 1) setTimeout(() => { if (!this.disposed && this.near === n && n.said === at && this.mode === 'walk') this.talk(); }, 900); });
   }
   updateNear() {
     const p = this.player.position; let best = null, bd = this.mode === 'walk' ? 4 : 0;
@@ -1522,7 +1530,7 @@ class Viewer {
       const m = n.mesh; const d2 = m.position.distanceToSquared(cam), far = d2 > 250 * 250;
       if (m.userData.lod) m.userData.lod(d2 < (m.userData.near && m.userData.near.visible ? 44 * 44 : 36 * 36)); // detailed body only when close
       n.phase += dt;
-      if (n.talking > 0) { n.talking -= dt; this.animFig(m, n.him ? n.phase * 1.4 : n.phase * 3, 'talk'); continue; }
+      if (n.talking > 0) { n.talking -= dt; this.animFig(m, n.him ? n.phase * 1.4 : n.phase * 3, 'talk'); continue; } // praying and sleeping people keep their pose (people.js)
       const b = n.behavior;
       let moving = false;
       if (b === 'walk' || b === 'wander' || b === 'graze') {

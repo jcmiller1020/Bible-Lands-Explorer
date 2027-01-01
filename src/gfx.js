@@ -221,24 +221,30 @@ export function guessKind(hex) {
 }
 
 // ---------- sky dome with sun glow, haze and drifting clouds ----------
-export function makeSky(top, bottom, sunDir) {
+export function makeSky(top, bottom, sunDir, night) {
   const g = new THREE.SphereGeometry(4000, 48, 24);
   const m = new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, fog: false,
-    uniforms: { a: { value: new THREE.Color(top) }, b: { value: new THREE.Color(bottom) }, sun: { value: sunDir.clone().normalize() }, time: { value: 0 } },
+    uniforms: { a: { value: new THREE.Color(top) }, b: { value: new THREE.Color(bottom) }, sun: { value: sunDir.clone().normalize() }, time: { value: 0 }, night: { value: Number(night) || 0 } },
     vertexShader: 'varying vec3 v; void main(){ v = normalize(position); vec4 p = projectionMatrix*modelViewMatrix*vec4(position,1.); gl_Position = p.xyww; }',
-    fragmentShader: `uniform vec3 a; uniform vec3 b; uniform vec3 sun; uniform float time; varying vec3 v;
+    fragmentShader: `uniform vec3 a; uniform vec3 b; uniform vec3 sun; uniform float time; uniform float night; varying vec3 v;
       float h(vec2 p){ return fract(sin(dot(p, vec2(127.1,311.7)))*43758.5453); }
       float n(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.-2.*f); return mix(mix(h(i),h(i+vec2(1,0)),f.x), mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x), f.y); }
       float fb(vec2 p){ float s=0., w=.5; for(int k=0;k<5;k++){ s+=n(p)*w; p*=2.03; w*=.5; } return s; }
       void main(){ vec3 d = normalize(v); float t = smoothstep(-0.02, 0.55, d.y);
         vec3 col = mix(b, a, pow(t, 0.8));
         float sd = max(dot(d, sun), 0.);
-        col += vec3(1.0,0.86,0.62) * (pow(sd, 8.) * 0.22 + pow(sd, 2.) * 0.06) * (1. - t * 0.6);
-        col += vec3(1.0,0.97,0.9) * smoothstep(0.9993, 0.9998, sd) * 1.5;
+        col += mix(vec3(1.0,0.86,0.62), vec3(0.42,0.5,0.66), night) * (pow(sd, 8.) * 0.22 + pow(sd, 2.) * 0.06) * (1. - t * 0.6);
+        if (night > 0.5) { // stars, and a full moon with faint grey seas
+          vec3 q = d * 210.; vec3 c0 = floor(q); float s1 = h(c0.xy + c0.z * 17.3), s2 = h(c0.yz + c0.x * 9.1);
+          float star = smoothstep(0.34, 0.0, length(fract(q) - 0.5)) * step(0.985, s1) * (0.35 + s2) * (0.8 + 0.2 * sin(time * 2. + s2 * 40.));
+          col += vec3(0.85,0.9,1.0) * star * smoothstep(0.02, 0.3, d.y);
+          col += vec3(0.5,0.58,0.75) * pow(sd, 260.) * 0.5;
+          float disc = smoothstep(0.99962, 0.99972, sd); col = mix(col, vec3(1.0,0.98,0.92) * (1.25 - 0.45 * smoothstep(0.35, 0.7, fb(d.xy * 90.))), disc);
+        } else col += vec3(1.0,0.97,0.9) * smoothstep(0.9993, 0.9998, sd) * 1.5;
         if (d.y > 0.0) { vec2 uv = d.xz / (d.y + 0.12) * 0.9 + vec2(time * 0.004, time * 0.0015);
           float c = fb(uv * 1.3); c = smoothstep(0.55, 0.85, c) * smoothstep(0.0, 0.25, d.y);
           vec3 cc = mix(vec3(0.86,0.85,0.84), vec3(1.0,0.97,0.92), smoothstep(0.5, 0.9, fb(uv*1.3+sun.xz*0.2)));
-          col = mix(col, cc * (0.9 + 0.2 * sd), c * 0.75); }
+          cc = mix(cc, vec3(0.2,0.25,0.36) * (0.8 + 1.2 * pow(sd, 12.)), night); col = mix(col, cc * (0.9 + 0.2 * sd), c * mix(0.75, 0.45, night)); }
         col = mix(col, b, (1. - smoothstep(-0.02, 0.08, d.y)) * 0.6);
         gl_FragColor = vec4(col, 1.);
         #include <tonemapping_fragment>
@@ -252,10 +258,10 @@ export function makeSky(top, bottom, sunDir) {
 export function envFromSky(renderer, sky, groundColor) {
   // an equirectangular picture of this scene's sky and ground, turned into image-based light
   const u = sky.material.uniforms, top = u.a.value, bot = u.b.value, sun = u.sun.value, gnd = new THREE.Color(groundColor);
-  const Wd = 128, Ht = 64, data = new Float32Array(Wd * Ht * 4), d = new THREE.Vector3(), c = new THREE.Color();
+  const dim = u.night && u.night.value ? 0.06 + 0.5 * (u.night.value < 0.5) : 1, Wd = 128, Ht = 64, data = new Float32Array(Wd * Ht * 4), d = new THREE.Vector3(), c = new THREE.Color();
   for (let j = 0; j < Ht; j++) for (let i = 0; i < Wd; i++) {
     const phi = (i + 0.5) / Wd * Math.PI * 2, th = (j + 0.5) / Ht * Math.PI; d.set(-Math.cos(phi) * Math.sin(th), Math.cos(th), Math.sin(phi) * Math.sin(th));
-    if (d.y >= 0) { const t = Math.min(1, d.y / 0.55); c.copy(bot).lerp(top, Math.pow(t, 0.8)); const sd = Math.max(0, d.dot(sun)); c.r += (Math.pow(sd, 8) * 0.5 + Math.pow(sd, 400) * 30) * 1.0; c.g += (Math.pow(sd, 8) * 0.42 + Math.pow(sd, 400) * 28); c.b += (Math.pow(sd, 8) * 0.3 + Math.pow(sd, 400) * 24); }
+    if (d.y >= 0) { const t = Math.min(1, d.y / 0.55); c.copy(bot).lerp(top, Math.pow(t, 0.8)); const sd = Math.max(0, d.dot(sun)); c.r += (Math.pow(sd, 8) * 0.5 + Math.pow(sd, 400) * 30) * dim; c.g += (Math.pow(sd, 8) * 0.42 + Math.pow(sd, 400) * 28) * dim; c.b += (Math.pow(sd, 8) * 0.3 + Math.pow(sd, 400) * 24) * dim; }
     else { c.copy(gnd).multiplyScalar(0.55 + 0.45 * Math.max(0, sun.y)); c.lerp(bot, Math.max(0, 1 + d.y * 6) * 0.5); }
     const k = (j * Wd + i) * 4; data[k] = c.r; data[k + 1] = c.g; data[k + 2] = c.b; data[k + 3] = 1;
   }
