@@ -32,6 +32,10 @@ Then open http://localhost:5173 in Chrome, Safari or Edge. Press Ctrl+C in the t
 
 Opening `index.html` by double-clicking it won't work.
 
+## Putting it online
+
+The site's address is https://jcmiller1020.github.io/Bible-Lands-Explorer/. Every change to the `main` branch rebuilds and publishes it by itself, usually within a few minutes; the **Actions** tab on GitHub shows the progress. The steps are in `.github/workflows/pages.yml`. In the repository's **Settings → Pages**, **Source** must be set to **GitHub Actions**.
+
 The **Ask** box sends questions to Claude when the page runs as a Claude artifact. Anywhere else it answers from the notes built into the page.
 
 ## How it's organized
