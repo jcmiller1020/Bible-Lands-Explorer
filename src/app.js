@@ -273,10 +273,16 @@ function deeperHTML(p, st) {
 }
 function periodArtifacts(p) { const ids = []; for (const s of p.stops) for (const a of s.art || []) if (!ids.includes(a)) ids.push(a); return ids; }
 function otherPeriods(siteId, exceptId) { return B.periods.filter(p => p.id !== exceptId && p.stops.some(s => s.site === siteId)); }
+// A real photo of the artifact, with the credit its license requires. The picture loads only when the card is opened.
+function artPhoto(a) {
+  const p = a.photo; if (!p) return '';
+  const out = (url, t) => `<a href="${esc(url)}" target="_blank" rel="noopener">${esc(t)}</a>`;
+  return `<figure class="photo"><img src="${esc(p.src)}" alt="${esc(p.alt)}" width="${p.w}" height="${p.h}" loading="lazy" decoding="async"><figcaption>${esc(p.shows)} Photo: ${esc(p.by)}, ${out(p.page, 'Wikimedia Commons')}, ${p.licenseUrl ? out(p.licenseUrl, p.license) : esc(p.license)}. Resized.</figcaption></figure>`;
+}
 function artCard(id) {
   const a = B.artifacts[id]; if (!a) return '';
   return `<details class="art"><summary>${artIcon(id)}<span><b>${esc(a.name)}</b><small>${esc(a.date)} · ${esc(a.holder.split(/[,(]/)[0])}</small></span></summary>
-    ${window.BLE_ART && BLE_ART[id] ? `<figure class="draw">${BLE_ART[id]}<figcaption>Drawing, not to scale.${a.link ? ' Photos are on the museum\'s page.' : ''}</figcaption></figure>` : ''}
+    ${artPhoto(a)}${window.BLE_ART && BLE_ART[id] ? `<figure class="draw">${BLE_ART[id]}<figcaption>Drawing, not to scale.${a.link && !a.photo ? ' Photos are on the museum\'s page.' : ''}</figcaption></figure>` : ''}
     <p>${esc(a.desc)}</p><p class="why">${esc(a.why)}</p>
     <dl><dt>Held at</dt><dd>${esc(a.holder)}</dd>${a.found ? `<dt>Found</dt><dd>${esc(a.found)}</dd>` : ''}</dl>
     ${(a.refs || []).map(r => `<a class="ref" href="${bg(r[0])}" target="_blank" rel="noopener">${esc(r[0])}</a> <span class="rn">${esc(r[1])}</span><br>`).join('')}
