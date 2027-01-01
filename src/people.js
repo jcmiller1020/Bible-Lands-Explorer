@@ -196,6 +196,7 @@ export function buildPerson(o, r, clothMat, skinMat, prop) {
   const pickHair = ['#1d140e', '#241910', '#2c1e14', '#3a281a'][Math.floor(r() * 4)];
   o.hair = o.hairColor || (old && !o.young ? '#8d867c' : pickHair);
   o.headColor ||= o.head === 'veil' ? '#cbbfa8' : o.head === 'cap' ? '#6b4a2f' : '#e6dcc6';
+  const child = (o.scale || 1) < 0.9; if (child) { o.beard = false; o.young = true; }
   if (o.sit) o.hem = 0.8;
   o.hem ??= o.female ? 0.07 : o.long ? 0.1 : mix(0.3, 0.42, r());
   o.girth = o.girth || 0.95 + r() * 0.12; o.beardLength ??= old ? 0.055 : 0.012 + r() * 0.03;
@@ -204,7 +205,7 @@ export function buildPerson(o, r, clothMat, skinMat, prop) {
   u.detail = () => { // build the detailed body the first time someone comes close
     if (u.near) return; const n = u.near = new THREE.Group(), top = new THREE.Group(); top.position.y = down; n.add(top); g.add(n); u.sit = !!o.sit;
     const body = u.body = new THREE.Mesh(nearBody(o, seed), clothMat); top.add(body);
-    const head = u.head = new THREE.Mesh(merge(headParts(o, f, r)), skinMat); head.position.set(0, 1.655, 0.012); top.add(head);
+    const head = u.head = new THREE.Mesh(merge(headParts(o, f, r)), skinMat); head.position.set(0, 1.655, 0.012); if (child) head.scale.setScalar(1.22); top.add(head);
     for (const s of [-1, 1]) {
       const [up, lo, U] = armParts(o, s), a = new THREE.Mesh(up, clothMat), e = new THREE.Mesh(lo, skinMat);
       a.position.set(s * (o.female ? 0.168 : 0.193) * o.girth, 1.412, 0); a.rotation.z = s * 0.1; e.position.y = -U; a.add(e); top.add(a);

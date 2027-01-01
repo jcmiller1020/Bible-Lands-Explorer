@@ -45,6 +45,8 @@ index.html        the page: layout and styles; it starts src/app.js
 src/
   app.js          the map: terrain, markers, side panel, search, tours, narration playback
   scene.js        the street-level towns: every town style, the people, walking and flying
+  people.js       builds and moves the people
+  jesus.js        where Jesus and the disciples stand, and the Gospel words they speak
   detail.js       loads sharper squares of the map when you zoom in
   gfx.js          the look of the towns: stone and plaster textures, sky, light, shadows
   audio.js        the background music, made in the browser as it plays
@@ -107,6 +109,8 @@ If you change any narrated text, tour text or a person's line, that line needs r
 2. Download `kokoro-v1.0.onnx` and `voices-v1.0.bin` from the kokoro-onnx releases into a `models/` folder.
 3. List the lines: `node tools/stops.mjs` and `node --import ./tools/three-addons.mjs tools/towns.mjs`.
 4. Record them: `python3 tools/render.py tools/stops.json`, then the same with `tools/towns.json`. Only missing clips are recorded.
+
+The words of Jesus and the people around him (`src/jesus.js`) are quoted from the Christian Standard Bible and never reworded; `tools/check-words.mjs` compares them with the Bible text. The publisher allows up to 1,000 verses to be quoted with the credit line shown under "Why it looks this way".
 5. Rebuild the clip list: `python3 -c "import os,json; json.dump(sorted(f[:-4] for f in os.listdir('public/audio') if f.endswith('.mp3')), open('public/audio/index.json','w'))"`
 
 ### Remaking the terrain

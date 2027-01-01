@@ -18,7 +18,7 @@ for (const p of B.periods) for (const st of p.stops) {
   if (!st.scene) continue; const si = B.sites[st.site];
   const v = createTown(st.scene, { name: si.name, style: st.scene, seed: seedOf(st.site + p.id), green: greenAt(si), coast: COAST.has(st.site), cave: st.site === 'bethlehem' && p.id === 'jesus', jesus: p.id === 'jesus' ? st.site : '', canvas: q() }, host);
   for (const poi of v.W.pois) add('af_heart', poi.title + '. ' + poi.text);
-  for (const n of v.W.npcs) { if (n.animal) continue; const vo = npcVoice(n); for (const l of (n.lines || ['Shalom!'])) add(vo.kv, l, n.him ? 0.88 : 0); }
+  for (const n of v.W.npcs) { if (n.animal || !n.name) continue; const vo = npcVoice(n); for (const l of (n.lines || ['Shalom!'])) add(vo.kv, l, n.him ? 0.88 : 0); }
 }
 const arr = [...out.values()];
 fs.writeFileSync(here('towns.json'), JSON.stringify(arr));

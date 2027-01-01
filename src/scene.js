@@ -485,8 +485,8 @@ class World {
   }
   carried(kind, n, u) { // things in people's hands or on their heads
     const M = (geo, c, x, y, z, parent = n, opt) => { const m = new THREE.Mesh(geo, this.mat(c, opt)); m.position.set(x, y, z); parent.add(m); return m; };
-    if (kind === 'jar') { const pts = [[0.02, 0], [0.1, 0.03], [0.16, 0.14], [0.15, 0.25], [0.07, 0.34], [0.06, 0.38], [0.08, 0.41]].map(([a, b]) => new THREE.Vector2(a, b)); M(new THREE.LatheGeometry(pts, 18), '#b0764a', 0, 1.78, 0); u.aR.rotation.z = Math.PI * 0.82; u.eR.rotation.z = 0.5; }
-    if (kind === 'basket') { M(new THREE.CylinderGeometry(0.22, 0.15, 0.2, 16), '#a98a52', 0, 1.88, 0, n, { kind: 'wood' }); u.aL.rotation.z = -Math.PI * 0.82; u.eL.rotation.z = -0.5; }
+    if (kind === 'jar') { const pts = [[0.02, 0], [0.1, 0.03], [0.16, 0.14], [0.15, 0.25], [0.07, 0.34], [0.06, 0.38], [0.08, 0.41]].map(([a, b]) => new THREE.Vector2(a, b)); M(new THREE.LatheGeometry(pts, 18), '#b0764a', 0, 1.78, 0); u.aR.rotation.z = Math.PI * 0.82; u.eR.rotation.z = 1.05; }
+    if (kind === 'basket') { M(new THREE.CylinderGeometry(0.22, 0.15, 0.2, 16), '#a98a52', 0, 1.88, 0, n, { kind: 'wood' }); u.aL.rotation.z = -Math.PI * 0.82; u.eL.rotation.z = -1.05; }
     if (kind === 'staff') M(new THREE.CylinderGeometry(0.016, 0.02, 1.7, 8), PAL.wood, 0.34, 0.85, 0.16);
     if (kind === 'spear') {
       M(new THREE.CylinderGeometry(0.015, 0.017, 2.1, 8), '#5b4632', 0.34, 1.05, 0.16); M(new THREE.ConeGeometry(0.024, 0.2, 8), '#9a9a94', 0.34, 2.2, 0.16);
@@ -804,7 +804,7 @@ STYLES.jerusalem = (W, o) => {
   for (let i = 0; i < 8; i++) P(W.rand(38, 78), W.rand(icz0 + 10, icz1 - 10), { name: 'Worshiper', behavior: 'wander', radius: 12, y: Y1, look: look(W, 'israelite', { female: W.r() < 0.5 }), lines: ['I put my offering in the trumpet chest. The Lord sees what is given in secret.', 'The Levites stand on the fifteen steps and sing the songs of ascents.', 'Anna the prophetess prayed here night and day, they say.'], note: 'Luke 2:36-38; Mark 12:41-44.' });
   for (let i = 0; i < 4; i++) P(W.rand(24, 29), W.rand(icz0 + 14, icz1 - 14), { name: 'Worshiper', behavior: 'stand', face: -Math.PI / 2, y: Y2, look: look(W, 'israelite', { female: false, cloak: '#e9e2cf' }), lines: ['From here we watch the priests at the altar and pray at the hour of incense.'], note: 'Luke 1:10: the whole multitude praying outside at the hour of incense.' });
   for (let i = 0; i < 12; i++) P(W.rand(-110, 110), W.rand(-440, -60), { name: 'Worshiper', behavior: 'wander', radius: 40, y: TOP, look: look(W, 'israelite', { female: W.r() < 0.35 }), lines: ['The Levites sing at the evening sacrifice. Stay and listen.', 'My son is bringing a lamb for the Passover.'], note: 'Luke 1:10: the people praying outside at the hour of incense.' });
-  for (let i = 0; i < 5; i++) P(4 + i * 3, icm + 12 + (i % 2) * 3, { name: 'Priest', behavior: 'wander', radius: 6, y: Y2, look: look(W, 'priest', { head: 'turban', robe: '#f7f5ee', belt: '#3e5b7a', beard: true }), lines: ['My division serves this week. The lot may fall on me to burn the incense.', 'We serve barefoot on the stones, even in winter.'], note: 'Luke 1:8-9: Zechariah chosen by lot to burn incense.' });
+  for (let i = 0; i < 5; i++) P(4 + i * 3, icm + 12 + (i % 2) * 3, { name: 'Priest', behavior: 'wander', radius: 6, y: Y2, look: look(W, 'priest', { barefoot: true, long: true, head: 'turban', robe: '#f7f5ee', belt: '#3e5b7a', beard: true }), lines: ['My division serves this week. The lot may fall on me to burn the incense.', 'We serve barefoot on the stones, even in winter.'], note: 'Luke 1:8-9: Zechariah chosen by lot to burn incense.' });
   P(sx1 + 6, icm - 14, { name: 'Greek visitor', behavior: 'stand', y: TOP, face: -Math.PI / 2, look: look(W, 'roman', { robe: '#f0ead8' }), lines: ['This is as far as I may go. The sign warns us Gentiles, yet I came to worship the God of Israel.'], note: 'John 12:20-21: some Greeks who had gone up to worship.' });
   P(Wx + 24, N + 8, { name: 'Roman soldier', behavior: 'walk', y: TOP, path: [[Wx + 24, N + 8], [Wx + 24, -120]], look: look(W, 'roman', { robe: '#b23a2a', head: 'helmet', carry: 'spear' }), lines: ['At the feasts we watch from the porticoes. Crowds like this turn into riots.'], note: 'Josephus describes soldiers posted on the portico roofs at festivals; compare Acts 21:31-32.' });
   P(icx1 + 12, icm - 9, { name: 'Lame beggar', behavior: 'sit', y: TOP, face: Math.PI / 2, look: look(W, 'israelite', { robe: '#7b6a57' }), lines: ['Alms! Have pity! I\'ve been carried to this gate every day since I was a boy.'], note: 'Acts 3:1-10: the man lame from birth at the Beautiful Gate.' });
@@ -1119,7 +1119,7 @@ STYLES.tabernacle = (W, o) => {
   W.poi(70, -40, 'The camp of Israel', 'The tribes camped in four groups around the tabernacle, each under its banner, with the Levites closest.', 'Num 2:1-34');
   for (let i = 0; i < 30; i++) { const a = W.rand(0, 6.28), r = W.rand(160, 420); W.rock(Math.cos(a) * r, Math.sin(a) * r, W.rand(0.6, 2.4), '#8e6f58'); }
   const P = (x, z, s) => W.npc(x, z, s);
-  P(cx + L / 2 + 3, cz + 4, { name: 'Levite', behavior: 'stand', face: Math.PI / 2, look: look(W, 'priest', { head: 'turban', robe: '#f7f5ee', beard: true }), lines: ['We carry the tabernacle when the cloud lifts, and set it up again where it rests.'], note: 'Num 9:17-18; Num 4.' });
+  P(cx + L / 2 + 3, cz + 4, { name: 'Levite', behavior: 'stand', face: Math.PI / 2, look: look(W, 'priest', { barefoot: true, long: true, head: 'turban', robe: '#f7f5ee', beard: true }), lines: ['We carry the tabernacle when the cloud lifts, and set it up again where it rests.'], note: 'Num 9:17-18; Num 4.' });
   for (let i = 0; i < 4; i++) P(W.rand(40, 90), W.rand(0, 40), { name: 'Woman gathering manna', behavior: 'work', look: look(W, 'israelite', { female: true, carry: 'basket' }), lines: ['Like coriander seed, white, and it tastes like wafers made with honey. Gather before the sun gets hot!'], note: 'Exod 16:14-31.' });
   P(60, 90, { name: 'Elder', behavior: 'wander', radius: 20, look: look(W, 'israelite', { head: 'turban', carry: 'staff' }), lines: ['Forty years of sandals that did not wear out.'], note: 'Deut 29:5.' });
   for (let i = 0; i < 8; i++) P(W.rand(-100, 100), W.rand(-100, 80), { name: 'Israelite', behavior: 'wander', radius: 30, look: look(W, 'israelite', { female: W.r() < 0.5 }), lines: ['Shalom!', 'When the trumpets sound, we break camp.'], note: 'Num 10:1-10.' });
@@ -1430,7 +1430,7 @@ class Viewer {
     const lines = n.lines || ['Shalom!']; const line = lines[(n.said = (n.said ?? -1) + 1) % lines.length];
     this.$('scCardT').textContent = n.name;
     this.$('scCardP').textContent = '“' + line + '”';
-    this.$('scCardR').textContent = n.refs ? n.refs[n.said % lines.length] + ' (World English Bible). ' + (n.note || '') : n.note || '';
+    this.$('scCardR').textContent = n.refs ? n.refs[n.said % lines.length] + ' (CSB). ' + (n.note || '') : n.note || '';
     this.$('scTalk').textContent = n.refs ? (lines.length > 1 ? 'Hear more' : 'Hear again') : lines.length > 1 ? 'Ask more' : 'Talk again'; card.scrollTop = 0;
     card.hidden = false; n.talking = n.refs ? Math.max(4, line.length / 13) : 4; if (!n.him) n.mesh.lookAt(this.player.position.x, n.mesh.position.y, this.player.position.z);
     if (this.opt.speak) this.opt.speak(line, this.voiceFor(n));

@@ -132,7 +132,7 @@
     var w = WHERE[site]; if (!w) return [];
     return [
       { c: 'Where Jesus is teaching', b: w[0], n: w[1], r: ['gospels'] },
-      { c: 'What Jesus and the others say', b: 'text', n: 'Their words are quoted from the Gospels, with the passage shown each time. Sayings from different days are gathered in one place, and the voices are computer-made.', r: ['gospels'] },
+      { c: 'What Jesus and the others say', b: 'text', n: 'Their words are quoted from the Gospels in the Christian Standard Bible, with the passage shown each time. Sayings from different days are gathered in one place, and the voices are computer-made.', r: ['gospels'] },
       { c: 'What Jesus and the disciples look like', b: 'guess', n: 'The Gospels never describe his face. Joan Taylor argues from texts, art and clothing finds for a plain tunic, an undyed mantle with tassels, and fairly short hair and beard, and this figure follows her. Later art often shows long hair instead.', r: ['taylorJ', 'yadinCave'] }
     ];
   }
@@ -145,6 +145,7 @@
     });
     h += '</ul>';
     if (order.length) { h += '<h4>Sources</h4><ol class="srcref">'; order.forEach(function (id) { h += cite(id, num[id]); }); h += '</ol>'; }
+    if (WHERE[site]) h += '<p class="fine">Scripture quotations marked CSB have been taken from the Christian Standard Bible®, Copyright © 2017 by Holman Bible Publishers. Used by permission. Christian Standard Bible® and CSB® are federally registered trademarks of Holman Bible Publishers.</p>';
     h += '<p class="fine">Found by excavation: remains have been dug up and published. From ancient texts: described by writers of the time but not found. Debated: scholars disagree, and the scene follows one view. Informed guess: no direct evidence, built from similar sites.</p></div>';
     return h;
   }
