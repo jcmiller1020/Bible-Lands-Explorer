@@ -1,5 +1,5 @@
 // Lists the town tour narration and people's lines to record.
-// Usage: node --import ./tools/three-addons.mjs tools/towns.mjs   (needs `npm install three@0.169.0`)
+// Usage: node --import ./tools/three-addons.mjs tools/towns.mjs   (run `npm install` once first)
 import fs from 'fs';
 import { createTown, npcVoice } from '../src/scene.js';
 const here = p => new URL(p, import.meta.url);
@@ -8,7 +8,7 @@ globalThis.window = { addEventListener(){}, removeEventListener(){} };
 const q = () => ({ textContent:'', hidden:false, style:{}, addEventListener(){}, removeEventListener(){}, setPointerCapture(){}, getBoundingClientRect(){return {left:0,top:0,width:100,height:100}}, setAttribute(){}, classList:{toggle(){}} });
 const host = { innerHTML:'', insertAdjacentHTML(){}, querySelector: q };
 new Function('window', fs.readFileSync(here('../src/content.js'), 'utf8'))(globalThis.window);
-const B = globalThis.window.BLE, meta = JSON.parse(fs.readFileSync(here('../data/meta.json'), 'utf8'));
+const B = globalThis.window.BLE, meta = JSON.parse(fs.readFileSync(here('../public/data/meta.json'), 'utf8'));
 const COAST = new Set(['caesarea', 'joppa', 'tyre', 'zarephath', 'paphos', 'malta', 'ephesus', 'thessalonica', 'alexandria', 'patmos', 'eziongeber']);
 const H = meta.holy; const inside = (lat, lon) => lat >= H.lat0 && lat <= H.lat1 && lon >= H.lon0 && lon <= H.lon1;
 function greenAt(si) { if (inside(si.lat, si.lon)) return Math.max(0, Math.min(1, (si.lat - 30.9) / 1.6)) * (si.lon < 35.5 ? 1 : 0.55); if (si.lon > 38.5 || si.lat < 31) return 0.15; if (si.lat > 36) return 0.7; return 0.5; }

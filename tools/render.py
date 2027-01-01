@@ -2,7 +2,7 @@
 import json, re, sys, os, subprocess, tempfile, soundfile as sf, numpy as np
 from kokoro_onnx import Kokoro
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
-OUT = os.path.join(ROOT, 'audio'); os.makedirs(OUT, exist_ok=True)
+OUT = os.path.join(ROOT, 'public', 'audio'); os.makedirs(OUT, exist_ok=True)
 MODELS = os.environ.get('KOKORO_DIR', os.path.join(ROOT, 'models'))
 def fnv(s):
     h = 0x811c9dc5

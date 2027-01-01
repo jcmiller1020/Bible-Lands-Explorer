@@ -5,7 +5,7 @@
 Version 3 aims to feel much closer to a modern game while staying a web app that runs on a phone. Each step below stands on its own, roughly in the order that pays off most.
 
 ## 1. A proper project setup
-- Move to [Vite](https://vitejs.dev) with three.js installed from npm, so the page builds and reloads instantly while you work.
+- **Done:** Move to [Vite](https://vitejs.dev) with three.js installed from npm, so the page builds and reloads instantly while you work.
 - Split `src/scene.js` into one file per town (`towns/jerusalem.js`, `towns/capernaum.js` and so on) plus shared building blocks.
 - Host it free on GitHub Pages, so anyone can open it by link.
 - Make it installable on a phone (a web app manifest and offline caching).

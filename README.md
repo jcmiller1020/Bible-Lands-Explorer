@@ -12,28 +12,32 @@ Everything you see is a reconstruction: it follows excavations and ancient descr
 
 ## Running it
 
-It's a plain web page with no build step. It does have to be served by a web server, because opening `index.html` straight from a folder blocks the files it loads.
+The project uses [Vite](https://vite.dev), a free tool that shows your edits in the browser as you save them and packages the site for publishing.
 
-From this folder, run either of these:
-
-```
-python3 -m http.server 8000
-```
+**Once per computer:** install [Node.js](https://nodejs.org) (the LTS version), then run this from the project folder. It downloads Vite and the 3D engine, [three.js](https://threejs.org) 0.169, into a `node_modules` folder.
 
 ```
-npx http-server -p 8000
+npm install
 ```
 
-Then open http://localhost:8000 in Chrome, Safari or Edge.
+**Each time you want to work on it:**
 
-The 3D engine, [three.js](https://threejs.org) 0.169, loads from a public CDN, so you need an internet connection.
+```
+npm run dev
+```
+
+Then open http://localhost:5173 in Chrome, Safari or Edge. Press Ctrl+C in the terminal to stop it. To try it on a phone on the same Wi-Fi, run `npm run dev -- --host` and open the "Network" address it prints.
+
+**To make the version for publishing:** `npm run build` puts the finished site in `dist/`, and `npm run preview` lets you check it at http://localhost:4173. Don't edit `dist/`; it's remade on every build.
+
+Opening `index.html` by double-clicking it won't work.
 
 The **Ask** box sends questions to Claude when the page runs as a Claude artifact. Anywhere else it answers from the notes built into the page.
 
 ## How it's organized
 
 ```
-index.html        the page: layout, styles, and the script tags
+index.html        the page: layout and styles; it starts src/app.js
 src/
   app.js          the map: terrain, markers, side panel, search, tours, narration playback
   scene.js        the street-level towns: every town style, the people, walking and flying
@@ -42,9 +46,12 @@ src/
   content.js      all the text: periods, stops, places, languages, artifacts
   sources.js      the evidence behind each reconstruction (shown under Sources)
   art.js          drawings of the artifacts
-data/             terrain heights and colors for the two maps, and resources.json (the Go deeper reading list)
-audio/            recorded narration and people's lines (one mp3 per line, listed in index.json)
+public/           files used exactly as they are
+  data/           terrain heights and colors for the two maps, and resources.json (the Go deeper reading list)
+  audio/          recorded narration and people's lines (one mp3 per line, listed in index.json)
 tools/            scripts used to make the terrain and the recordings
+package.json      the project's commands and the packages it needs
+vite.config.js    settings for Vite
 ```
 
 ### Where to change things
@@ -59,11 +66,11 @@ tools/            scripts used to make the terrain and the recordings
 These are two different things, and they're kept apart on purpose.
 
 - **Sources** (`src/sources.js`) is the evidence behind each reconstruction: excavation reports, archaeologists, scholarly books and ancient writers. Each choice in a town is marked as found by excavation, from ancient texts, debated, or an informed guess, and numbered references follow it. Only works that have been checked to exist are cited.
-- **Go deeper** (`data/resources.json`) is your own recommended reading and viewing list. It appears under the Go deeper tab, on each artifact, and in each town's "Why it looks this way" panel.
+- **Go deeper** (`public/data/resources.json`) is your own recommended reading and viewing list. It appears under the Go deeper tab, on each artifact, and in each town's "Why it looks this way" panel.
 
 ### Adding to the Go deeper list
 
-Open `data/resources.json`, copy one of the items, and change its fields:
+Open `public/data/resources.json`, copy one of the items, and change its fields:
 
 ```json
 {
@@ -90,15 +97,15 @@ The narrator and the people were recorded ahead of time with [Kokoro](https://gi
 
 If you change any narrated text, tour text or a person's line, that line needs recording again:
 
-1. Install the tools: `pip install kokoro-onnx soundfile` and `npm install three@0.169.0`. You also need `ffmpeg`.
+1. Install the tools: `pip install kokoro-onnx soundfile` and `npm install`. You also need `ffmpeg`.
 2. Download `kokoro-v1.0.onnx` and `voices-v1.0.bin` from the kokoro-onnx releases into a `models/` folder.
 3. List the lines: `node tools/stops.mjs` and `node --import ./tools/three-addons.mjs tools/towns.mjs`.
 4. Record them: `python3 tools/render.py tools/stops.json`, then the same with `tools/towns.json`. Only missing clips are recorded.
-5. Rebuild the clip list: `python3 -c "import os,json; json.dump(sorted(f[:-4] for f in os.listdir('audio') if f.endswith('.mp3')), open('audio/index.json','w'))"`
+5. Rebuild the clip list: `python3 -c "import os,json; json.dump(sorted(f[:-4] for f in os.listdir('public/audio') if f.endswith('.mp3')), open('public/audio/index.json','w'))"`
 
 ### Remaking the terrain
 
-`python3 tools/fetch_tiles.py tiles/` downloads the elevation tiles, and `python3 tools/terrain.py tiles/ data/` turns them into the height and color files in `data/`. You only need this to change the map area or its look.
+`python3 tools/fetch_tiles.py tiles/` downloads the elevation tiles, and `python3 tools/terrain.py tiles/ public/data/` turns them into the height and color files in `public/data/`. You only need this to change the map area or its look.
 
 ## Credits
 

@@ -1,3 +1,7 @@
+// These three set window.BLE and window.BLE_ART, so they must come first, in this order.
+import './content.js';
+import './art.js';
+import './sources.js';
 import * as THREE from 'three';
 import { MapControls } from 'three/addons/controls/MapControls.js';
 import { createTown, STYLE_NAMES } from './scene.js';
