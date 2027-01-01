@@ -2,9 +2,10 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { makeMaterial, guessKind, makeSky, envFromSky, makePost, HIGH } from './gfx.js';
+import { buildPerson, movePerson, rng } from './people.js';
+import { addJesus } from './jesus.js';
 
 // ---------- small helpers ----------
-function rng(seed) { let a = seed >>> 0; return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 function hash2(x, z) { const s = Math.sin(x * 127.1 + z * 311.7) * 43758.5453; return s - Math.floor(s); }
 function vnoise(x, z) {
   const xi = Math.floor(x), zi = Math.floor(z), xf = x - xi, zf = z - zi;
@@ -476,61 +477,23 @@ class World {
   }
 
   // ---------- people & animals ----------
-  figure(o = {}) {
-    // A smooth, vertex-coloured figure: robe, mantle, head and headcloth are one mesh; arms and legs move.
-    const g = new THREE.Group();
-    const robe = o.robe || '#d9ccb2', skin = o.skin || '#a9774f';
-    const parts = [];
-    const put = (geo, col, x = 0, y = 0, z = 0, sx = 1, sy = 1, sz = 1, rx = 0) => {
-      geo = geo.index ? geo.toNonIndexed() : geo; geo.scale(sx, sy, sz); if (rx) geo.rotateX(rx); geo.translate(x, y, z);
-      const c = C(col), n = geo.attributes.position.count, a = new Float32Array(n * 3);
-      for (let i = 0; i < n; i++) { const shade = 0.92 + 0.08 * Math.sin(i * 12.9898); a[i * 3] = c.r * shade; a[i * 3 + 1] = c.g * shade; a[i * 3 + 2] = c.b * shade; }
-      geo.setAttribute('color', new THREE.BufferAttribute(a, 3)); if (geo.attributes.uv) geo.deleteAttribute('uv'); parts.push(geo);
-    };
-    const lathe = (pts, seg = 14) => { if (pts[0][1] > pts[pts.length - 1][1]) pts = pts.slice().reverse(); return new THREE.LatheGeometry(pts.map(([r, y]) => new THREE.Vector2(r, y)), seg); };
-    const F = o.female ? 1 : 0;
-    // robe: shoulders to ankles, flaring at the hem (positions relative to the body pivot at y 0.95)
-    put(lathe([[0.001, 0.55], [0.13, 0.54], [0.21, 0.47], [0.23, 0.36], [0.205, 0.12], [0.2 + F * 0.03, -0.1], [0.25 + F * 0.05, -0.55], [0.3 + F * 0.06, -0.86], [0.001, -0.86]]), robe);
-    if (o.cloak) put(lathe([[0.226, 0.5], [0.25, 0.38], [0.26, 0.05], [0.29, -0.45], [0.292, -0.46]], 14), o.cloak);
-    put(new THREE.TorusGeometry(0.205, 0.028, 6, 16), o.belt || '#5a3d26', 0, 0.1, 0, 1, 1, 1, Math.PI / 2);
-    put(new THREE.CylinderGeometry(0.055, 0.065, 0.12, 8), skin, 0, 0.6, 0.0);                       // neck
-    put(new THREE.SphereGeometry(0.125, 16, 12), skin, 0, 0.73, 0.0, 0.95, 1.08, 1);                   // head
-    put(new THREE.SphereGeometry(0.025, 6, 4), skin, 0, 0.71, 0.118, 1, 1.3, 1);                        // nose
-    for (const sx of [-1, 1]) put(new THREE.SphereGeometry(0.014, 6, 4), '#1c1410', sx * 0.042, 0.75, 0.108); // eyes
-    if (o.beard) put(new THREE.SphereGeometry(0.1, 10, 8, 0, Math.PI * 2, Math.PI * 0.35, Math.PI * 0.65), o.beardColor || '#2d2119', 0, 0.71, 0.03, 1, 1.05, 0.9);
-    const hc = o.head || 'scarf', hcol = o.headColor || (hc === 'veil' ? '#cbbfa8' : '#e6dcc6');
-    if (hc === 'scarf') { put(new THREE.SphereGeometry(0.14, 14, 10, 0, Math.PI * 2, 0, Math.PI * 0.55), hcol, 0, 0.745, -0.005); put(lathe([[0.135, 0.78], [0.15, 0.7], [0.17, 0.6], [0.2, 0.52]], 12), hcol, 0, 0, -0.03, 1, 1, 0.9); put(new THREE.TorusGeometry(0.135, 0.016, 5, 16), '#3a2a1c', 0, 0.8, -0.005, 1, 1, 1, Math.PI / 2); }
-    else if (hc === 'veil') { put(new THREE.SphereGeometry(0.142, 14, 10, 0, Math.PI * 2, 0, Math.PI * 0.6), hcol, 0, 0.745, -0.008); put(lathe([[0.14, 0.76], [0.16, 0.64], [0.2, 0.5], [0.25, 0.3], [0.27, 0.15]], 12), hcol, 0, 0, -0.02, 1, 1, 0.92); }
-    else if (hc === 'turban') put(lathe([[0.001, 0.93], [0.1, 0.93], [0.145, 0.89], [0.15, 0.82], [0.13, 0.78]], 14), hcol, 0, 0, 0);
-    else if (hc === 'helmet') { put(new THREE.SphereGeometry(0.142, 14, 10, 0, Math.PI * 2, 0, Math.PI * 0.55), '#8e8e86', 0, 0.75, 0); put(new THREE.BoxGeometry(0.035, 0.11, 0.26), '#b23a2a', 0, 0.9, 0); put(new THREE.BoxGeometry(0.26, 0.008, 0.3), '#7d7d76', 0, 0.735, -0.02); }
-    else if (hc === 'wig') put(new THREE.SphereGeometry(0.15, 14, 10, 0, Math.PI * 2, 0, Math.PI * 0.75), '#1b1612', 0, 0.74, -0.01, 1, 1.05, 1);
-    else if (hc === 'cap') put(new THREE.SphereGeometry(0.133, 14, 10, 0, Math.PI * 2, 0, Math.PI * 0.42), o.headColor || '#6b4a2f', 0, 0.75, 0);
-    else put(new THREE.SphereGeometry(0.13, 14, 10, 0, Math.PI * 2, 0, Math.PI * 0.42), o.hair || '#241a12', 0, 0.745, -0.008);
-    const bodyGeo = mergeGeometries(parts);
-    const M = this.figMat || (this.figMat = makeMaterial('#ffffff', 'cloth', { vertexColors: true, rough: 0.9, env: 0.7 }));
-    const body = new THREE.Mesh(bodyGeo, M); body.position.y = 0.95; g.add(body);
-    const limb = (len, r0, r1, col, handCol) => {
-      const ps = []; const a = new THREE.CylinderGeometry(r0, r1, len, 8).toNonIndexed(); a.translate(0, -len / 2, 0); ps.push([a, col]);
-      if (handCol) { const h = new THREE.SphereGeometry(r1 * 1.05, 8, 6).toNonIndexed(); h.translate(0, -len - r1 * 0.6, 0); ps.push([h, handCol]); }
-      const geos = ps.map(([gg, cc]) => { const c = C(cc), n = gg.attributes.position.count, arr = new Float32Array(n * 3); for (let i = 0; i < n; i++) { arr[i * 3] = c.r; arr[i * 3 + 1] = c.g; arr[i * 3 + 2] = c.b; } gg.setAttribute('color', new THREE.BufferAttribute(arr, 3)); gg.deleteAttribute('uv'); return gg; });
-      return new THREE.Mesh(mergeGeometries(geos), M);
-    };
-    const sleeve = o.sleeve || o.cloak || robe;
-    const aL = limb(0.56, 0.062, 0.05, sleeve, skin); aL.position.set(-0.235, 1.46, 0); aL.rotation.z = -0.08; g.add(aL);
-    const aR = limb(0.56, 0.062, 0.05, sleeve, skin); aR.position.set(0.235, 1.46, 0); aR.rotation.z = 0.08; g.add(aR);
-    const lL = limb(0.42, 0.06, 0.052, skin); lL.position.set(-0.09, 0.44, 0); g.add(lL);
-    const lR = limb(0.42, 0.06, 0.052, skin); lR.position.set(0.09, 0.44, 0); g.add(lR);
-    for (const L of [lL, lR]) { const sd = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.035, 0.24), this.mat('#5a3d26')); sd.position.set(0, -0.43, 0.04); L.add(sd); }
-    const Mc = c => this.mat(c);
-    if (o.carry === 'jar') { const j = new THREE.Mesh(new THREE.SphereGeometry(0.17, 12, 9), Mc('#b0764a')); j.scale.set(1, 1.3, 1); j.position.set(0, 1.98, 0); g.add(j); aR.rotation.z = Math.PI * 0.85; }
-    if (o.carry === 'staff') { const st = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.028, 1.9, 6), Mc(PAL.wood)); st.position.set(0.32, 0.95, 0.12); g.add(st); }
-    if (o.carry === 'spear') { const st = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.025, 2.3, 6), Mc('#5b4632')); st.position.set(0.32, 1.15, 0.12); g.add(st); const tip = new THREE.Mesh(new THREE.ConeGeometry(0.035, 0.22, 6), Mc('#9a9a94')); tip.position.set(0.32, 2.4, 0.12); g.add(tip); const sh = new THREE.Mesh(new THREE.BoxGeometry(0.06, 1.0, 0.62), Mc('#b23a2a')); sh.position.set(-0.33, 1.0, 0.1); g.add(sh); const boss = new THREE.Mesh(new THREE.SphereGeometry(0.07, 8, 6), Mc('#c9b27a')); boss.position.set(-0.37, 1.0, 0.1); g.add(boss); }
-    if (o.carry === 'basket') { const b = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.16, 0.22, 12), this.mat('#a98a52', { kind: 'wood' })); b.position.set(0, 1.98, 0); g.add(b); aL.rotation.z = -Math.PI * 0.85; }
-    if (o.carry === 'scroll') { const sc = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 0.3, 8), Mc('#e8dcc0')); sc.rotation.z = Math.PI / 2; sc.position.set(0, 1.2, 0.3); g.add(sc); }
-    g.userData = { aL, aR, lL, lR, body, carry: o.carry };
-    g.traverse(m => { if (m.isMesh) m.castShadow = true; });
-    const s = o.scale || 1; g.scale.setScalar(s);
-    return g;
+  figure(o = {}) { // see people.js
+    const cloth = this.clothMat || (this.clothMat = makeMaterial('#ffffff', 'cloth', { vertexColors: true, rough: 0.92, env: 0.6, side: THREE.DoubleSide }));
+    const skin = this.skinMat || (this.skinMat = makeMaterial('#ffffff', 'plain', { vertexColors: true, rough: 0.72, env: 0.5, side: THREE.DoubleSide }));
+    this.figN = (this.figN || 0) + 1;
+    return buildPerson(o, rng((this.opt.seed || 7) * 131 + this.figN * 7919), cloth, skin, (n, u) => this.carried(o.carry, n, u));
+  }
+  carried(kind, n, u) { // things in people's hands or on their heads
+    const M = (geo, c, x, y, z, parent = n, opt) => { const m = new THREE.Mesh(geo, this.mat(c, opt)); m.position.set(x, y, z); parent.add(m); return m; };
+    if (kind === 'jar') { const pts = [[0.02, 0], [0.1, 0.03], [0.16, 0.14], [0.15, 0.25], [0.07, 0.34], [0.06, 0.38], [0.08, 0.41]].map(([a, b]) => new THREE.Vector2(a, b)); M(new THREE.LatheGeometry(pts, 18), '#b0764a', 0, 1.78, 0); u.aR.rotation.z = Math.PI * 0.82; u.eR.rotation.z = 0.5; }
+    if (kind === 'basket') { M(new THREE.CylinderGeometry(0.22, 0.15, 0.2, 16), '#a98a52', 0, 1.88, 0, n, { kind: 'wood' }); u.aL.rotation.z = -Math.PI * 0.82; u.eL.rotation.z = -0.5; }
+    if (kind === 'staff') M(new THREE.CylinderGeometry(0.016, 0.02, 1.7, 8), PAL.wood, 0.34, 0.85, 0.16);
+    if (kind === 'spear') {
+      M(new THREE.CylinderGeometry(0.015, 0.017, 2.1, 8), '#5b4632', 0.34, 1.05, 0.16); M(new THREE.ConeGeometry(0.024, 0.2, 8), '#9a9a94', 0.34, 2.2, 0.16);
+      const sh = M(new THREE.CylinderGeometry(0.42, 0.42, 1.0, 14, 1, true, -0.75, 1.5), '#9c3226', 0.06, 0.98, -0.06); sh.rotation.y = -0.95; sh.material = this.mat('#9c3226', { side: THREE.DoubleSide });
+      M(new THREE.SphereGeometry(0.06, 12, 8), '#c9b27a', 0, 0, 0.42, sh);
+    }
+    if (kind === 'scroll') { for (const y of [-0.055, 0.055]) { const sc = M(new THREE.CylinderGeometry(0.022, 0.022, 0.27, 12), '#e8dcc0', 0, -0.3, 0.05 + y, u.eL); sc.rotation.z = Math.PI / 2; } }
   }
   animal(kind) {
     const g = new THREE.Group(); const M = c => this.mat(c);
@@ -548,7 +511,7 @@ class World {
   }
   // npc: {role, fig opts, behavior: 'walk'|'work'|'talk'|'sit'|'stand'|'graze'|'follow', path, lines, name}
   npc(x, z, spec) {
-    const mesh = spec.animal ? this.animal(spec.animal) : this.figure(spec.look || {});
+    const mesh = spec.animal ? this.animal(spec.animal) : this.figure({ ...(spec.look || {}), sit: spec.behavior === 'sit' });
     const y = this.heightAt(x, z, spec.y ?? 100);
     mesh.position.set(x, y, z); mesh.rotation.y = spec.face ?? this.r() * 6.28;
     this.scene.add(mesh);
@@ -562,13 +525,16 @@ class World {
 }
 
 // ---------- NPC people presets ----------
+// woven stripes in a darker or contrasting shade of the robe
+const dye = robe => ({ '#d9ccb2': '#7a3b34', '#c9b79a': '#6b4636', '#cbbfa8': '#4c5f78', '#a68d6c': '#5d4028', '#7b6a57': '#43352a', '#8e3b2e': '#4f201b', '#3e5b7a': '#22344a', '#f0ead8': '#7a2f3a' }[robe]);
 function look(world, culture, o = {}) {
   const robes = ROBES[culture] || ROBES.israelite;
   const female = o.female ?? false;
   const base = { robe: world.pick(robes), skin: world.pick(['#a9774f', '#9b6a45', '#b8865c', '#8c5e3c']), female };
-  if (culture === 'roman' && !female) return { ...base, head: o.head || 'bare', beard: false, ...o };
+  if (culture === 'roman' && !female) return { ...base, stripes: dye(o.robe || base.robe), head: o.head || 'bare', beard: false, ...o };
   if (culture === 'egypt') return { ...base, head: female ? 'wig' : world.pick(['wig', 'bare']), skin: world.pick(['#9b6a45', '#8c5e3c']), ...o };
   if (female) return { ...base, head: 'veil', headColor: world.pick(['#cbbfa8', '#8e3b2e', '#3e5b7a', '#d9ccb2']), ...o };
+  if (culture === 'israelite') Object.assign(base, { tassels: 0.07, stripes: dye(base.robe) });
   return { ...base, head: world.pick(['scarf', 'scarf', 'cap', 'bare']), beard: world.r() < 0.8, cloak: world.r() < 0.35 ? world.pick(robes) : null, ...o };
 }
 
@@ -1329,6 +1295,7 @@ STYLES.nazareth = (W, o) => {
 // ---------- voices: each person keeps one voice, chosen from who they are ----------
 export const KV = { women: ['af_bella', 'af_nicole', 'af_sarah', 'af_aoede', 'af_kore'], men: ['am_michael', 'am_adam', 'am_eric', 'am_liam', 'am_onyx', 'bm_george', 'bm_lewis', 'am_fenrir'], child: 'af_sky' };
 export function npcVoice(n) {
+  if (n.kv) return { kv: n.kv, voice: 'rounded', pitch: 0.9, rate: 0.9 };
   const lk = n.look || {}, child = (lk.scale || 1) < 0.9, fem = !!lk.female;
   let h = 0; for (const ch of (n.name || '') + '|' + ((n.lines || [])[0] || '')) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
   if (child) return { kv: KV.child, voice: 'airy', rate: 1.12, pitch: 1.5 };
@@ -1343,6 +1310,7 @@ export function createTown(style, opt, host) {
   const W = new World(opt);
   (STYLES[style] || STYLES.desert)(W, opt);
   if (!W.noScatter) { const g = opt.green ?? 0.5, h = W.size * 0.45; W.scatter(HIGH ? 2600 : 1400, [-h, h, -h, h], { shrub: g > 0.55 ? '#6f7d48' : g > 0.3 ? '#7f8456' : '#8f8a62', grass: g > 0.55 ? '#8e9a58' : '#a39a66' }); }
+  if (opt.jesus) addJesus(W, opt.jesus);
   W.finalize();
   return new Viewer(W, host, opt);
 }
@@ -1357,6 +1325,7 @@ class Viewer {
     this.player = W.figure({ robe: '#3e5b7a', cloak: '#c9b79a', head: 'scarf', headColor: '#e6dcc6', beard: true });
     const st = W.start; this.player.position.set(st.x, W.heightAt(st.x, st.z, 200), st.z); this.player.rotation.y = st.yaw;
     this.pyaw = st.yaw; this.vy = 0;
+    this.player.userData.detail();
     W.scene.add(this.player); this.player.visible = false;
     this.cyaw = st.yaw + Math.PI; this.cpitch = 0.28; this.cdist = 5.5;
     this.near = null; this.tour = null;
@@ -1367,7 +1336,7 @@ class Viewer {
     const h = this.host; h.innerHTML = '';
     h.insertAdjacentHTML('beforeend', `
       <div class="sc-top"><button class="sc-back" id="scBack">‹ <span class="lg-only">Back to map</span><span class="sm-only">Map</span></button><div class="sc-title"><b id="scName"></b><span id="scStyle"></span></div><button class="sc-tourb" id="scTour"><span class="lg-only">Guided tour</span><span class="sm-only">Tour</span></button><button class="sc-mode" id="scMode">Walk the streets</button><button class="sc-music" id="scMusic" aria-label="Music on or off"></button></div>
-      <div class="sc-note" id="scNote"></div><button class="sc-why" id="scWhy">Why it looks this way</button>
+      <div class="sc-note" id="scNote"></div><button class="sc-why" id="scWhy">Why it looks this way</button><button class="sc-jesus" id="scJesus" hidden>Go to Jesus</button>
       <div class="sc-src" id="scSrc" hidden><button class="sc-x" id="scSrcX" aria-label="Close">×</button><div id="scSrcB"></div></div>
       <div class="sc-card" id="scCard" hidden><b id="scCardT"></b><p id="scCardP"></p><p class="sc-ref" id="scCardR"></p><button id="scTalk">Talk</button>
         <div class="sc-nav" id="scNav" hidden><button id="scPrev" aria-label="Previous stop">‹</button><span id="scCount"></span><button id="scNext" aria-label="Next stop">›</button><button id="scListen" class="ghost" hidden>Listen</button><button id="scEnd" class="ghost">End tour</button></div></div>
@@ -1399,6 +1368,7 @@ class Viewer {
     L(this.$('scMode'), 'click', () => this.setMode(this.mode === 'fly' ? 'walk' : 'fly'));
     L(this.$('scBack'), 'click', () => this.opt.onExit && this.opt.onExit());
     L(this.$('scTalk'), 'click', () => this.talk());
+    L(this.$('scJesus'), 'click', () => this.goToJesus());
     L(this.$('scTour'), 'click', () => this.tourGo(0));
     L(this.$('scNext'), 'click', () => this.tourGo(this.tour + 1));
     L(this.$('scPrev'), 'click', () => this.tourGo(this.tour - 1));
@@ -1442,6 +1412,17 @@ class Viewer {
   musicLabel() { const on = this.opt.musicOn && this.opt.musicOn(); const b = this.$('scMusic'); b.innerHTML = on ? '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg>' : '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/><path d="M3 3l18 18"/></svg>'; b.setAttribute('aria-pressed', on ? 'true' : 'false'); }
   voiceFor(n) { return npcVoice(n); }
   tourEnd() { this.tour = null; this.flyC = null; this.$('scNav').hidden = true; this.$('scCard').hidden = true; this.$('scTalk').hidden = false; if (this.opt.stopSpeak) this.opt.stopSpeak(); }
+  fitCard(dt) { // on upright phones, slide the picture and the walking control above the card so neither is covered
+    const [w, h] = this.size || [0, 0], card = this.$('scCard'), on = w && w < 760 && h > w && this.mode === 'walk' && !card.hidden, ch = on ? card.offsetHeight : 0;
+    this.lift = (this.lift || 0) + (ch / 2 - (this.lift || 0)) * Math.min(1, dt * 6);
+    if (this.lift > 0.5) this.camera.setViewOffset(w, h, 0, this.lift, w, h); else if (this.camera.view) { this.camera.clearViewOffset(); this.lift = 0; }
+    if (ch !== this.cardH) { this.cardH = ch; this.$('scJoy').style.bottom = ch ? ch + 24 + 'px' : ''; }
+  }
+  goToJesus() { // walk mode, standing a few steps in front of him
+    const j = this.W.jesus; if (!j) return; const [x, z] = j.from, q = j.npc.mesh.position;
+    this.setMode('walk'); this.player.position.set(x, this.W.heightAt(x, z, j.y ?? 200), z); this.vy = 0;
+    this.pyaw = Math.atan2(q.x - x, q.z - z); this.player.rotation.y = this.pyaw; this.cyaw = this.pyaw + Math.PI + 0.3; this.cpitch = 0.2; this.near = null;
+  }
   talk() {
     const n = this.near; if (!n) return;
     const card = this.$('scCard');
@@ -1449,20 +1430,23 @@ class Viewer {
     const lines = n.lines || ['Shalom!']; const line = lines[(n.said = (n.said ?? -1) + 1) % lines.length];
     this.$('scCardT').textContent = n.name;
     this.$('scCardP').textContent = '“' + line + '”';
-    this.$('scCardR').textContent = n.note || '';
-    this.$('scTalk').textContent = lines.length > 1 ? 'Ask more' : 'Talk again';
-    card.hidden = false; n.talking = 4; n.mesh.lookAt(this.player.position.x, n.mesh.position.y, this.player.position.z);
+    this.$('scCardR').textContent = n.refs ? n.refs[n.said % lines.length] + ' (World English Bible). ' + (n.note || '') : n.note || '';
+    this.$('scTalk').textContent = n.refs ? (lines.length > 1 ? 'Hear more' : 'Hear again') : lines.length > 1 ? 'Ask more' : 'Talk again'; card.scrollTop = 0;
+    card.hidden = false; n.talking = n.refs ? Math.max(4, line.length / 13) : 4; if (!n.him) n.mesh.lookAt(this.player.position.x, n.mesh.position.y, this.player.position.z);
     if (this.opt.speak) this.opt.speak(line, this.voiceFor(n));
   }
   updateNear() {
     const p = this.player.position; let best = null, bd = this.mode === 'walk' ? 4 : 0;
-    if (this.tour !== null && this.tour !== undefined) return;
-    if (this.mode !== 'walk') { this.$('scCard').hidden = true; this.near = null; return; }
+    if (this.tour !== null && this.tour !== undefined) { this.$('scJesus').hidden = true; return; }
+    if (this.mode !== 'walk') { this.$('scCard').hidden = true; this.near = null; this.$('scJesus').hidden = !this.W.jesus; return; }
     for (const n of this.W.npcs) { if (!n.name) continue; const d = Math.hypot(n.mesh.position.x - p.x, n.mesh.position.z - p.z); if (d < bd) { bd = d; best = n; } }
+    const him = this.W.jesus, hd = him ? Math.hypot(him.npc.mesh.position.x - p.x, him.npc.mesh.position.z - p.z) : 99;
+    if (him) { this.$('scJesus').hidden = hd < 12; if (hd < 6.5 && !(best && bd < 2.2 && bd < hd)) best = him.npc; }
     let poi = null, pd = 9;
     for (const q of this.W.pois) { const d = Math.hypot(q.x - p.x, q.z - p.z); if (d < pd) { pd = d; poi = q; } }
     const card = this.$('scCard');
-    if (best && best !== this.near) {
+    if (best && best.him && best !== this.near) { const first = !best.heard; best.heard = true; this.near = best; if (first) { this.talk(); return; } this.$('scCardT').textContent = best.name; this.$('scCardP').textContent = 'Stay and listen.'; this.$('scCardR').textContent = best.note; this.$('scTalk').hidden = false; this.$('scTalk').textContent = 'Listen'; card.hidden = false; }
+    else if (best && best !== this.near) {
       this.near = best; this.$('scCardT').textContent = best.name; this.$('scCardP').textContent = 'Say hello?'; this.$('scCardR').textContent = ''; this.$('scTalk').hidden = false; this.$('scTalk').textContent = 'Talk'; card.hidden = false;
     } else if (!best && poi) {
       if (this.near !== poi) { this.near = poi; this.$('scCardT').textContent = poi.title; this.$('scCardP').textContent = poi.text; this.$('scCardR').textContent = poi.ref || ''; this.$('scTalk').hidden = !this.opt.speak; this.$('scTalk').textContent = 'Listen'; card.hidden = false; }
@@ -1525,24 +1509,20 @@ class Viewer {
     if (this.mode === 'walk' && W.sun) { const sc = W.sun.shadow.camera; if (sc.right !== 70) { sc.left = sc.bottom = -70; sc.right = sc.top = 70; sc.updateProjectionMatrix(); } }
     if (W.skyMesh) { W.skyMesh.position.copy(this.camera.position); W.skyMesh.material.uniforms.time.value = this.t; }
     this.updateNPCs(dt);
-    this.updateNear();
+    this.updateNear(); this.fitCard(dt);
   }
   animFig(m, ph, act) {
     const u = m.userData; if (!u) return;
     if (u.animal) { const s = act === 'walk' ? Math.sin(ph) * 0.5 : 0; u.legs.forEach((l, i) => l.rotation.x = (i % 2 ? s : -s)); return; }
-    const s = Math.sin(ph);
-    if (act === 'walk') { u.lL.rotation.x = s * 0.6; u.lR.rotation.x = -s * 0.6; if (u.carry !== 'jar') u.aR.rotation.x = s * 0.5; if (u.carry !== 'basket') u.aL.rotation.x = -s * 0.5; u.body.position.y = 0.95 + Math.abs(s) * 0.03; }
-    else if (act === 'work') { u.aL.rotation.x = -1.1 + Math.sin(ph * 2) * 0.35; u.aR.rotation.x = -1.1 - Math.sin(ph * 2) * 0.35; u.lL.rotation.x = u.lR.rotation.x = 0; }
-    else if (act === 'talk') { u.aR.rotation.x = -0.6 + Math.sin(ph * 1.5) * 0.4; u.aR.rotation.z = -0.2; u.aL.rotation.x = 0; }
-    else if (act === 'sit') { u.lL.rotation.x = u.lR.rotation.x = -1.4; u.aL.rotation.x = u.aR.rotation.x = -0.5 + Math.sin(ph) * 0.1; }
-    else { u.lL.rotation.x = u.lR.rotation.x = 0; if (u.carry !== 'jar') u.aR.rotation.x = 0; if (u.carry !== 'basket') u.aL.rotation.x = 0; }
+    movePerson(u, ph, act);
   }
   updateNPCs(dt) {
     const W = this.W, cam = this.camera.position;
     for (const n of W.npcs) {
-      const m = n.mesh; const far = m.position.distanceToSquared(cam) > 250 * 250;
+      const m = n.mesh; const d2 = m.position.distanceToSquared(cam), far = d2 > 250 * 250;
+      if (m.userData.lod) m.userData.lod(d2 < (m.userData.near && m.userData.near.visible ? 44 * 44 : 36 * 36)); // detailed body only when close
       n.phase += dt;
-      if (n.talking > 0) { n.talking -= dt; this.animFig(m, n.phase * 3, 'talk'); continue; }
+      if (n.talking > 0) { n.talking -= dt; this.animFig(m, n.him ? n.phase * 1.4 : n.phase * 3, 'talk'); continue; }
       const b = n.behavior;
       let moving = false;
       if (b === 'walk' || b === 'wander' || b === 'graze') {
@@ -1569,7 +1549,7 @@ class Viewer {
           }
         }
         if (!far) this.animFig(m, n.phase * (n.speed || 1) * 3, moving ? 'walk' : 'stand');
-      } else if (!far) this.animFig(m, n.phase * 2, b === 'work' ? 'work' : b === 'talk' ? 'talk' : b === 'sit' ? 'sit' : 'stand');
+      } else if (!far) this.animFig(m, n.phase * 2, b === 'work' ? 'work' : b === 'talk' || b === 'teach' ? 'talk' : b === 'sit' ? 'sit' : 'stand');
       if (b === 'sit') m.position.y = W.heightAt(m.position.x, m.position.z, m.position.y + 0.5) - 0.42;
     }
   }

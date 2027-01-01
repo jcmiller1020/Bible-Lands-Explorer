@@ -13,12 +13,12 @@ const COAST = new Set(['caesarea', 'joppa', 'tyre', 'zarephath', 'paphos', 'malt
 const H = meta.holy; const inside = (lat, lon) => lat >= H.lat0 && lat <= H.lat1 && lon >= H.lon0 && lon <= H.lon1;
 function greenAt(si) { if (inside(si.lat, si.lon)) return Math.max(0, Math.min(1, (si.lat - 30.9) / 1.6)) * (si.lon < 35.5 ? 1 : 0.55); if (si.lon > 38.5 || si.lat < 31) return 0.15; if (si.lat > 36) return 0.7; return 0.5; }
 function seedOf(s) { let h = 2166136261; for (const c of s) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return h >>> 0; }
-const out = new Map(), add = (v, t) => out.set(v + '|' + t, { v, t, s: v === 'af_sky' ? 1.08 : 0.96 });
+const out = new Map(), add = (v, t, s) => out.set(v + '|' + t, { v, t, s: s || (v === 'af_sky' ? 1.08 : 0.96) });
 for (const p of B.periods) for (const st of p.stops) {
   if (!st.scene) continue; const si = B.sites[st.site];
-  const v = createTown(st.scene, { name: si.name, style: st.scene, seed: seedOf(st.site + p.id), green: greenAt(si), coast: COAST.has(st.site), cave: st.site === 'bethlehem' && p.id === 'jesus', canvas: q() }, host);
+  const v = createTown(st.scene, { name: si.name, style: st.scene, seed: seedOf(st.site + p.id), green: greenAt(si), coast: COAST.has(st.site), cave: st.site === 'bethlehem' && p.id === 'jesus', jesus: p.id === 'jesus' ? st.site : '', canvas: q() }, host);
   for (const poi of v.W.pois) add('af_heart', poi.title + '. ' + poi.text);
-  for (const n of v.W.npcs) { if (n.animal) continue; const vo = npcVoice(n); for (const l of (n.lines || ['Shalom!'])) add(vo.kv, l); }
+  for (const n of v.W.npcs) { if (n.animal) continue; const vo = npcVoice(n); for (const l of (n.lines || ['Shalom!'])) add(vo.kv, l, n.him ? 0.88 : 0); }
 }
 const arr = [...out.values()];
 fs.writeFileSync(here('towns.json'), JSON.stringify(arr));

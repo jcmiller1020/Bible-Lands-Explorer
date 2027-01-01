@@ -15,6 +15,9 @@
     siloam: { a: 'Biblical Archaeology Society', t: 'The Siloam Pool: Where Jesus Healed the Blind Man (the 2004 discovery by Ronny Reich and Eli Shukron)', p: 'Bible History Daily', y: '2011', u: 'https://www.biblicalarchaeology.org/daily/biblical-sites-places/biblical-archaeology-sites/the-siloam-pool-where-jesus-healed-the-blind-man/' },
     warning: { a: 'Loyola University Chicago', t: 'The Temple Warning Inscription (complete stone found by Charles Clermont-Ganneau in 1871, now in the Istanbul Archaeology Museums; a fragment is in the Israel Museum)', p: '', y: '', u: 'https://avande1.sites.luc.edu/jerusalem/sources/temple-warning.htm' },
     bethesda: { a: 'Urban C. von Wahlde', t: 'The Puzzling Pool of Bethesda', p: 'Biblical Archaeology Review, September/October', y: '2011', u: 'https://library.biblicalarchaeology.org/article/the-puzzling-pool-of-bethesda/' },
+    taylorJ: { a: 'Joan E. Taylor', t: 'What Did Jesus Look Like?', p: 'Bloomsbury T&T Clark, London', y: '2018', u: 'https://search.worldcat.org/title/What-did-Jesus-look-like/oclc/1012838369' },
+    yadinCave: { a: 'Yigael Yadin', t: 'The Finds from the Bar Kokhba Period in the Cave of Letters', p: 'Israel Exploration Society, Jerusalem', y: '1963', u: 'https://ociana.osu.edu/citations/5482', note: 'link is a catalog entry for one chapter' },
+    gospels: { a: 'The Gospels', t: 'Matthew, Mark, Luke and John', p: '', y: '1st century AD', ancient: true },
     bahat: { a: 'Dan Bahat', t: 'Does the Holy Sepulchre Church Mark the Burial of Jesus?', p: 'Biblical Archaeology Review 12:3, May/June', y: '1986', u: 'https://library.biblicalarchaeology.org/article/does-the-holy-sepulchre-church-mark-the-burial-of-jesus/' },
     gibson: { a: 'Shimon Gibson', t: 'The Final Days of Jesus: The Archaeological Evidence', p: 'HarperOne, New York', y: '2009', u: 'https://bibleinterp.arizona.edu/node/2531', note: 'link is his essay summarizing the book' },
     herodPalace: { a: 'Biblical Archaeology Society', t: "Herod's Jerusalem palace and the trial of Jesus", p: 'Bible History Daily', y: '', u: 'https://www.biblicalarchaeology.org/daily/news/herods-jerusalem-palace-trial-of-jesus/' },
@@ -54,7 +57,7 @@
     { c: 'The Antonia Fortress', b: 'debated', n: 'Josephus places it at the northwest corner of the Temple courts. Its size and shape are debated, so the fortress here is a simple reconstruction.', r: ['josephusWar', 'ritmeyer'] },
     { c: "Herod's palace and Pilate's praetorium", b: 'debated', n: "Herod's palace on the western hill and its three towers are known from Josephus and excavation. Many scholars think Pilate judged Jesus here; others prefer the Antonia.", r: ['gibson', 'herodPalace', 'netzer'] },
     { c: 'Golgotha and the tomb', b: 'debated', n: 'Under the Church of the Holy Sepulchre lie an old quarry and rock-cut tombs of the period, outside the wall of Jesus\' day. Most archaeologists accept the traditional site; some favor others.', r: ['bahat', 'gibson'] },
-    { c: 'Houses, people and clothing', b: 'guess', n: 'Houses follow excavated courtyard houses of the period. The crowds, their clothes, their words and their daily tasks are informed guesses.', r: ['kingStager', 'neaehl'] },
+    { c: 'Houses, people and clothing', b: 'guess', n: 'Houses follow excavated courtyard houses of the period. Tunics with two woven stripes and wool mantles follow cloth found in the Judean Desert, a century later than this scene. The faces, colors, words and daily tasks are informed guesses.', r: ['kingStager', 'neaehl', 'yadinCave'] },
   ];
   var S = {
     jerusalem: { title: "Herod's Temple Mount and Jerusalem, about AD 30", items: JER },
@@ -117,8 +120,24 @@
     var t = x.u && /^https:\/\//.test(x.u) ? '<a href="' + esc(x.u) + '" target="_blank" rel="noopener">' + esc(x.t) + '</a>' : esc(x.t);
     return '<li id="src-' + id + '"><span class="srcn">' + n + '</span> ' + esc(x.a) + ', <i>' + t + '</i>' + (x.p ? ', ' + esc(x.p) : '') + (x.y ? ', ' + esc(x.y) : '') + '.' + (x.note ? ' <small>(' + esc(x.note) + ')</small>' : '') + '</li>';
   }
-  function html(style) {
-    var s = S[style] || S.desert, order = [], num = {};
+  // extra entries for the towns where you can meet Jesus (src/jesus.js)
+  var WHERE = {
+    capernaum: ['text', 'Matthew says Jesus sat by the sea and taught the crowd in parables (Matt 13:1-3). Matthew then has him speak from a boat; here he stays on the shore so you can come near.'],
+    chorazin: ['debated', 'Matthew names no hill for the Sermon on the Mount (Matt 5:1). Tradition places it on the slopes above the lake between Capernaum and Tabgha. This scene shows it on a hillside near Chorazin as a stand-in.'],
+    nazareth: ['text', 'Luke places these words in the synagogue of Nazareth (Luke 4:16-30). No synagogue of that time has been found there, so the scene shows him outdoors.'],
+    sychar: ['text', "John places this talk at Jacob's well near Sychar (John 4:5-6). The well's surroundings here are guessed."],
+    jerusalem: ['text', "John says Jesus walked in Solomon's porch on the Temple's east side (John 10:23). The other sayings belong to the Temple courts but not to this exact spot; each one lists its passage."]
+  };
+  function jesusItems(site) {
+    var w = WHERE[site]; if (!w) return [];
+    return [
+      { c: 'Where Jesus is teaching', b: w[0], n: w[1], r: ['gospels'] },
+      { c: 'What Jesus and the others say', b: 'text', n: 'Their words are quoted from the Gospels, with the passage shown each time. Sayings from different days are gathered in one place, and the voices are computer-made.', r: ['gospels'] },
+      { c: 'What Jesus and the disciples look like', b: 'guess', n: 'The Gospels never describe his face. Joan Taylor argues from texts, art and clothing finds for a plain tunic, an undyed mantle with tassels, and fairly short hair and beard, and this figure follows her. Later art often shows long hair instead.', r: ['taylorJ', 'yadinCave'] }
+    ];
+  }
+  function html(style, site) {
+    var base = S[style] || S.desert, s = { title: base.title, items: jesusItems(site).concat(base.items) }, order = [], num = {};
     s.items.forEach(function (it) { it.r.forEach(function (id) { if (!(id in num)) { order.push(id); num[id] = order.length; } }); });
     var h = '<div class="srcs"><h3>Why it looks this way</h3><p class="srch">' + esc(s.title) + '</p><ul class="srcl">';
     s.items.forEach(function (it) {
