@@ -1,5 +1,7 @@
 # Roadmap
 
+**The one rule for every version:** every new reconstruction carries its sources in `src/sources.js`, marked as excavated, from ancient texts, debated or an informed guess, so anyone can ask "why does it look this way?" and see the answer.
+
 Version 3 aims to feel much closer to a modern game while staying a web app that runs on a phone. Each step below stands on its own, roughly in the order that pays off most.
 
 ## 1. A proper project setup
@@ -28,7 +30,8 @@ Version 3 aims to feel much closer to a modern game while staying a web app that
 ## 5. Content
 - Bring more towns up to Jerusalem's level: Capernaum, Caesarea, Babylon and Ephesus.
 - Add openly licensed photos of the artifacts alongside the drawings, with museum links.
-- Give each claim its source: excavation reports, Josephus and the Mishnah, and a note wherever scholars disagree.
+- Go deeper on sources: add page references from the excavation reports, and sources for every town, not just the main choices.
+- Grow the Go deeper list with Old Testament and New Testament scholars and theologians.
 - Add spoken Hebrew, Aramaic and Greek for the place names and key phrases.
 
 ## If the web isn't enough

@@ -40,8 +40,9 @@ src/
   gfx.js          the look of the towns: stone and plaster textures, sky, light, shadows
   audio.js        the background music, made in the browser as it plays
   content.js      all the text: periods, stops, places, languages, artifacts
+  sources.js      the evidence behind each reconstruction (shown under Sources)
   art.js          drawings of the artifacts
-data/             terrain heights and colors for the two maps
+data/             terrain heights and colors for the two maps, and resources.json (the Go deeper reading list)
 audio/            recorded narration and people's lines (one mp3 per line, listed in index.json)
 tools/            scripts used to make the terrain and the recordings
 ```
@@ -52,6 +53,36 @@ tools/            scripts used to make the terrain and the recordings
 - **A town:** `src/scene.js`. Look for `STYLES.jerusalem`, `STYLES.galilee` and so on. Each style builds its buildings, people and points of interest.
 - **The look (textures, lighting, sky):** `src/gfx.js`.
 - **Music:** `src/audio.js`.
+
+## Sources and Go deeper
+
+These are two different things, and they're kept apart on purpose.
+
+- **Sources** (`src/sources.js`) is the evidence behind each reconstruction: excavation reports, archaeologists, scholarly books and ancient writers. Each choice in a town is marked as found by excavation, from ancient texts, debated, or an informed guess, and numbered references follow it. Only works that have been checked to exist are cited.
+- **Go deeper** (`data/resources.json`) is your own recommended reading and viewing list. It appears under the Go deeper tab, on each artifact, and in each town's "Why it looks this way" panel.
+
+### Adding to the Go deeper list
+
+Open `data/resources.json`, copy one of the items, and change its fields:
+
+```json
+{
+  "id": "a-short-unique-name",
+  "category": "archaeology",
+  "author": "Author Name",
+  "title": "Book or Video Title",
+  "publisher": "Publisher",
+  "year": 2024,
+  "kind": "book",
+  "url": "https://the-publishers-or-authors-page",
+  "about": "One sentence on what it covers.",
+  "tags": ["all"]
+}
+```
+
+- `category` is one of the ids in `categories` at the top of the file: `archaeology`, `ot`, `nt` or `theology`. You can add new categories there.
+- `tags` says where it shows: `all` for everywhere, a period (`patriarchs`, `exodus`, `monarchy`, `kingdoms`, `jesus`, `church`), a place id from `src/content.js` (like `jerusalem` or `capernaum`), a town style (like `galilee`) or an artifact id.
+- Keep the commas between items, and check the file still opens in a JSON checker if the list stops showing.
 
 ## The voices
 

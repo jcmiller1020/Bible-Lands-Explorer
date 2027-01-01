@@ -1,0 +1,134 @@
+// Why each reconstruction looks the way it does: the evidence behind it.
+// Every town style lists its main choices, how sure we are of each, and the works that support it.
+// basis: 'dug' = found by excavation, 'text' = from ancient texts, 'debated' = scholars disagree, 'guess' = informed guess.
+// Rule: any new reconstruction must add its sources here. Cite only works you have confirmed exist.
+(function () {
+  var R = {
+    neaehl: { a: 'Ephraim Stern, ed.', t: 'The New Encyclopedia of Archaeological Excavations in the Holy Land', p: 'Israel Exploration Society and Carta, Jerusalem', y: '1993', u: 'https://library.biblicalarchaeology.org/book/the-new-encyclopedia-of-archaeological-excavations-in-the-holy-land/jerusalem/' },
+    josephusWar: { a: 'Josephus', t: 'The Jewish War 5.184–247 (the Temple and its courts)', p: 'trans. William Whiston', y: 'c. AD 75', u: 'https://lexundria.com/j_bj/5.184-5.247/wst', ancient: true },
+    josephusAnt: { a: 'Josephus', t: 'Jewish Antiquities 15.380–425 (Herod rebuilds the Temple; the Royal Stoa)', p: '', y: 'c. AD 94', ancient: true },
+    middot: { a: 'Mishnah', t: 'Tractate Middot (the measurements of the Temple)', p: 'Sefaria', y: 'c. AD 200', u: 'https://sefaria.org.il/Mishnah_Middot', ancient: true },
+    ritmeyer: { a: 'Leen Ritmeyer', t: 'The Quest: Revealing the Temple Mount in Jerusalem', p: 'Carta, Jerusalem', y: '2006', u: 'https://library.biblicalarchaeology.org/?p=132927', note: 'link is a review in Biblical Archaeology Review' },
+    netzer: { a: 'Ehud Netzer', t: 'The Architecture of Herod, the Great Builder', p: 'Mohr Siebeck, Tübingen', y: '2006', u: 'https://www.mohrsiebeck.com/en/book/the-architecture-of-herod-the-great-builder-9783161587559' },
+    wallStreet: { a: 'Israel Ministry of Foreign Affairs', t: 'Jerusalem: The Herodian Street along the Western Wall (excavations of B. Mazar, and of R. Reich and Y. Billig for the Israel Antiquities Authority)', p: 'Jewish Virtual Library', y: '', u: 'https://www.jewishvirtuallibrary.org/ancient-herodian-street-along-the-western-wall' },
+    szanton: { a: 'Nahshon Szanton, Moran Hagbi, Joe Uziel and Donald T. Ariel', t: 'Pontius Pilate in Jerusalem: The Monumental Street from the Siloam Pool to the Temple Mount', p: 'Tel Aviv 46, no. 2 (doi 10.1080/03344355.2019.1650491)', y: '2019', u: 'https://www.sciencedaily.com/releases/2019/10/191021082748.htm', note: 'link is the news release' },
+    siloam: { a: 'Biblical Archaeology Society', t: 'The Siloam Pool: Where Jesus Healed the Blind Man (the 2004 discovery by Ronny Reich and Eli Shukron)', p: 'Bible History Daily', y: '2011', u: 'https://www.biblicalarchaeology.org/daily/biblical-sites-places/biblical-archaeology-sites/the-siloam-pool-where-jesus-healed-the-blind-man/' },
+    warning: { a: 'Loyola University Chicago', t: 'The Temple Warning Inscription (complete stone found by Charles Clermont-Ganneau in 1871, now in the Istanbul Archaeology Museums; a fragment is in the Israel Museum)', p: '', y: '', u: 'https://avande1.sites.luc.edu/jerusalem/sources/temple-warning.htm' },
+    bethesda: { a: 'Urban C. von Wahlde', t: 'The Puzzling Pool of Bethesda', p: 'Biblical Archaeology Review, September/October', y: '2011', u: 'https://library.biblicalarchaeology.org/article/the-puzzling-pool-of-bethesda/' },
+    bahat: { a: 'Dan Bahat', t: 'Does the Holy Sepulchre Church Mark the Burial of Jesus?', p: 'Biblical Archaeology Review 12:3, May/June', y: '1986', u: 'https://library.biblicalarchaeology.org/article/does-the-holy-sepulchre-church-mark-the-burial-of-jesus/' },
+    gibson: { a: 'Shimon Gibson', t: 'The Final Days of Jesus: The Archaeological Evidence', p: 'HarperOne, New York', y: '2009', u: 'https://bibleinterp.arizona.edu/node/2531', note: 'link is his essay summarizing the book' },
+    herodPalace: { a: 'Biblical Archaeology Society', t: "Herod's Jerusalem palace and the trial of Jesus", p: 'Bible History Daily', y: '', u: 'https://www.biblicalarchaeology.org/daily/news/herods-jerusalem-palace-trial-of-jesus/' },
+    ussishkin: { a: 'David Ussishkin', t: 'Biblical Lachish: A Tale of Construction, Destruction, Excavation and Restoration', p: 'Israel Exploration Society, Jerusalem', y: '2014', u: 'https://zenon.dainst.org/Record/001430781' },
+    lachishBM: { a: 'The British Museum', t: "The Lachish reliefs from Sennacherib's palace at Nineveh (Room 10b)", p: '', y: 'c. 700 BC', u: 'https://www.britishmuseum.org/collection/object/W_1856-0909-14_1' },
+    garfinkel: { a: 'Yosef Garfinkel, Madeleine Mumcuoglu, Jon W. Carroll and Michael Pytlik', t: 'Siege ramps and breached walls: ancient warfare and the Assyrian conquest of Lachish (Oxford Journal of Archaeology)', p: 'Hebrew University of Jerusalem news', y: '2021', u: 'https://en.huji.ac.il/news/siege-ramps-and-breached-walls-ancient-warfare-and-assyrian-conquest-lachish' },
+    grey: { a: 'Matthew J. Grey', t: 'Simon Peter in Capernaum: An Archaeological Survey of the First-Century Village', p: 'in The Ministry of Peter, the Chief Apostle, BYU Religious Studies Center', y: '2014', u: 'https://rsc.byu.edu/ministry-peter-chief-apostle/simon-peter-capernaum-archaeological-survey-first-century-village' },
+    corbo: { a: 'Virgilio C. Corbo', t: 'Cafarnao I: Gli edifici della città', p: 'Franciscan Printing Press, Jerusalem', y: '1975' },
+    loffreda: { a: 'Stanislao Loffreda', t: 'Recovering Capharnaum, 2nd ed.', p: 'Edizioni Custodia Terra Santa, Jerusalem', y: '1993' },
+    wachsmann: { a: 'Shelley Wachsmann', t: 'The Galilee Boat: 2,000-Year-Old Hull Recovered Intact', p: 'Biblical Archaeology Review 14:5, September/October', y: '1988', u: 'https://library.biblicalarchaeology.org/article/the-galilee-boat-2000-year-old-hull-recovered-intact/' },
+    dark: { a: 'Ken Dark', t: 'Roman-Period and Byzantine Nazareth and its Hinterland', p: 'Routledge, London', y: '2020', u: 'https://www.routledge.com/Roman-Period-and-Byzantine-Nazareth-and-its-Hinterland/Dark/p/book/9780367408237' },
+    nazarethHouse: { a: 'Israel Ministry of Foreign Affairs', t: 'Residential building from the time of Jesus exposed in Nazareth (excavation by Yardenna Alexandre, Israel Antiquities Authority)', p: '', y: '2009', u: 'https://embassies.gov.il/MFA/IsraelExperience/history/Pages/Residential_building_time_Jesus_Nazareth_21-Dec-2009.aspx' },
+    kingStager: { a: 'Philip J. King and Lawrence E. Stager', t: 'Life in Biblical Israel', p: 'Westminster John Knox, Louisville', y: '2001', u: 'https://denverjournal.denverseminary.edu/the-denver-journal-article/life-in-biblical-israel-library-of-ancient-israel/', note: 'link is a review in the Denver Journal' },
+    mazar: { a: 'Amihai Mazar', t: 'Archaeology of the Land of the Bible, 10,000–586 B.C.E.', p: 'Doubleday (Anchor Bible Reference Library), New York', y: '1990', u: 'https://cris.huji.ac.il/en/publications/archaeology-of-the-land-of-the-bible-10-000-586-bce/' },
+    yadin: { a: 'Yigael Yadin', t: "Solomon's City Wall and Gate at Gezer", p: 'Israel Exploration Journal', y: '1958' },
+    wright: { a: 'G. Ernest Wright', t: 'Shechem: The Biography of a Biblical City', p: 'McGraw-Hill, New York', y: '1965', u: 'https://libcat.library.tamu.edu/Record/in00000551143' },
+    ephesus: { a: 'Austrian Archaeological Institute (ÖAI)', t: 'Ephesos: research history of the excavations', p: 'Austrian Academy of Sciences', y: '', u: 'https://www.oeaw.ac.at/en/oeai/institute/branches/ephesos/research-history' },
+    weiss: { a: 'Zeev Weiss', t: 'The Sepphoris Excavations', p: 'Hebrew University of Jerusalem', y: '', u: 'https://zeevweiss.huji.ac.il/sepphoris-excavations' },
+    holum: { a: 'Kenneth G. Holum, Robert L. Hohlfelder, Robert J. Bull and Avner Raban', t: "King Herod's Dream: Caesarea on the Sea", p: 'W. W. Norton, New York', y: '1988', u: 'https://zenon.dainst.org/Record/000208597' },
+    woolley: { a: 'Leonard Woolley', t: 'Ur of the Chaldees', p: 'Penn Museum Bulletin', y: '', u: 'https://www.penn.museum/sites/bulletin/2567/' },
+    ishtar: { a: 'Staatliche Museen zu Berlin', t: 'From Fragment to Monument: The Ishtar Gate in Berlin (Robert Koldewey\'s excavations at Babylon)', p: 'Pergamonmuseum', y: '', u: 'https://www.smb.museum/en/exhibitions/detail/from-fragment-to-monument/' },
+    kemp: { a: 'Barry J. Kemp', t: 'Ancient Egypt: Anatomy of a Civilization, 3rd ed.', p: 'Routledge, London', y: '2018', u: 'https://www.routledge.com/Ancient-Egypt-Anatomy-of-a-Civilization/Kemp/p/book/9780415827263' },
+    amarna: { a: 'The Amarna Project', t: "The Workmen's Village at Amarna", p: '', y: '', u: 'https://www.amarnaproject.com/amarna-the-place/workmens-village/' },
+    exodus: { a: 'The Bible', t: 'Exodus 25–27 and 35–40 (the tabernacle and its court)', p: 'ESV', y: '', u: 'https://www.biblegateway.com/passage/?search=Exodus+25-27&version=ESV', ancient: true },
+  };
+  var JER = [
+    { c: 'The platform and its walls', b: 'dug', n: 'Herod\'s retaining walls still stand to great height, built of huge ashlars with drafted margins. Their line on all four sides is known. The pilasters on the upper walls follow Herod\'s enclosure at Hebron and fragments found at the foot of the walls.', r: ['neaehl', 'ritmeyer', 'netzer'] },
+    { c: 'The Royal Stoa', b: 'text', n: 'Josephus describes 162 columns in four rows along the south side, with a taller central hall. Column and cornice pieces were found below the south wall. The exact look of the roof is a guess.', r: ['josephusAnt', 'ritmeyer'] },
+    { c: 'The inner courts, gates and steps', b: 'text', n: 'The Court of the Women, the fifteen steps up to the Nicanor Gate, the Court of Israel and the court of the priests follow the Mishnah and Josephus. Nothing of the inner courts survives above ground, so the exact plan is reconstructed from these texts.', r: ['middot', 'josephusWar', 'ritmeyer'] },
+    { c: 'Where the sanctuary stood', b: 'debated', n: 'Most scholars place the sanctuary where the Dome of the Rock stands today. Others have argued for spots further north or south. This scene follows the majority view.', r: ['ritmeyer', 'neaehl'] },
+    { c: 'The sanctuary porch and golden vine', b: 'text', n: 'The porch 100 cubits wide and high, the open doorway and the golden vine over it come from Josephus and the Mishnah. The columns on the front are a guess.', r: ['josephusWar', 'middot'] },
+    { c: 'The warning on the barrier', b: 'dug', n: 'A complete warning stone in Greek and a fragment of another have been found, forbidding foreigners to enter the inner area.', r: ['warning', 'josephusWar'] },
+    { c: "Robinson's Arch and the street below", b: 'dug', n: 'The arch\'s spring stones still jut from the wall. Excavations uncovered the paved street along the Western Wall, the row of shops against it, and the piers that carried the stairway. The exact course of the stair is reconstructed.', r: ['wallStreet', 'ritmeyer'] },
+    { c: 'The southern steps, Huldah Gates and ritual baths', b: 'dug', n: 'The broad steps, the blocked double and triple gates, and many stepped pools beside them were exposed in the excavations south of the Temple Mount.', r: ['neaehl', 'ritmeyer', 'wallStreet'] },
+    { c: "The Pool of Siloam and the pilgrims' road", b: 'dug', n: 'A large stepped pool was found in 2004. A paved, stepped street about 600 meters long climbed from it toward the Temple. Coins under its paving date it to about AD 30, under Pilate.', r: ['siloam', 'szanton'] },
+    { c: 'The Pool of Bethesda', b: 'debated', n: 'Two large pools with a dividing wall were excavated north of the Temple, which fits John\'s "five porticoes". Whether they served healing, ritual washing or the Temple\'s water supply is debated.', r: ['bethesda'] },
+    { c: 'The Antonia Fortress', b: 'debated', n: 'Josephus places it at the northwest corner of the Temple courts. Its size and shape are debated, so the fortress here is a simple reconstruction.', r: ['josephusWar', 'ritmeyer'] },
+    { c: "Herod's palace and Pilate's praetorium", b: 'debated', n: "Herod's palace on the western hill and its three towers are known from Josephus and excavation. Many scholars think Pilate judged Jesus here; others prefer the Antonia.", r: ['gibson', 'herodPalace', 'netzer'] },
+    { c: 'Golgotha and the tomb', b: 'debated', n: 'Under the Church of the Holy Sepulchre lie an old quarry and rock-cut tombs of the period, outside the wall of Jesus\' day. Most archaeologists accept the traditional site; some favor others.', r: ['bahat', 'gibson'] },
+    { c: 'Houses, people and clothing', b: 'guess', n: 'Houses follow excavated courtyard houses of the period. The crowds, their clothes, their words and their daily tasks are informed guesses.', r: ['kingStager', 'neaehl'] },
+  ];
+  var S = {
+    jerusalem: { title: "Herod's Temple Mount and Jerusalem, about AD 30", items: JER },
+    galilee: { title: 'A Galilean lakeside village, like Capernaum', items: [
+      { c: 'Basalt courtyard houses', b: 'dug', n: 'First-century houses at Capernaum had single-story rooms of unplastered basalt fieldstones around a shared courtyard, with roofs of beams, reeds and mud.', r: ['grey', 'corbo', 'loffreda'] },
+      { c: "The house of Peter", b: 'debated', n: 'A first-century house under the later octagonal church became a place of Christian gathering. Many think it was Peter\'s house; it cannot be proved.', r: ['grey', 'corbo'] },
+      { c: 'The synagogue', b: 'debated', n: 'The white synagogue seen at Capernaum today is from the 4th or 5th century. Basalt foundations under it may belong to the synagogue of Jesus\' day.', r: ['grey', 'loffreda'] },
+      { c: 'The fishing boats', b: 'dug', n: 'A wooden fishing boat of the period was recovered from the mud of the Sea of Galilee in 1986; the boats here follow its size and shape.', r: ['wachsmann'] },
+      { c: 'People and daily life', b: 'guess', n: 'Fishermen, nets, grinding grain and the people\'s words are informed guesses drawn from the finds and the Gospels.', r: ['grey'] },
+    ] },
+    nazareth: { title: 'Nazareth, a small village', items: [
+      { c: 'A small hillside village', b: 'dug', n: 'Nazareth was a small Jewish village. A house of Jesus\' day with rock-cut rooms was excavated in 2009, and surveys show farmed terraces around it.', r: ['dark', 'nazarethHouse'] },
+      { c: 'Layout and people', b: 'guess', n: 'The lanes, the number of houses and the people are informed guesses.', r: ['dark', 'kingStager'] },
+    ] },
+    lachish: { title: 'Lachish under Assyrian siege, 701 BC', items: [
+      { c: 'The siege ramp and counter-ramp', b: 'dug', n: 'The Assyrian siege ramp of stones survives at the southwest corner, with the defenders\' counter-ramp inside the wall.', r: ['ussishkin', 'garfinkel'] },
+      { c: 'Rams, archers, fire and captives', b: 'dug', n: "Sennacherib's palace reliefs show the battering rams on the ramp, archers behind shields, the burning gate and the captives leaving the city.", r: ['lachishBM', 'ussishkin'] },
+      { c: 'The city gate and walls', b: 'dug', n: 'The double wall and the large gate complex were excavated; their upper parts are reconstructed.', r: ['ussishkin'] },
+    ] },
+    ephesus: { title: "Ephesus in Paul's day", items: [
+      { c: 'The theater, streets and harbor', b: 'dug', n: 'The great theater, the marble streets and the harbor road have been excavated for more than a century by the Austrian Archaeological Institute. The riot of Acts 19 took place in the theater.', r: ['ephesus'] },
+      { c: 'Buildings of the first century', b: 'guess', n: 'Many buildings visible at Ephesus today are later than Paul. This scene leaves most of them out and fills the city with guessed houses and shops.', r: ['ephesus'] },
+    ] },
+    iron: { title: 'An Israelite walled town', items: [
+      { c: 'Gate with chambers', b: 'dug', n: 'Six-chambered gates of the Iron Age were found at Hazor, Megiddo and Gezer; their exact date is debated. Elders sat in gates like these.', r: ['yadin', 'mazar'] },
+      { c: 'Four-room houses and casemate walls', b: 'dug', n: 'Israelite houses commonly had four rooms around a central space, and many towns had houses built into a double (casemate) wall.', r: ['kingStager', 'mazar'] },
+      { c: 'People and daily life', b: 'guess', n: 'Potters, weavers, grinding and the words of the people are informed guesses.', r: ['kingStager'] },
+    ] },
+    bronze: { title: 'A Canaanite city', items: [
+      { c: 'Ramparts and gates', b: 'dug', n: 'Middle Bronze Age cities were ringed by steep earthen ramparts with towered gates.', r: ['mazar'] },
+      { c: 'Tower temple', b: 'dug', n: 'Thick-walled temples with towers at the entrance were excavated at Shechem and Megiddo.', r: ['wright', 'mazar'] },
+    ] },
+    judean: { title: 'A Jewish hill village', items: [
+      { c: 'Houses and courtyards', b: 'guess', n: 'Village houses follow excavated rural houses of the period: stone rooms around a courtyard, with animals kept below or in caves.', r: ['kingStager', 'dark'] },
+    ] },
+    roman: { title: 'A Greco-Roman city', items: [
+      { c: 'Theater, colonnaded streets and villas', b: 'dug', n: 'Cities like Sepphoris and Caesarea had theaters, paved colonnaded streets and fine houses; the layout here is a composite.', r: ['weiss', 'holum', 'netzer'] },
+    ] },
+    mesopotamia: { title: 'A Mesopotamian city', items: [
+      { c: 'Ziggurat, mudbrick houses and gates', b: 'dug', n: "Woolley's excavations at Ur exposed the ziggurat and courtyard houses; Babylon's Ishtar Gate was excavated by Koldewey and rebuilt in Berlin.", r: ['woolley', 'ishtar'] },
+    ] },
+    egypt: { title: 'An Egyptian town on the Nile', items: [
+      { c: 'Mudbrick houses and daily life', b: 'dug', n: "Egyptian town houses follow excavated villages such as the workmen's village at Amarna.", r: ['kemp', 'amarna'] },
+    ] },
+    tabernacle: { title: 'The wilderness camp and tabernacle', items: [
+      { c: 'The tabernacle and its court', b: 'text', n: 'The tent, its court of hangings and the altar follow the measurements in Exodus. No remains of it have been found.', r: ['exodus'] },
+      { c: 'The camp', b: 'guess', n: 'The tents, flocks and people are informed guesses.', r: ['kingStager'] },
+    ] },
+    camp: { title: "A herdsmen's tent camp", items: [
+      { c: 'Tents, flocks and wells', b: 'guess', n: 'Based on what Genesis describes and on later herding life in the region.', r: ['kingStager'] },
+    ] },
+    desert: { title: 'Open country', items: [
+      { c: 'The landscape', b: 'guess', n: 'A general landscape for places with no reconstruction yet.', r: [] },
+    ] },
+  };
+  var BADGE = { dug: 'Found by excavation', text: 'From ancient texts', debated: 'Debated', guess: 'Informed guess' };
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function cite(id, n) {
+    var x = R[id]; if (!x) return '';
+    var t = x.u && /^https:\/\//.test(x.u) ? '<a href="' + esc(x.u) + '" target="_blank" rel="noopener">' + esc(x.t) + '</a>' : esc(x.t);
+    return '<li id="src-' + id + '"><span class="srcn">' + n + '</span> ' + esc(x.a) + ', <i>' + t + '</i>' + (x.p ? ', ' + esc(x.p) : '') + (x.y ? ', ' + esc(x.y) : '') + '.' + (x.note ? ' <small>(' + esc(x.note) + ')</small>' : '') + '</li>';
+  }
+  function html(style) {
+    var s = S[style] || S.desert, order = [], num = {};
+    s.items.forEach(function (it) { it.r.forEach(function (id) { if (!(id in num)) { order.push(id); num[id] = order.length; } }); });
+    var h = '<div class="srcs"><h3>Why it looks this way</h3><p class="srch">' + esc(s.title) + '</p><ul class="srcl">';
+    s.items.forEach(function (it) {
+      h += '<li><div class="srct"><b>' + esc(it.c) + '</b><span class="badge b-' + it.b + '">' + BADGE[it.b] + '</span></div><p>' + esc(it.n) + (it.r.length ? ' <span class="srcr">[' + it.r.map(function (id) { return num[id]; }).sort(function (a, b) { return a - b; }).join(', ') + ']</span>' : '') + '</p></li>';
+    });
+    h += '</ul>';
+    if (order.length) { h += '<h4>Sources</h4><ol class="srcref">'; order.forEach(function (id) { h += cite(id, num[id]); }); h += '</ol>'; }
+    h += '<p class="fine">Found by excavation: remains have been dug up and published. From ancient texts: described by writers of the time but not found. Debated: scholars disagree, and the scene follows one view. Informed guess: no direct evidence, built from similar sites.</p></div>';
+    return h;
+  }
+  window.BLE = window.BLE || {};
+  window.BLE.sources = { refs: R, styles: S, html: html, esc: esc };
+})();

@@ -242,8 +242,30 @@ function clearStop() { S.stop = null; renderSide(); snap(); }
 
 // ---------- sidebar ----------
 function tabsHTML() {
-  const T = [['place', 'Place'], ['scripture', 'Scripture'], ['language', 'Language'], ['artifacts', 'Artifacts'], ['ask', 'Ask']];
+  const T = [['place', 'Place'], ['scripture', 'Scripture'], ['language', 'Language'], ['artifacts', 'Artifacts'], ['sources', 'Sources'], ['deeper', 'Go deeper'], ['ask', 'Ask']];
   return T.map(([k, n]) => `<button role="tab" data-tab="${k}" aria-selected="${S.tab === k}">${n}</button>`).join('');
+}
+// ---------- sources (the evidence) and go deeper (recommended reading) ----------
+let RES = { categories: [], items: [] };
+fetch('data/resources.json').then(r => r.ok ? r.json() : null).then(j => { if (j) { RES = j; if (S.tab === 'deeper') renderSide(); } }).catch(() => {});
+function sourcesTab(p, st) {
+  const SRC = B.sources; if (!SRC) return '<p class="hint">Sources are not loaded.</p>';
+  if (st) return `<p class="hint">The evidence behind the 3D reconstruction of ${esc(B.sites[st.site].name)}. For reading of your own, see Go deeper.</p>` + SRC.html(st.scene);
+  const styles = [...new Set(p.stops.map(s => s.scene))];
+  return `<p class="hint">Each town in this period is built from excavation reports, ancient writers and scholarly studies. Open one to see what each choice rests on.</p>` +
+    styles.map(k => `<details class="srcbox"><summary>${esc((SRC.styles[k] || {}).title || STYLE_NAMES[k] || k)}</summary>${SRC.html(k)}</details>`).join('');
+}
+function resourcesFor(p, st, scene) {
+  const tags = new Set(['all']); if (p) tags.add(p.id); if (st) { tags.add(st.site); tags.add(st.scene); (st.art || []).forEach(a => tags.add(a)); } if (scene) tags.add(scene);
+  return (RES.items || []).filter(it => (it.tags || []).some(t => tags.has(t)));
+}
+function resourceList(items) {
+  if (!items.length) return '<p class="hint">Nothing on the reading list for this place yet.</p>';
+  return (RES.categories || []).map(c => { const its = items.filter(i => i.category === c.id); if (!its.length) return '';
+    return `<h3>${esc(c.name)}</h3><ul class="reslist">` + its.map(i => `<li>${/^https:\/\//.test(i.url || '') ? `<a href="${esc(i.url)}" target="_blank" rel="noopener"><b>${esc(i.title)}</b></a>` : `<b>${esc(i.title)}</b>`}<span class="resby">${esc(i.author)}${i.publisher ? ', ' + esc(i.publisher) : ''}${i.year ? ', ' + esc(i.year) : ''}${i.kind && i.kind !== 'book' ? ' · ' + esc(i.kind) : ''}</span>${i.about ? `<span>${esc(i.about)}</span>` : ''}</li>`).join('') + '</ul>'; }).join('');
+}
+function deeperHTML(p, st) {
+  return `<p class="hint">Recommended reading and viewing to go further. This is a reading list, not the evidence behind the reconstruction; that is under Sources.</p>` + resourceList(resourcesFor(p, st));
 }
 function periodArtifacts(p) { const ids = []; for (const s of p.stops) for (const a of s.art || []) if (!ids.includes(a)) ids.push(a); return ids; }
 function otherPeriods(siteId, exceptId) { return B.periods.filter(p => p.id !== exceptId && p.stops.some(s => s.site === siteId)); }
@@ -254,7 +276,7 @@ function artCard(id) {
     <p>${esc(a.desc)}</p><p class="why">${esc(a.why)}</p>
     <dl><dt>Held at</dt><dd>${esc(a.holder)}</dd>${a.found ? `<dt>Found</dt><dd>${esc(a.found)}</dd>` : ''}</dl>
     ${(a.refs || []).map(r => `<a class="ref" href="${bg(r[0])}" target="_blank" rel="noopener">${esc(r[0])}</a> <span class="rn">${esc(r[1])}</span><br>`).join('')}
-    ${a.link ? `<a class="btn ghost" href="${esc(a.link)}" target="_blank" rel="noopener">See it on the museum's page</a>` : ''}</details>`;
+    <div class="row">${a.link ? `<a class="btn ghost" href="${esc(a.link)}" target="_blank" rel="noopener">See it on the museum's page</a>` : ''}<button class="btn ghost" data-tab="deeper">Go deeper</button></div></details>`;
 }
 function artIcon(id) {
   const k = /scroll|amulet|papyrus|p52|isaiah|ketef/.test(id) ? 'scroll' : /tablet|chronicle|letter|calendar|prism/.test(id) ? 'tablet' : /boat/.test(id) ? 'boat' : /ossuary|caiaphas|standard/.test(id) ? 'box' : /gate|arch/.test(id) ? 'gate' : /cyrus/.test(id) ? 'cyl' : /heel/.test(id) ? 'bone' : 'stele';
@@ -275,7 +297,7 @@ function renderSide() {
       h += `<h3>Places to visit</h3><ol class="stops">` + p.stops.map((s, i) => { const x = B.sites[s.site]; return `<li><button data-stop="${i}"><b>${esc(x.name)}</b><span>${esc(s.txt.split('. ')[0].replace(/\.$/, ''))}.</span>${s.featured ? '<em>Walkable 3D town</em>' : ''}</button></li>`; }).join('') + '</ol>';
     } else {
       h += `<p class="lead">${esc(st.txt)}</p>`;
-      h += `<div class="looked"><h3>What it likely looked like</h3><p>${esc(st.see)}</p><div class="row"><button class="btn" id="go3d">See it in 3D</button><button class="btn ghost" id="walk3d">Walk the streets</button></div><small>${esc(STYLE_NAMES[st.scene] || '')}: a reconstruction, not a photograph.</small></div>`;
+      h += `<div class="looked"><h3>What it likely looked like</h3><p>${esc(st.see)}</p><div class="row"><button class="btn" id="go3d">See it in 3D</button><button class="btn ghost" id="walk3d">Walk the streets</button></div><small>${esc(STYLE_NAMES[st.scene] || '')}: a reconstruction, not a photograph.</small><div class="row"><button class="btn ghost" data-tab="sources">Why it looks this way</button><button class="btn ghost" data-tab="deeper">Go deeper</button></div></div>`;
       const langs = si.lang.slice(0, 2);
       h += `<div class="names">` + langs.map(l => `<div><span class="scr" lang="${l[0] === 'Greek' ? 'grc' : l[0] === 'Latin' ? 'la' : 'he'}">${esc(l[1] || l[2])}</span><span>${esc(l[2])}${l[3] ? ' · ' + esc(l[3]) : ''}</span></div>`).join('') + `</div>`;
       const other = otherPeriods(st.site, p.id);
@@ -298,6 +320,10 @@ function renderSide() {
     if (st && !ids.length) h += `<p class="hint">No artifact is linked to this stop yet. Here are the finds for the whole period.</p>`;
     h += (ids.length ? ids : periodArtifacts(p)).map(artCard).join('');
     h += `<p class="hint">Links open the holding museum's own collection page where one exists.</p>`;
+  } else if (S.tab === 'sources') {
+    h += sourcesTab(p, st);
+  } else if (S.tab === 'deeper') {
+    h += deeperHTML(p, st);
   } else if (S.tab === 'ask') {
     h += askHTML();
   }
@@ -499,7 +525,7 @@ function openScene(st, mode = 'fly') {
   S.mode = 'scene'; document.body.classList.add('in-scene');
   const host = $('scene');
   try {
-    town = createTown(st.scene, { name: si.name, style: st.scene, seed: seedOf(st.site + P().id), green: greenAt(si), coast: COAST.has(st.site), cave: st.site === 'bethlehem' && P().id === 'jesus', canvas, onExit: () => closeScene(), speak: canSpeak() ? (t, o) => speak(t, o) : null, stopSpeak, narrate: () => S.narrate, toggleMusic, musicOn: () => music.on }, host);
+    town = createTown(st.scene, { name: si.name, style: st.scene, seed: seedOf(st.site + P().id), green: greenAt(si), coast: COAST.has(st.site), cave: st.site === 'bethlehem' && P().id === 'jesus', canvas, onExit: () => closeScene(), speak: canSpeak() ? (t, o) => speak(t, o) : null, stopSpeak, narrate: () => S.narrate, toggleMusic, musicOn: () => music.on, sourcesHTML: () => (B.sources ? B.sources.html(st.scene) : '') + '<h3>Go deeper</h3>' + resourceList(resourcesFor(P(), st)) }, host);
   } catch (err) { console.error(err); closeScene(); return; }
   town.resize(innerWidth, innerHeight);
   music.setStyle(SCENE_MUSIC[st.scene] || 'israel');

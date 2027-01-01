@@ -1,0 +1,59 @@
+{
+  "howto": "Your Go Deeper reading list. Add a book, video or site by copying one item below and changing its fields. 'category' must match a category id. 'tags' says where it shows: 'all' for every place, a period id (patriarchs, exodus, monarchy, kingdoms, jesus, church), a place id from content.js (jerusalem, capernaum, lachish...), a town style (jerusalem, galilee, lachish, ephesus...) or an artifact id.",
+  "categories": [
+    { "id": "archaeology", "name": "Biblical archaeology" },
+    { "id": "ot", "name": "Old Testament scholars" },
+    { "id": "nt", "name": "New Testament scholars" },
+    { "id": "theology", "name": "Theologians" }
+  ],
+  "items": [
+    {
+      "id": "kennedy-unearthing",
+      "category": "archaeology",
+      "author": "Titus M. Kennedy",
+      "title": "Unearthing the Bible: 101 Archaeological Discoveries That Bring the Bible to Life",
+      "publisher": "Harvest House",
+      "year": 2020,
+      "kind": "book",
+      "url": "https://shepherds.edu/titus-kennedy/",
+      "about": "A field archaeologist walks through 101 discoveries that bear on the Bible, from the Old Testament to the early church.",
+      "tags": ["all"]
+    },
+    {
+      "id": "kennedy-jesus",
+      "category": "archaeology",
+      "author": "Titus M. Kennedy",
+      "title": "Excavating the Evidence for Jesus: The Archaeology and History of Christ and the Gospels",
+      "publisher": "Harvest House",
+      "year": 2022,
+      "kind": "book",
+      "url": "https://harvesthousepublishers.com/books/excavating-the-evidence-for-jesus-9780736984683",
+      "about": "The archaeology and history behind Jesus' birth, ministry, death and resurrection, following the Gospels in order.",
+      "tags": ["jesus"]
+    },
+    {
+      "id": "kramer-where-god",
+      "category": "archaeology",
+      "author": "Joel P. Kramer",
+      "title": "Where God Came Down: The Archaeological Evidence",
+      "publisher": "Expedition Bible",
+      "year": 2020,
+      "kind": "book",
+      "url": "https://sourceflix.com/",
+      "about": "Archaeologist Joel Kramer looks at ten biblical sites and what has been found there.",
+      "tags": ["all"]
+    },
+    {
+      "id": "expedition-bible",
+      "category": "archaeology",
+      "author": "Joel Kramer",
+      "title": "Expedition Bible",
+      "publisher": "video ministry",
+      "year": null,
+      "kind": "videos",
+      "url": "https://sourceflix.com/",
+      "about": "Short films shot at the biblical sites themselves, on the history and archaeology behind the text.",
+      "tags": ["all"]
+    }
+  ]
+}

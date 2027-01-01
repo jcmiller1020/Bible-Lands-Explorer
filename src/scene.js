@@ -1346,7 +1346,8 @@ class Viewer {
     const h = this.host; h.innerHTML = '';
     h.insertAdjacentHTML('beforeend', `
       <div class="sc-top"><button class="sc-back" id="scBack">‹ <span class="lg-only">Back to map</span><span class="sm-only">Map</span></button><div class="sc-title"><b id="scName"></b><span id="scStyle"></span></div><button class="sc-tourb" id="scTour"><span class="lg-only">Guided tour</span><span class="sm-only">Tour</span></button><button class="sc-mode" id="scMode">Walk the streets</button><button class="sc-music" id="scMusic" aria-label="Music on or off"></button></div>
-      <div class="sc-note" id="scNote"></div>
+      <div class="sc-note" id="scNote"></div><button class="sc-why" id="scWhy">Why it looks this way</button>
+      <div class="sc-src" id="scSrc" hidden><button class="sc-x" id="scSrcX" aria-label="Close">×</button><div id="scSrcB"></div></div>
       <div class="sc-card" id="scCard" hidden><b id="scCardT"></b><p id="scCardP"></p><p class="sc-ref" id="scCardR"></p><button id="scTalk">Talk</button>
         <div class="sc-nav" id="scNav" hidden><button id="scPrev" aria-label="Previous stop">‹</button><span id="scCount"></span><button id="scNext" aria-label="Next stop">›</button><button id="scListen" class="ghost" hidden>Listen</button><button id="scEnd" class="ghost">End tour</button></div></div>
       <div class="sc-joy" id="scJoy" hidden><div id="scKnob"></div></div>
@@ -1381,6 +1382,8 @@ class Viewer {
     L(this.$('scNext'), 'click', () => this.tourGo(this.tour + 1));
     L(this.$('scPrev'), 'click', () => this.tourGo(this.tour - 1));
     L(this.$('scEnd'), 'click', () => this.tourEnd());
+    L(this.$('scWhy'), 'click', () => { this.$('scSrcB').innerHTML = this.opt.sourcesHTML ? this.opt.sourcesHTML() : ''; this.$('scSrc').hidden = false; });
+    L(this.$('scSrcX'), 'click', () => { this.$('scSrc').hidden = true; });
     L(this.$('scMusic'), 'click', () => { if (this.opt.toggleMusic) this.opt.toggleMusic().then(() => this.musicLabel()); });
     L(this.$('scListen'), 'click', () => { const q = this.W.pois[this.tour]; if (q && this.opt.speak) this.opt.speak(q.title + '. ' + q.text); });
     L(window, 'keydown', e => { if (e.target.tagName === 'INPUT') return; this.keys[e.code] = true; if (e.code === 'KeyE') this.talk(); });

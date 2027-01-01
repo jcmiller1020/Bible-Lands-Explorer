@@ -72,7 +72,7 @@ h2,h3{font-family:Alegreya,Georgia,serif;margin:0}
 .conf{display:inline-block;font-size:12px;padding:1px 7px;border-radius:10px;background:var(--chip);margin-left:4px;white-space:nowrap}
 .conf.debated{background:#f3dfc6;color:#7a4a12}.conf.sure{background:#d9ead9;color:#2d5a2d}
 #tabs{display:flex;gap:2px;padding:0 10px;border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:none}
-#tabs button{border:0;background:none;padding:10px 9px;min-height:44px;color:var(--mute);font-weight:500;border-bottom:3px solid transparent;white-space:nowrap}
+#tabs button{flex-shrink:0;border:0;background:none;padding:10px 9px;min-height:44px;color:var(--mute);font-weight:500;border-bottom:3px solid transparent;white-space:nowrap}
 #tabs button[aria-selected=true]{color:var(--ink);border-color:var(--pc)}
 #sbody{flex:1;overflow-y:auto;padding:14px 18px 24px;-webkit-overflow-scrolling:touch}
 #sbody h3{font-size:19px;margin:18px 0 8px}
@@ -160,6 +160,15 @@ body.in-scene #top,body.in-scene #side,body.in-scene #ctrl,body.in-scene #legend
 .sc-nav{display:flex;gap:6px;align-items:center;margin-top:8px;flex-wrap:wrap}.sc-nav span{font-size:14px;color:var(--mute);padding:0 4px}.sc-card .sc-nav button{min-width:44px;padding:0 12px}.sc-card .sc-nav .ghost{background:var(--chip);color:var(--ink)}
 .sc-title{background:var(--glass);border-radius:12px;padding:6px 12px;display:flex;flex-direction:column;line-height:1.15}
 .sc-title b{font:700 18px Alegreya,serif}.sc-title span{font-size:13px;color:var(--mute)}
+.srcs h3{margin:6px 0 2px}.srch{color:var(--mute);margin:0 0 8px}.srcl{list-style:none;padding:0;margin:0}.srcl li{border-top:1px solid var(--line);padding:9px 0}.srcl p{margin:4px 0 0;line-height:1.45}.srct{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+.badge{font-size:11.5px;border-radius:999px;padding:2px 8px;font-weight:600;white-space:nowrap}.b-dug{background:#dcefdf;color:#1f5a2c}.b-text{background:#e1e9f5;color:#24446e}.b-debated{background:#f6e6cc;color:#7a4b10}.b-guess{background:#ece8e1;color:#5c554b}
+.srcr{color:var(--pc);font-size:12px;white-space:nowrap}.srcref{padding-left:0;list-style:none;font-size:13.5px;line-height:1.45}.srcref li{margin:6px 0}.srcn{display:inline-block;min-width:20px;font-weight:700;color:var(--pc)}.srcs .fine{font-size:12px;color:var(--mute);margin-top:12px}
+details.srcbox{border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin:8px 0}details.srcbox summary{font-weight:600;cursor:pointer;min-height:32px}
+.reslist{list-style:none;padding:0}.reslist li{border-top:1px solid var(--line);padding:9px 0;display:flex;flex-direction:column;gap:2px}.resby{color:var(--mute);font-size:13px}
+.sc-why{pointer-events:auto;position:absolute;top:calc(138px + env(safe-area-inset-top));left:12px;border:0;border-radius:10px;background:var(--glass);padding:8px 12px;min-height:40px;font-weight:600;color:var(--pc);box-shadow:0 2px 10px rgba(0,0,0,.12)}
+.sc-src{position:absolute;inset:calc(64px + env(safe-area-inset-top)) 12px calc(16px + env(safe-area-inset-bottom)) auto;width:min(440px,calc(100vw - 24px));overflow:auto;background:var(--panel);border-radius:14px;padding:14px 16px;box-shadow:0 8px 30px rgba(0,0,0,.3);pointer-events:auto;z-index:5}
+.sc-x{position:sticky;top:0;float:right;border:0;background:var(--chip);border-radius:50%;width:36px;height:36px;font-size:20px}
+@media (max-width:760px){.sc-why{top:calc(64px + env(safe-area-inset-top))}.sc-src{left:8px;right:8px;width:auto;inset:calc(60px + env(safe-area-inset-top)) 8px calc(8px + env(safe-area-inset-bottom)) 8px}}
 .sc-note{position:absolute;top:calc(66px + env(safe-area-inset-top));left:12px;max-width:340px;font-size:13px;color:var(--mute);background:var(--glass);border-radius:10px;padding:6px 10px}
 .sc-hint{position:absolute;bottom:calc(14px + env(safe-area-inset-bottom));left:50%;translate:-50% 0;background:rgba(20,24,22,.7);color:#fff;border-radius:20px;padding:6px 14px;font-size:14px;white-space:nowrap}
 .sc-card{position:absolute;right:12px;bottom:calc(56px + env(safe-area-inset-bottom));width:min(380px,calc(100vw - 24px));background:var(--panel);border-radius:14px;padding:12px 14px;box-shadow:0 8px 30px rgba(0,0,0,.3);pointer-events:auto;border-top:5px solid var(--pc)}
@@ -230,6 +239,7 @@ body.in-scene #top,body.in-scene #side,body.in-scene #ctrl,body.in-scene #legend
 </div>
 <script src="src/content.js"></script>
 <script src="src/art.js"></script>
+<script src="src/sources.js"></script>
 <script type="module" src="src/app.js"></script>
 </body>
 </html>
