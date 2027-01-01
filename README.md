@@ -61,6 +61,7 @@ vite.config.js    settings for Vite
 ### Where to change things
 
 - **Text, places, periods or artifacts:** `src/content.js`. Every stop has a `scene` that names which town style it opens.
+- **Artifact photos:** saved in `public/photos/`, with a `photo` entry on the artifact in `src/content.js`. Use only photos whose license allows it, always fill in the photographer, license and link, and say if the photo shows a replica. Artifacts without a photo show just the drawing.
 - **A town:** `src/scene.js`. Look for `STYLES.jerusalem`, `STYLES.galilee` and so on. Each style builds its buildings, people and points of interest.
 - **The look (textures, lighting, sky):** `src/gfx.js`.
 - **Music:** `src/audio.js`.
