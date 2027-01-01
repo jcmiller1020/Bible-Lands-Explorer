@@ -1,0 +1,25 @@
+// Lists the town tour narration and people's lines to record.
+// Usage: node --import ./tools/three-addons.mjs tools/towns.mjs   (needs `npm install three@0.169.0`)
+import fs from 'fs';
+import { createTown, npcVoice } from '../src/scene.js';
+const here = p => new URL(p, import.meta.url);
+globalThis.innerWidth = 1200; globalThis.innerHeight = 800; globalThis.matchMedia = () => ({ matches: false });
+globalThis.window = { addEventListener(){}, removeEventListener(){} };
+const q = () => ({ textContent:'', hidden:false, style:{}, addEventListener(){}, removeEventListener(){}, setPointerCapture(){}, getBoundingClientRect(){return {left:0,top:0,width:100,height:100}}, setAttribute(){}, classList:{toggle(){}} });
+const host = { innerHTML:'', insertAdjacentHTML(){}, querySelector: q };
+new Function('window', fs.readFileSync(here('../src/content.js'), 'utf8'))(globalThis.window);
+const B = globalThis.window.BLE, meta = JSON.parse(fs.readFileSync(here('../data/meta.json'), 'utf8'));
+const COAST = new Set(['caesarea', 'joppa', 'tyre', 'zarephath', 'paphos', 'malta', 'ephesus', 'thessalonica', 'alexandria', 'patmos', 'eziongeber']);
+const H = meta.holy; const inside = (lat, lon) => lat >= H.lat0 && lat <= H.lat1 && lon >= H.lon0 && lon <= H.lon1;
+function greenAt(si) { if (inside(si.lat, si.lon)) return Math.max(0, Math.min(1, (si.lat - 30.9) / 1.6)) * (si.lon < 35.5 ? 1 : 0.55); if (si.lon > 38.5 || si.lat < 31) return 0.15; if (si.lat > 36) return 0.7; return 0.5; }
+function seedOf(s) { let h = 2166136261; for (const c of s) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return h >>> 0; }
+const out = new Map(), add = (v, t) => out.set(v + '|' + t, { v, t, s: v === 'af_sky' ? 1.08 : 0.96 });
+for (const p of B.periods) for (const st of p.stops) {
+  if (!st.scene) continue; const si = B.sites[st.site];
+  const v = createTown(st.scene, { name: si.name, style: st.scene, seed: seedOf(st.site + p.id), green: greenAt(si), coast: COAST.has(st.site), cave: st.site === 'bethlehem' && p.id === 'jesus', canvas: q() }, host);
+  for (const poi of v.W.pois) add('af_heart', poi.title + '. ' + poi.text);
+  for (const n of v.W.npcs) { if (n.animal) continue; const vo = npcVoice(n); for (const l of (n.lines || ['Shalom!'])) add(vo.kv, l); }
+}
+const arr = [...out.values()];
+fs.writeFileSync(here('towns.json'), JSON.stringify(arr));
+console.log(arr.length, 'clips', arr.filter(a => a.v === 'af_heart').length, 'narration');

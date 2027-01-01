@@ -1,0 +1,76 @@
+# Bible Lands Explorer
+
+A 3D map of the lands of the Bible that runs in a web browser, on a phone or a computer.
+
+- **Start page:** pick a period, from the patriarchs to the early church.
+- **The map:** real terrain of the Holy Land and the wider Bible world that you can drag, turn and zoom. Each period has its own stops, routes and regions.
+- **The side panel:** for each place there's what happened there, how it fits into Scripture (with links), the place name in the original languages, artifacts found there, and a box for asking questions.
+- **Street level:** "See it in 3D" or "Walk the streets" opens a reconstructed town. You can fly over it or walk through it as a character and talk to the people there. Herod's Temple Mount in Jerusalem has the most detail.
+- **Guided tours:** on the map and inside the towns, read aloud by a recorded narrator, with original background music for each culture.
+
+Everything you see is a reconstruction: it follows excavations and ancient descriptions, but the layout of the people and many details are informed guesses.
+
+## Running it
+
+It's a plain web page with no build step. It does have to be served by a web server, because opening `index.html` straight from a folder blocks the files it loads.
+
+From this folder, run either of these:
+
+```
+python3 -m http.server 8000
+```
+
+```
+npx http-server -p 8000
+```
+
+Then open http://localhost:8000 in Chrome, Safari or Edge.
+
+The 3D engine, [three.js](https://threejs.org) 0.169, loads from a public CDN, so you need an internet connection.
+
+The **Ask** box sends questions to Claude when the page runs as a Claude artifact. Anywhere else it answers from the notes built into the page.
+
+## How it's organized
+
+```
+index.html        the page: layout, styles, and the script tags
+src/
+  app.js          the map: terrain, markers, side panel, search, tours, narration playback
+  scene.js        the street-level towns: every town style, the people, walking and flying
+  gfx.js          the look of the towns: stone and plaster textures, sky, light, shadows
+  audio.js        the background music, made in the browser as it plays
+  content.js      all the text: periods, stops, places, languages, artifacts
+  art.js          drawings of the artifacts
+data/             terrain heights and colors for the two maps
+audio/            recorded narration and people's lines (one mp3 per line, listed in index.json)
+tools/            scripts used to make the terrain and the recordings
+```
+
+### Where to change things
+
+- **Text, places, periods or artifacts:** `src/content.js`. Every stop has a `scene` that names which town style it opens.
+- **A town:** `src/scene.js`. Look for `STYLES.jerusalem`, `STYLES.galilee` and so on. Each style builds its buildings, people and points of interest.
+- **The look (textures, lighting, sky):** `src/gfx.js`.
+- **Music:** `src/audio.js`.
+
+## The voices
+
+The narrator and the people were recorded ahead of time with [Kokoro](https://github.com/thewh1teagle/kokoro-onnx), an open-source voice model. The narrator's voice is `af_heart`. Each clip is named with a hash of its voice and its exact text. When the page can't find a clip, it falls back to the device's own voice.
+
+If you change any narrated text, tour text or a person's line, that line needs recording again:
+
+1. Install the tools: `pip install kokoro-onnx soundfile` and `npm install three@0.169.0`. You also need `ffmpeg`.
+2. Download `kokoro-v1.0.onnx` and `voices-v1.0.bin` from the kokoro-onnx releases into a `models/` folder.
+3. List the lines: `node tools/stops.mjs` and `node --import ./tools/three-addons.mjs tools/towns.mjs`.
+4. Record them: `python3 tools/render.py tools/stops.json`, then the same with `tools/towns.json`. Only missing clips are recorded.
+5. Rebuild the clip list: `python3 -c "import os,json; json.dump(sorted(f[:-4] for f in os.listdir('audio') if f.endswith('.mp3')), open('audio/index.json','w'))"`
+
+### Remaking the terrain
+
+`python3 tools/fetch_tiles.py tiles/` downloads the elevation tiles, and `python3 tools/terrain.py tiles/ data/` turns them into the height and color files in `data/`. You only need this to change the map area or its look.
+
+## Credits
+
+- Terrain heights come from the public AWS Terrain Tiles dataset (Mapzen/Terrarium encoding).
+- The music and artifact drawings are original. Nobody knows exactly how ancient music sounded.
+- Scripture links go to BibleGateway (ESV).

@@ -1,0 +1,9 @@
+# Notes for Claude
+
+- Plain static site: `index.html` loads `src/content.js`, `src/art.js` and the module `src/app.js`; three.js 0.169 comes from jsdelivr through the import map in `index.html`. Serve the folder with any static server to test.
+- `src/app.js` is the map, side panel, search, tours and narration playback. `src/scene.js` builds every street-level town (`STYLES.<name>`) and the people. `src/gfx.js` holds textures, sky, lighting and post-processing. `src/audio.js` is generated music. `src/content.js` holds all text.
+- The owner is new to coding: explain changes in plain words, keep the page working on an iPhone, and test phone-sized layouts.
+- Reconstructions are informed guesses: keep the on-screen notes that say so, cite Scripture and sources, and mark disputed identifications as disputed.
+- Keep the art and music original. Don't copy characters, art or levels from existing games.
+- Recorded voices: `audio/<fnv32 of "voice|text">.mp3`, listed in `audio/index.json`. Changing any narrated or spoken text means re-recording those lines (see README). The narrator voice is `af_heart`; a person's voice comes from `npcVoice()` in `src/scene.js`.
+- In `scene.js`, anything built on the Temple platform or other raised ground must sit on something solid: check that new boxes reach the ground or a surface beneath them.

@@ -1,0 +1,7 @@
+node_modules/
+models/
+tiles/
+tools/*.json
+__pycache__/
+.DS_Store
+dist/
