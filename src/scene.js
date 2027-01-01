@@ -138,6 +138,7 @@ class World {
     g.setAttribute('color', new THREE.BufferAttribute(col, 3)); g.computeVertexNormals();
     const m = new THREE.Mesh(g, makeMaterial('#ffffff', 'ground', { vertexColors: true, env: 0.6 }));
     m.receiveShadow = true; this.scene.add(m);
+    this.ground = { size, colorFn };
   }
   groundColors(base, alt, dry) {
     const a = C(base), b = C(alt), d = C(dry);
@@ -160,6 +161,24 @@ class World {
     g.computeVertexNormals();
     const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: C(color), roughness: 1, flatShading: true, side: THREE.DoubleSide, envMapIntensity: 0.5 }));
     this.scene.add(m);
+    this.farGround(rMax);
+  }
+  // Carries the ground on from its square edge to the distant hills, so no sky shows between them.
+  farGround(rOut) {
+    if (!this.ground) return;
+    const half = this.ground.size / 2, A = 240, R = 8, edge = [];
+    for (let i = 0; i < A; i++) { const a = i / A * Math.PI * 2, cx = Math.cos(a), cz = Math.sin(a), r = half / Math.max(Math.abs(cx), Math.abs(cz)) * 0.995; edge.push({ cx, cz, r, y: this.groundFn(cx * r, cz * r) }); }
+    const pos = [], col = [], idx = [], c = new THREE.Color();
+    for (let i = 0; i < A; i++) {
+      const e = edge[i]; let avg = 0; for (let k = -5; k <= 5; k++) avg += edge[(i + k + A) % A].y / 11;
+      for (let j = 0; j <= R; j++) {
+        const f = j / R, r = lerp(e.r, Math.max(rOut, e.r + 50), f * f), x = e.cx * r, z = e.cz * r, y = lerp(e.y, avg, Math.min(1, f * 2)) - 0.25;
+        pos.push(x, y, z); this.ground.colorFn(x, z, y, c); col.push(c.r, c.g, c.b);
+        if (j < R) { const a = i * (R + 1) + j, b = ((i + 1) % A) * (R + 1) + j; idx.push(a, b, a + 1, b, b + 1, a + 1); }
+      }
+    }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); g.setIndex(idx); g.computeVertexNormals();
+    this.scene.add(new THREE.Mesh(g, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1, side: THREE.DoubleSide, envMapIntensity: 0.6 })));
   }
   water(level, color = PAL.water, size = 6000) {
     this.waterLevel = level;
@@ -734,6 +753,8 @@ STYLES.jerusalem = (W, o) => {
   // sanctuary: a porch 100 cubits wide and high, gilded, with a great open doorway
   const sx = -22, white = '#ebe5d6';
   W.box(64, 3, 34, '#e3dccb', -45, Y2, icm, 0, true); W.colliders[W.colliders.length - 1].top = Y3;
+  // the same base carried out under the porch, which was wider than the building behind it (Middot 4:6-7)
+  W.box(16, 3, 54, '#e3dccb', -21, Y2, icm, 0, true); W.colliders[W.colliders.length - 1].top = Y3;
   W.stairs('x', -5, -13, icm, 24, Y2, Y3, 12, '#e7e0cf', false);
   W.box(46, 40, 30, white, -51, Y3, icm, 0, true);
   W.box(10, 50, 50, '#eee8da', sx, Y3, icm, 0, true);
