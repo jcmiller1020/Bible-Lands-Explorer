@@ -25,6 +25,8 @@ import { romanJerusalem, romanVillage } from './rome.js';
 import { buildCity } from './cities.js';
 import { buildUr, buildHarran, buildNineveh, buildBabylon, buildSusa } from './east.js';
 import { buildShechemDivided, buildDanDivided, buildSamaria, buildJezreelRoyal, buildZarephath, buildDibon, buildDamascus, buildJerusalemKings, buildAradFort, buildCarmel } from './divided.js';
+import { buildShechemAbram, buildSodom, buildSalem, buildJerichoJoshua, buildAi, buildGibeon, buildHazorJoshua, buildShechemJoshua, buildBethelJacob, buildMamre, buildBeershebaWells, buildPeniel, buildDothan, buildShilohTent, buildSinai, buildKadesh, buildNebo } from './canaan.js';
+import { buildCapernaum, buildMagdala, buildBethsaida, buildChorazin, buildGadara, buildBethlehemNativity, buildCana, buildSychar, buildBethanyVillage, buildEmmausRoad, buildJordanBaptism, buildQumran, buildGazaRoad, buildPatmosIsle } from './gospel.js';
 import { CROSSES, rise, near, makeGroundAround, buildCalvary } from './calvary.js';
 import { Intro } from './intro.js';
 
@@ -252,7 +254,7 @@ class World {
       }
       for (const list of groups.values()) for (let i = 0; i < list.length; i += 400) {
         const merged = mergeGeometries(list.slice(i, i + 400), false); if (!merged) continue;
-        const m = new THREE.Mesh(merged, mat); m.castShadow = true; m.receiveShadow = true; this.scene.add(m);
+        const m = new THREE.Mesh(merged, mat); m.castShadow = mat.blending !== THREE.AdditiveBlending; m.receiveShadow = true; this.scene.add(m);
       }
     }
     this.splitInstances(); this.index();
@@ -952,7 +954,7 @@ function townBase(W, o, pal) {
 
 // A Canaanite tower temple on the plan dug up at Shechem: about 21 by 26 m, walls about 5 m thick, two entrance towers,
 // two rows of three columns, and an altar and standing stone in the court. x, z: its middle; y: the floor. The door faces +z.
-function towerTemple(W, x, z, y) {
+export function towerTemple(W, x, z, y) {
   const brick = W.mat('#bd9c6e', { kind: 'brick', size: 4.2 }), plaster = W.mat('#d8c29a', { kind: 'plaster', bump: 1.3, size: 3.4 }), stone = W.mat('#a89c86', { kind: 'rubble' }), pale = W.mat('#cfc3a8', { kind: 'rubble', size: 2 }), wood = W.mat('#5f432b', { kind: 'wood' }), floor = W.mat('#cdb88f', { kind: 'plaster', bump: 0.8 });
   const B = (w, h, d, m, a, b, c, solid) => W.box(w, h, d, m, x + a, y + b, z + c, 0, solid), HW = 10.5, HD = 13, T = 4.6, H = 11, door = 1.9;
   // walls: rough stone at the foot, mudbrick above, a plastered band and a parapet
@@ -1306,6 +1308,10 @@ export const STYLE_NAMES = { gethsemane: 'Garden on the Mount of Olives', golgot
 const PLACE = {
   'patriarchs:ur': [buildUr, 'Ur of the Chaldeans, about 2000 BC'], 'patriarchs:harran': [buildHarran, 'Harran, the caravan city'], 'kingdoms:nineveh': [buildNineveh, 'Nineveh, capital of Assyria'], 'kingdoms:babylon': [buildBabylon, 'Babylon of Nebuchadnezzar'], 'kingdoms:susa': [buildSusa, 'Susa, the Persian royal city'],
   'kingdoms:shechem': [buildShechemDivided, 'Shechem, where the kingdom split'], 'kingdoms:dan': [buildDanDivided, 'Dan and its high place'], 'kingdoms:samaria': [buildSamaria, 'Samaria, Israel’s royal capital'], 'kingdoms:jezreel': [buildJezreelRoyal, 'Jezreel, Ahab’s royal fort'], 'kingdoms:zarephath': [buildZarephath, 'Zarephath, a Phoenician port'], 'kingdoms:dibon': [buildDibon, 'Dibon, Mesha’s city in Moab'], 'kingdoms:damascus': [buildDamascus, 'Damascus, capital of Aram'], 'kingdoms:jerusalem': [buildJerusalemKings, 'Jerusalem in the days of Hezekiah'], 'kingdoms:arad': [buildAradFort, 'The fort of Arad'], 'kingdoms:carmel': [buildCarmel, 'Mount Carmel, the day of the fire'],
+  'patriarchs:shechem': [buildShechemAbram, 'Shechem and the oak of Moreh'], 'patriarchs:sodom': [buildSodom, 'A town of the plain, like Sodom'], 'patriarchs:jerusalem': [buildSalem, 'Salem, the town of Melchizedek'], 'patriarchs:bethel': [buildBethelJacob, 'Bethel, Jacob’s resting place'], 'patriarchs:hebron': [buildMamre, 'The great trees of Mamre'], 'patriarchs:beersheba': [buildBeershebaWells, 'The wells of Beersheba'], 'patriarchs:peniel': [buildPeniel, 'Peniel, the ford of the Jabbok'], 'patriarchs:dothan': [buildDothan, 'The pastures of Dothan'],
+  'exodus:jericho': [buildJerichoJoshua, 'Jericho in the days of Joshua'], 'exodus:ai': [buildAi, 'Ai, a small hill fort'], 'exodus:gibeon': [buildGibeon, 'Gibeon, city of wine'], 'exodus:hazor': [buildHazorJoshua, 'Hazor, greatest city of Canaan'], 'exodus:shechem': [buildShechemJoshua, 'Between Ebal and Gerizim'], 'exodus:shiloh': [buildShilohTent, 'Shiloh, where the tent came to rest'], 'exodus:sinai': [buildSinai, 'The camp at Mount Sinai'], 'exodus:kadesh': [buildKadesh, 'The oasis of Kadesh-barnea'], 'exodus:nebo': [buildNebo, 'The view from Mount Nebo'],
+  'jesus:capernaum': [buildCapernaum, 'Capernaum, town of black stone'], 'jesus:magdala': [buildMagdala, 'Magdala, harbor of the salted fish'], 'jesus:bethsaida': [buildBethsaida, 'Bethsaida, by the mouth of the Jordan'], 'jesus:chorazin': [buildChorazin, 'Chorazin, on the hill above the lake'], 'jesus:gadara': [buildGadara, 'The far shore, land of the Gadarenes'], 'jesus:bethlehem': [buildBethlehemNativity, 'Bethlehem when Jesus was born'], 'jesus:cana': [buildCana, 'Cana, a wedding in Galilee'], 'jesus:sychar': [buildSychar, 'Jacob’s well near Sychar'], 'jesus:bethany': [buildBethanyVillage, 'Bethany, home of Martha and Mary'], 'jesus:emmaus': [buildEmmausRoad, 'The road to Emmaus'], 'jesus:bethanyjd': [buildJordanBaptism, 'Bethany beyond the Jordan'], 'jesus:qumran': [buildQumran, 'Qumran, home of the scrolls'],
+  'church:gaza': [buildGazaRoad, 'The desert road to Gaza'], 'church:patmos': [buildPatmosIsle, 'The island of Patmos'],
 };
 export const placeName = (style, era, site) => (PLACE[era + ':' + site] || [])[1] || STYLE_NAMES[style] || '';
 

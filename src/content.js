@@ -206,7 +206,7 @@ BLE.periods = [
       refs: [["Gen 13:18", "Abram settles by the oaks of Mamre"], ["Gen 18:1-15", "Three visitors and the promise of a son"], ["Gen 23", "Abraham buys the cave of Machpelah"]] },
     { site: "sodom", scene: "bronze",
       txt: "Lot chooses the well-watered Jordan plain and settles near Sodom. The location of the 'cities of the plain' is debated: older views look to the southern Dead Sea (Bab edh-Dhra), while excavators at Tall el-Hammam argue for the northern end near Jericho.",
-      see: "Walled towns on the plain beside the Salt Sea. This reconstruction is a generic Bronze Age town, since the site itself is uncertain.",
+      see: "Walled towns on the plain beside the Salt Sea. Nobody knows which ruin was Sodom, so this town borrows from two places that have been suggested.",
       refs: [["Gen 13:10-13", "Lot chooses the Jordan plain"], ["Gen 19:24-29", "The destruction of Sodom and Gomorrah"], ["Luke 17:28-32", "Jesus: 'Remember Lot's wife'"]] },
     { site: "beersheba", scene: "camp",
       txt: "On the edge of the Negev desert, Abraham and Isaac dig wells and make treaties over water rights. Abraham plants a tamarisk and calls on 'the Everlasting God'. Jacob leaves from here for Harran and returns here before going down to Egypt.",

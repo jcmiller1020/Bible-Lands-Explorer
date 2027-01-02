@@ -548,9 +548,10 @@
   };
   // the stands for the writing game and the verse game, the same in every town
   var STANDS = [{ c: 'The stands for writing and learning verses', b: 'guess', n: 'They are for you to use and are imagined. Many scholars think ancient scribes sat and wrote on their knees and had no desks; others say desks may have been used and not survived. The Hebrew letters you practice are the later square ones. In the time of the kings Hebrew was written in an older script, as on the Gezer calendar. Greek scribes in Paul’s day wrote in capital letters, while today’s printed New Testaments mostly use small ones.', r: ['metzgerDesk', 'nongbriDesk', 'hebScript', 'gezerCal', 'csntm'] }];
+  var PLACES = {}; // filled by place-sources.js: places with a look of their own
   function html(style, site, era) {
     var nt = era === 'jesus' || era === 'church', city = style === 'roman' && CITIES[site];
-    var base = S[style] || S.desert, s = { title: base.title, items: (era === 'jesus' ? jesusItems(site) : []).concat(city || base.items, nt && ROMAN[site] || [], STANDS) }, order = [], num = {};
+    var base = PLACES[era + ':' + site] || S[style] || S.desert, s = { title: base.title, items: (era === 'jesus' ? jesusItems(site) : []).concat(city || base.items, nt && ROMAN[site] || [], STANDS) }, order = [], num = {};
     s.items.forEach(function (it) { it.r.forEach(function (id) { if (!(id in num)) { order.push(id); num[id] = order.length; } }); });
     var h = '<div class="srcs"><h3>Why it looks this way</h3><p class="srch">' + esc(s.title) + '</p><ul class="srcl">';
     s.items.forEach(function (it) {
@@ -563,5 +564,5 @@
     return h;
   }
   window.BLE = window.BLE || {};
-  window.BLE.sources = { refs: R, styles: S, html: html, esc: esc };
+  window.BLE.sources = { refs: R, styles: S, places: PLACES, html: html, esc: esc };
 })();

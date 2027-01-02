@@ -2,6 +2,7 @@
 import './content.js';
 import './art.js';
 import './sources.js';
+import './place-sources.js';
 import * as THREE from 'three';
 import { MapControls } from 'three/addons/controls/MapControls.js';
 import { journey, setCounts } from './journey.js';
@@ -265,9 +266,10 @@ fetch('data/resources.json').then(r => r.ok ? r.json() : null).then(j => { if (j
 function sourcesTab(p, st) {
   const SRC = B.sources; if (!SRC) return '<p class="hint">Sources are not loaded.</p>';
   if (st) return `<p class="hint">The evidence behind the 3D reconstruction of ${esc(B.sites[st.site].name)}. For reading of your own, see Go deeper.</p>` + SRC.html(st.scene, st.site, P().id);
-  const styles = [...new Set(p.stops.map(s => s.scene))];
+  const own = s => SRC.places[p.id + ':' + s.site], box = (t, h) => `<details class="srcbox"><summary>${esc(t)}</summary>${h}</details>`, rest = p.stops.filter(s => !own(s)), seen = new Set();
   return `<p class="hint">Each town in this period is built from excavation reports, ancient writers and scholarly studies. Open one to see what each choice rests on.</p>` +
-    styles.map(k => `<details class="srcbox"><summary>${esc((SRC.styles[k] || {}).title || STYLE_NAMES[k] || k)}</summary>${SRC.html(k)}</details>`).join('');
+    [...new Set(rest.map(s => s.scene))].map(k => box((SRC.styles[k] || {}).title || STYLE_NAMES[k] || k, SRC.html(k))).join('') +
+    p.stops.filter(s => own(s) && !seen.has(s.site) && seen.add(s.site)).map(s => box(own(s).title, SRC.html(s.scene, s.site, p.id))).join('');
 }
 function resourcesFor(p, st, scene) {
   const tags = new Set(['all']); if (p) tags.add(p.id); if (st) { tags.add(st.site); tags.add(st.scene); (st.art || []).forEach(a => tags.add(a)); } if (scene) tags.add(scene);

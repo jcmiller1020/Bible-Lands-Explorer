@@ -45,6 +45,7 @@ const KINDS = {
   donkey: { coat: '#857c72', belly: '#d3cabb', dark: '#3c3530', nose: '#ddd5c8', scale: 1 },
   colt: { coat: '#8f8378', belly: '#ddd4c5', dark: '#40362f', nose: '#e6ded1', scale: 1.02 },
   horse: { coat: '#6d4128', belly: '#70452c', dark: '#1d1512', nose: '#33241c', scale: 1.36, horse: true },
+  pig: { coat: '#4a3d36', belly: '#8a6f62', dark: '#241c18', nose: '#a07a6c', scale: 1.05 },
   sheep: { coat: '#e6dcc6', belly: '#d6cab2', dark: '#43382f' }, goat: { coat: '#2f2823', belly: '#463b32', dark: '#191512' },
   ibex: { coat: '#a8865f', belly: '#dccdb0', dark: '#4a372a', scale: 1.22 }, ox: { coat: '#8a5a38', belly: '#a87a52', dark: '#4a3020', nose: '#3a2a22' }, camel: { coat: '#bf9a66', belly: '#cbaa78', dark: '#7a5a38', nose: '#a88558' },
 };
@@ -124,6 +125,19 @@ function flockParts(k, kind) {
   return { body: b, neck: n, pivot: [0, 0.64, 0.28], legs: [[-0.085, 0.44, 0.22, 0], [0.085, 0.44, 0.22, 0], [-0.09, 0.44, -0.27, 1], [0.09, 0.44, -0.27, 1]], thigh: [leg, leg], shin: null };
 }
 
+// a dark, bristly pig of the old Mediterranean kind, longer in the leg and snout than a farm pig today
+function pigParts(k) {
+  const { coat, belly, dark, nose } = k, tone = (up, t) => up > 0.93 ? dark : blend(belly, coat, (up + 0.95) * 1.5), b = [], n = [];
+  b.push(limb([[0, 0.52, -0.52, 0.02, 0.03], [0, 0.51, -0.48, 0.13, 0.15], [0, 0.48, -0.32, 0.19, 0.22], [0, 0.45, -0.05, 0.205, 0.235], [0, 0.46, 0.2, 0.19, 0.23], [0, 0.5, 0.36, 0.15, 0.19], [0, 0.52, 0.44, 0.03, 0.04]], tone, 26, 28, (a, t) => 1 + 0.01 * Math.sin(a * 17 + t * 40)));
+  b.push(limb(Array.from({ length: 9 }, (_, i) => [Math.sin(i * 0.95) * 0.026, 0.55 + Math.cos(i * 0.95) * 0.028 - i * 0.008, -0.51 - i * 0.013, 0.012 - i * 0.0012, 0.012 - i * 0.0012]), () => coat, 8, 24)); // curly tail
+  for (const s of [-1, 1]) { b.push(limb([[s * 0.1, 0.6, -0.34, 0.03, 0.04], [s * 0.115, 0.5, -0.34, 0.09, 0.14], [s * 0.11, 0.36, -0.35, 0.06, 0.08], [s * 0.1, 0.27, -0.36, 0.035, 0.04]], tone, 14, 12), limb([[s * 0.09, 0.58, 0.24, 0.03, 0.04], [s * 0.105, 0.48, 0.25, 0.075, 0.11], [s * 0.1, 0.34, 0.25, 0.05, 0.065], [s * 0.095, 0.27, 0.25, 0.034, 0.038]], tone, 14, 12)); }
+  for (let i = 0; i < 9; i++) b.push(ball(0.012, 0.03, 0.03, 0, 0.7 - Math.abs(i - 5) * 0.006, -0.25 + i * 0.07, dark, 6, 4)); // bristles along the back
+  n.push(limb([[0, -0.02, -0.08, 0.13, 0.17], [0, 0, 0.04, 0.125, 0.155], [0, -0.02, 0.14, 0.1, 0.12], [0, -0.06, 0.24, 0.068, 0.078], [0, -0.1, 0.34, 0.05, 0.054], [0, -0.115, 0.4, 0.049, 0.05], [0, -0.12, 0.412, 0.004, 0.004]], (up, t) => t > 0.86 ? nose : blend(belly, coat, (up + 1.1) * 1.4), 20, 24));
+  for (const s of [-1, 1]) { n.push(ball(0.008, 0.01, 0.005, s * 0.018, -0.113, 0.408, '#2a1a16', 8, 5), ball(0.011, 0.013, 0.014, s * 0.078, 0.03, 0.17, '#120c0a', 10, 7), surface(8, 8, (u, t) => { const a = (u - 0.5) * 2, w = 0.052 * (1 - t * 0.85); return [s * (0.07 + t * 0.05 + a * w * 0.5), 0.1 + t * 0.09 - t * t * 0.05, 0.06 + t * 0.06 + a * w * 0.6, 1]; }, coat)); }
+  const leg = merge([limb([[0, 0.05, 0, 0.04, 0.046], [0, -0.06, 0, 0.032, 0.036], [0, -0.14, 0, 0.023, 0.026], [0, -0.21, 0.004, 0.022, 0.025]], () => coat, 10, 12), limb([[0, -0.2, 0.004, 0.023, 0.027], [0, -0.265, 0.014, 0.027, 0.033], [0, -0.267, 0.014, 0.002, 0.002]], () => '#191310', 10, 4)]);
+  return { body: b, neck: n, pivot: [0, 0.55, 0.38], legs: [[-0.095, 0.267, 0.25, 0], [0.095, 0.267, 0.25, 0], [-0.1, 0.267, -0.36, 1], [0.1, 0.267, -0.36, 1]], thigh: [leg, leg], shin: null };
+}
+
 // cattle and camels share one plan: a body, a neck that swings, and four jointed legs
 function bigParts(k, kind) {
   const { coat, belly, dark, nose } = k, ox = kind === 'ox', tone = (up, t) => blend(belly, coat, (up + 0.8) * 1.5), b = [], n = [];
@@ -160,7 +174,7 @@ function collar(S) { // on the neck: a garland of leaves and flowers, or a strap
 export function buildAnimal(kind, mat, cache, style) {
   const k = style ? { ...KINDS[kind], ...COATS[style.coat] } : KINDS[kind], big = kind === 'donkey' || kind === 'colt' || kind === 'horse'; let p = cache[kind];
   if (!p) {
-    p = cache[kind] = kind === 'ox' || kind === 'camel' ? bigParts(k, kind) : big ? donkeyParts(k, kind) : flockParts(k, kind);
+    p = cache[kind] = kind === 'ox' || kind === 'camel' ? bigParts(k, kind) : big ? donkeyParts(k, kind) : kind === 'pig' ? pigParts(k) : flockParts(k, kind);
     if (k.horse) p.neck.push(...bridle().slice(0, 2)); else if (big) { p.body.push(...load(kind, style)); if (style) p.neck.push(...collar(style)); p.neck.push(...bridle().slice(0, kind === 'colt' ? 99 : 2)); }
     p.body = merge(p.body); p.neck = merge(p.neck);
   }
