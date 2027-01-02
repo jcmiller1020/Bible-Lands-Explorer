@@ -84,6 +84,7 @@ vite.config.js    settings for Vite
 - **A town:** `src/scene.js`. Look for `STYLES.jerusalem`, `STYLES.galilee` and so on. Each style builds its buildings, people and points of interest.
 - **Jerusalem's temple life:** `src/temple.js`. **The cross and garden tomb:** `src/calvary.js`. **The short scenes:** `src/cutscenes.js`.
 - **The Places menu and the markers you can click:** `src/explore.js`.
+- **Explore the evidence at the empty tomb** (the Shroud of Turin and the case for the resurrection): `src/evidence.js`.
 - **Walking speed:** the Walk, Run and Ride a colt buttons (or keys 1, 2, 3) are `setPace` in `src/scene.js`.
 - **The look (textures, lighting, sky):** `src/gfx.js`.
 - **Music:** `src/audio.js`.

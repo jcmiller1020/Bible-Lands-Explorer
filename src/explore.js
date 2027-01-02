@@ -1,6 +1,7 @@
 // Finding your way: the Places menu, the markers you can click, and the extra buttons on a card
 // (hear what Jesus said here, try something, play a scene, go to a linked place).
 import { SCENES, stageOf } from './cutscenes.js';
+import { EVIDENCE, evidenceOrder } from './evidence.js';
 
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const ICON = { play: '<svg viewBox="0 0 24 24" width="18" height="18"><path d="M8 5v14l11-7z" fill="currentColor"/></svg>', place: '<svg viewBox="0 0 24 24" width="16" height="16"><circle cx="12" cy="12" r="5" fill="currentColor"/></svg>', him: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M4 5h16v11H10l-5 4v-4H4z"/></svg>', talk: '<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><circle cx="6" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="18" cy="12" r="2"/></svg>' };
@@ -26,6 +27,7 @@ export class Explore {
     const W = this.v.W, opt = this.v.opt, row = (id, icon, t, sub) => `<button data-go="${id}"><i class="mi mi-${icon}">${ICON[icon]}</i><span>${esc(t)}${sub ? `<small>${esc(sub)}</small>` : ''}</span></button>`; let h = '';
     if (W.pois.length) h += row('t', 'place', 'Take the guided tour');
     if (this.scenes.length) h += '<h4>Watch a scene</h4>' + this.scenes.map((s, i) => row('s' + i, 'play', s.title, s.ref)).join('');
+    if (W.pois.some(q => q.explore)) h += '<h4>Explore the evidence</h4>' + evidenceOrder.map(k => row('e' + k, 'place', EVIDENCE[k].title, 'Following ' + EVIDENCE[k].by)).join('');
     const near = (opt.nearby || []); if (near.length) h += '<h4>Close by, as its own scene</h4>' + near.map((n, i) => row('n' + i, 'play', n.title, n.sub)).join('');
     const ppl = W.jesus ? [W.jesus.npc, ...W.npcs.filter(n => (n.gospel || n.q) && n.name)] : W.npcs.filter(n => n.q && n.name), seen = new Set(), list = ppl.filter(n => !seen.has(n.name) && seen.add(n.name));
     const says = W.pois.map((q, i) => [q, i]), his = W.jesus ? says.filter(([q]) => q.say) : [], rest = says.filter(([q]) => !his.some(([p]) => p === q));
@@ -38,7 +40,7 @@ export class Explore {
   bind(L) {
     if (this.off) return; L(this.btn, 'click', () => this.open()); L(this.v.opt.canvas, 'pointerdown', () => this.open(false));
     L(this.menu, 'change', e => { if (e.target.id === 'scPinsOn') { PINS = e.target.checked; try { localStorage.setItem('ble-pins', PINS ? 'on' : 'off'); } catch (x) {} } });
-    L(this.menu, 'click', e => { const b = e.target.closest('[data-go]'); if (!b) return; const g = b.dataset.go, i = +g.slice(1), W = this.v.W; this.open(false); b.blur(); if (g === 'j') this.v.goToJesus(); else if (g === 't') this.v.tourGo(0); else if (g[0] === 's') this.v.playScene(this.scenes[i].id); else if (g[0] === 'n') this.v.opt.goStop(this.v.opt.nearby[i].site, this.v.opt.nearby[i].play); else if (g[0] === 'p') this.visit('place', W.pois[i]); else if (g[0] === 'm') this.visit('talk', W.npcs[i]); });
+    L(this.menu, 'click', e => { const b = e.target.closest('[data-go]'); if (!b) return; const g = b.dataset.go, i = +g.slice(1), W = this.v.W; this.open(false); b.blur(); if (g === 'j') this.v.goToJesus(); else if (g === 't') this.v.tourGo(0); else if (g[0] === 'e') this.v.evidence.open(g.slice(1)); else if (g[0] === 's') this.v.playScene(this.scenes[i].id); else if (g[0] === 'n') this.v.opt.goStop(this.v.opt.nearby[i].site, this.v.opt.nearby[i].play); else if (g[0] === 'p') this.visit('place', W.pois[i]); else if (g[0] === 'm') this.visit('talk', W.npcs[i]); });
     L(this.v.$('scMore'), 'click', e => { const b = e.target.closest('[data-do]'); if (b) { b.blur(); this.press(b.dataset.do); } });
   }
   // ----- going there -----
@@ -51,11 +53,11 @@ export class Explore {
   // ----- the extra buttons on a card -----
   more(o) {
     const box = this.v.$('scMore'); if (!box || this.off) return; let h = '';
-    if (o && o.title) { if (o.say) h += `<button data-do="say">${ICON.him} ${o.say.every(s => s[2]) ? 'Hear what was said here' : 'Hear what Jesus said here'}</button>`; if (o.play) for (const id of o.play) { const s = this.scenes.find(s => s.id === id); if (s) h += `<button data-do="play:${id}">${ICON.play} ${esc(s.title)}</button>`; } if (o.go && this.v.opt.goStop && this.v.opt.canGo(o.go[0])) h += `<button data-do="go">${ICON.play} ${esc(o.go[1])}</button>`; if (o.tryit) h += `<button class="ghost" data-do="try">${esc(o.tryit[0])}</button>`; }
+    if (o && o.title) { if (o.say) h += `<button data-do="say">${ICON.him} ${o.say.every(s => s[2]) ? 'Hear what was said here' : 'Hear what Jesus said here'}</button>`; if (o.play) for (const id of o.play) { const s = this.scenes.find(s => s.id === id); if (s) h += `<button data-do="play:${id}">${ICON.play} ${esc(s.title)}</button>`; } if (o.explore) for (const k of o.explore) h += `<button class="ghost" data-do="ev:${k}">${esc(EVIDENCE[k].button)}</button>`; if (o.go && this.v.opt.goStop && this.v.opt.canGo(o.go[0])) h += `<button data-do="go">${ICON.play} ${esc(o.go[1])}</button>`; if (o.tryit) h += `<button class="ghost" data-do="try">${esc(o.tryit[0])}</button>`; }
     if (this.html !== h) { this.html = h; box.innerHTML = h; } this.on = o;
   }
   press(d) {
-    const v = this.v, o = this.on, W = v.W; if (!o) return; if (d.startsWith('play:')) return v.playScene(d.slice(5)); if (d === 'go') return v.opt.goStop(o.go[0], o.go[2]);
+    const v = this.v, o = this.on, W = v.W; if (!o) return; if (d.startsWith('play:')) return v.playScene(d.slice(5)); if (d.startsWith('ev:')) return v.evidence.open(d.slice(3)); if (d === 'go') return v.opt.goStop(o.go[0], o.go[2]);
     const T = v.$('scCardT'), P = v.$('scCardP'), R = v.$('scCardR');
     if (d === 'try') { P.textContent = o.tryit[1]; R.textContent = o.tryit[2] || ''; if (o.tryit[3]) o.tryit[3](W, v); if (v.opt.speak) v.opt.speak(o.tryit[1]); v.$('scCard').scrollTop = 0; return; }
     const i = o.said = ((o.said ?? -1) + 1) % o.say.length, [text, ref, who] = o.say[i], j = W.jesus;

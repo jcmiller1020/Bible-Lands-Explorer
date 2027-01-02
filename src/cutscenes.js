@@ -2,6 +2,7 @@
 // Rules: the words are only exact CSB text, each with its reference. Nothing bloody is shown, and nobody is given words the Gospels don't record.
 // Places are in the local coordinates of calvary.js (x east, -z north, y above the quarry floor), so they play in Jerusalem and at Golgotha alike.
 import * as THREE from 'three';
+import { EVIDENCE, evidenceOrder } from './evidence.js';
 import { surface } from './people.js';
 import { HIM, PETER, JOHN } from './jesus.js';
 import { TOMB as T, CROSSES } from './calvary.js';
@@ -134,7 +135,7 @@ export const SCENES = [
       say: [['n', 'For they did not yet understand the Scripture that he must rise from the dead. Then the disciples returned to the place where they were staying.', 'John 20:9-10']],
       go: c => { const p = [...gate].reverse(); c.walk('john', p.map(([x, z]) => [x, z + 0.35]), 0, 1.05, 'walk', 'still'); c.walk('peter', p.map(([x, z]) => [x - 1.3, z - 0.55]), 0, 1.05, 'walk', 'still'); } },
   ] },
-  { id: 'mary', site: 'golgotha', title: 'Mary and the angels at the tomb', ref: 'John 20:11-18', when: 'Sunday, at sunrise', at: [-29.2, -13.2], stand: [-28.6, -15.4], look: [-33, -16], light: 'dawn', stone: 0, shots: [
+  { id: 'mary', explore: true, site: 'golgotha', title: 'Mary and the angels at the tomb', ref: 'John 20:11-18', when: 'Sunday, at sunrise', at: [-29.2, -13.2], stand: [-28.6, -15.4], look: [-33, -16], light: 'dawn', stone: 0, shots: [
     { light: ['first', 'dawn'], cam: [-27.4, 1.5, -12.6], cam2: [-29, 1.35, -13.4], at: [-31, 1.1, -15.7], at2: [-31.9, 1.05, -15.9], min: 9,
       say: [['n', 'But Mary stood outside the tomb, crying. As she was crying, she stooped to look into the tomb.', 'John 20:11']],
       go: c => { const k = ease((c.t - 5) / 1.5); if (k < 1) { c.put('magdalene', mix(-30.7, -31.6, k), mix(-15.6, -15.95, k), -Math.PI / 2); c.act('magdalene', c.t < 5 ? 'weep' : 'walk'); } else { c.hide('magdalene'); c.put('magdalene-kneel', -31.75, -15.95, -Math.PI / 2); c.act('magdalene-kneel', 'peer'); } } },
@@ -267,12 +268,12 @@ export class Film {
   ui() {
     const d = document.createElement('div'); d.className = 'sc-film'; d.innerHTML = '<div class="fl-black"></div><div class="fl-title"><b></b><span></span><i>The words are read from the Christian Standard Bible. How it looked is an informed guess.</i></div><div class="fl-top"><button data-f="back" aria-label="Back one part">‹</button><button data-f="pause">Pause</button><button data-f="next" aria-label="Skip to the next part">›</button><button data-f="close">Close</button></div><p class="fl-cap" hidden></p><div class="fl-bar"><div></div></div><div class="fl-end" hidden></div>';
     this.v.host.append(d); this.el = d; const q = s => d.querySelector(s); this.black = q('.fl-black'); this.title = q('.fl-title'); this.cap = q('.fl-cap'); this.bar = q('.fl-bar div'); this.endEl = q('.fl-end'); this.btnP = q('[data-f=pause]'); q('.fl-title b').textContent = this.def.title; q('.fl-title span').textContent = this.def.ref + ' · ' + this.def.when;
-    d.addEventListener('click', e => { const b = e.target.closest('[data-f]'); if (!b) return; const f = b.dataset.f; if (f === 'pause') this.pause(); else if (f === 'next') this.skip(1); else if (f === 'back') this.skip(this.t < 2 ? -1 : 0); else if (f === 'close') this.close(); else if (f === 'again') { this.endEl.hidden = true; this.over = false; this.shot(0); } else if (f.startsWith('play:')) { const id = f.slice(5); this.close(true); this.v.playScene(id); } });
+    d.addEventListener('click', e => { const b = e.target.closest('[data-f]'); if (!b) return; const f = b.dataset.f; if (f === 'pause') this.pause(); else if (f === 'next') this.skip(1); else if (f === 'back') this.skip(this.t < 2 ? -1 : 0); else if (f === 'close') this.close(); else if (f === 'again') { this.endEl.hidden = true; this.over = false; this.shot(0); } else if (f.startsWith('play:')) { const id = f.slice(5); this.close(true); this.v.playScene(id); } else if (f.startsWith('ev:')) { this.close(true); this.v.evidence.open(f.slice(3)); } });
     this.v.host.classList.add('filming');
   }
   finish() {
     this.over = true; this.bar.style.width = '100%'; this.cap.hidden = true; this.black.style.opacity = 0.55; const own = SCENES.filter(s => s.site === this.def.site), nx = own[own.indexOf(this.def) + 1];
-    this.endEl.innerHTML = `<b>${this.def.title}</b><p>${this.def.ref}</p>${nx ? `<button data-f="play:${nx.id}">▶ Next: ${nx.title}</button>` : ''}<button class="ghost" data-f="again">Watch again</button><button class="ghost" data-f="close">Look around here</button>`; this.endEl.hidden = false; const b = this.endEl.querySelector('button'); b && b.focus && b.focus();
+    this.endEl.innerHTML = `<b>${this.def.title}</b><p>${this.def.ref}</p>${nx ? `<button data-f="play:${nx.id}">▶ Next: ${nx.title}</button>` : ''}${this.def.explore ? '<span>Explore the evidence</span>' + evidenceOrder.map(k => `<button data-f="ev:${k}">${EVIDENCE[k].button}</button>`).join('') : ''}<button class="ghost" data-f="again">Watch again</button><button class="ghost" data-f="close">Look around here</button>`; this.endEl.hidden = false; const b = this.endEl.querySelector('button'); b && b.focus && b.focus();
   }
   close(quiet) {
     if (this.shut) return; this.shut = this.over = true; clearTimeout(this.guard); if (this.v.opt.stopSpeak) { this.saying = -2; this.v.opt.stopSpeak(); }

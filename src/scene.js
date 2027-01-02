@@ -14,6 +14,7 @@ import { buildGarden } from './garden.js';
 import { buildGolgotha, cross } from './golgotha.js';
 import { buildTemple, kidron, kept } from './temple.js';
 import { Explore } from './explore.js';
+import { Evidence } from './evidence.js';
 import { Film, sceneById, stageOf } from './cutscenes.js';
 import { buildSea } from './sea.js';
 import { romanJerusalem, romanVillage } from './rome.js';
@@ -915,7 +916,7 @@ STYLES.jerusalem = (W, o) => {
   buildCalvary(W, GX, GZ, { G: GY, soil: '#b8a888', green: '#8d9160', stone: '#c0b294' });
   if (o && o.jesus) CROSSES.forEach(([x, z], i) => { cross(W, GX + x, W.gy(GX + x, GZ + z), GZ + z, i === 1 ? 0.3 : i === 2 ? -0.3 : 0, i === 0); W.colliders.push({ x: GX + x, z: GZ + z, r: 0.3 }); }); // empty: the people are in the Golgotha scene
   W.poi(GX, GZ + 7, 'Golgotha, the Place of the Skull', 'In AD 30 this was a disused quarry just outside the city wall, beside a road. Most archaeologists think the Church of the Holy Sepulchre, which stands here today, keeps the true place. Others prefer the Garden Tomb, north of the city.', 'John 19:17-20; Heb 13:12', { play: ['burial'], go: ['golgotha', 'Hear what was said at the cross that day'], from: [GX + 1.5, GZ + 10], look: [GX, GZ - 8] });
-  W.poi(GX - 25, GZ - 15.5, 'The garden tomb cut in the rock', 'John says there was a garden here, with a new tomb in it. Rich families had tombs like this: a low doorway, a room with a bench for the body, and a stone to close it. Most closing stones were square plugs. Round rolling stones are known from only a few fine tombs of this time.', 'John 19:41-42; Mark 15:46', { play: ['race', 'mary'], from: [GX - 25.5, GZ - 14.6], look: [GX - 33, GZ - 16] });
+  W.poi(GX - 25, GZ - 15.5, 'The garden tomb cut in the rock', 'John says there was a garden here, with a new tomb in it. Rich families had tombs like this: a low doorway, a room with a bench for the body, and a stone to close it. Most closing stones were square plugs. Round rolling stones are known from only a few fine tombs of this time.', 'John 19:41-42; Mark 15:46', { play: ['race', 'mary'], explore: ['shroud', 'facts'], from: [GX - 25.5, GZ - 14.6], look: [GX - 33, GZ - 16] });
   // Pool of Bethesda: twin pools with five porticoes, north of the Temple
   { const bx = 60, bz = -650, by = W.gy(bx, bz);
     const cols = [];
@@ -1340,7 +1341,7 @@ class Viewer {
     this.$('scStyle').textContent = STYLE_NAMES[this.opt.style] || '';
     this.musicLabel();
     this.$('scNote').textContent = 'A reconstruction: buildings follow excavated plans and ancient descriptions, but the people, the layout and many details are informed guesses.';
-    this.explore = new Explore(this); this.hint();
+    this.evidence = new Evidence(this); this.explore = new Explore(this); this.hint();
   }
   hint() {
     const touch = matchMedia('(pointer: coarse)').matches;
@@ -1387,7 +1388,7 @@ class Viewer {
     L(this.$('scSrcX'), 'click', () => { this.$('scSrc').hidden = true; });
     L(this.$('scMusic'), 'click', () => { if (this.opt.toggleMusic) this.opt.toggleMusic().then(() => this.musicLabel()); });
     L(this.$('scListen'), 'click', () => { const q = this.W.pois[this.tour]; if (q && this.opt.speak) this.opt.speak(q.title + '. ' + q.text); });
-    L(window, 'keydown', e => { if (e.target.tagName === 'INPUT') return; if (this.film) { if (e.code === 'Escape') this.film.close(); else if (e.code === 'Space') { e.preventDefault(); this.film.pause(); } return; } this.keys[e.code] = true; if (e.code === 'KeyE') this.talk(); const pace = ['Digit1', 'Digit2', 'Digit3'].indexOf(e.code); if (pace >= 0 && this.mode === 'walk') this.setPace(pace); });
+    L(window, 'keydown', e => { if (e.target.tagName === 'INPUT') return; if (this.evidence.on) { if (e.code === 'Escape') this.evidence.close(); return; } if (this.film) { if (e.code === 'Escape') this.film.close(); else if (e.code === 'Space') { e.preventDefault(); this.film.pause(); } return; } this.keys[e.code] = true; if (e.code === 'KeyE') this.talk(); const pace = ['Digit1', 'Digit2', 'Digit3'].indexOf(e.code); if (pace >= 0 && this.mode === 'walk') this.setPace(pace); });
     L(window, 'keyup', e => { this.keys[e.code] = false; });
     const ptrs = new Map(); let pinch0 = 0, dist0 = 0, tap = null;
     L(el, 'pointerdown', e => { if (this.film) return; tap = ptrs.size ? null : { x: e.clientX, y: e.clientY, t: performance.now() }; ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY }); el.setPointerCapture(e.pointerId); this.auto = false; if (ptrs.size === 2) { const [a, b] = [...ptrs.values()]; pinch0 = Math.hypot(a.x - b.x, a.y - b.y); dist0 = this.mode === 'fly' ? this.dist : this.cdist; } });
@@ -1432,6 +1433,7 @@ class Viewer {
     this.setMode('walk'); this.player.position.set(x, this.W.heightAt(x, z, y), z); this.vy = 0; this.pyaw = Math.atan2(tx - x, tz - z); this.player.rotation.y = this.pyaw; this.cyaw = this.pyaw + Math.PI + 0.25; this.cpitch = 0.2; if (this.colt) this.colt.rotation.y = this.pyaw;
   }
   playScene(id) {
+    this.evidence.close();
     const d = sceneById(id); const K = d && stageOf(this.W, d); if (!d || this.film) return; if (!K) { if (this.opt.goStop) this.opt.goStop(d.site, id); return; }
     if (this.tour != null) this.tourEnd(); if (this.opt.stopSpeak) this.opt.stopSpeak(); this.keys = {}; this.joy.x = this.joy.y = 0; this.$('scCard').hidden = true; this.near = null; if (this.camera.view) this.camera.clearViewOffset(); this.lift = 0;
     this.film = new Film(this, d, () => { this.film = null; const at = ([x, z]) => [x + K.ox, z + K.oz]; this.stand(...at(d.stand), ...at(d.look)); });
@@ -1594,7 +1596,7 @@ class Viewer {
     }
   }
   dispose() {
-    if (this.film) this.film.close(true); this.disposed = true; if (this.post) this.post.dispose(); if (this.env) this.env.dispose();
+    this.evidence.close(); if (this.film) this.film.close(true); this.disposed = true; if (this.post) this.post.dispose(); if (this.env) this.env.dispose();
     for (const [t, ev, fn, o] of this.on) t.removeEventListener(ev, fn, o);
     this.W.scene.traverse(o => { if (o.geometry) o.geometry.dispose(); });
     for (const m of this.W.matCache.values()) m.dispose();
