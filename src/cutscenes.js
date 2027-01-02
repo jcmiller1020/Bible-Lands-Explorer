@@ -5,6 +5,7 @@ import * as THREE from 'three';
 import { surface } from './people.js';
 import { HIM, PETER, JOHN } from './jesus.js';
 import { TOMB as T, CROSSES } from './calvary.js';
+import { PENTECOST, PENT_WHO, PENT_LIGHT, PENT_CAST, PENT_PROPS } from './pentecost.js';
 import { EPIC_SCENES, EPIC_CAST, EPIC_PROPS, EPIC_WHO, EPIC_LIGHT } from './epics.js';
 
 const mix = (a, b, t) => a + (b - a) * t, ease = t => { t = Math.min(1, Math.max(0, t)); return t * t * (3 - 2 * t); }, TAU = Math.PI * 2, toward = (x, z, a, b) => Math.atan2(a - x, b - z);
@@ -164,7 +165,7 @@ export const SCENES = [
       go: c => { c.walk('magdalene', c.away, 0, 1.9, 'run', 'run'); } },
   ] },
 ];
-SCENES.push(...EPIC_SCENES); Object.assign(CAST, EPIC_CAST); Object.assign(PROPS, EPIC_PROPS); Object.assign(WHO, EPIC_WHO); Object.assign(LIGHT, EPIC_LIGHT);
+SCENES.push(PENTECOST, ...EPIC_SCENES); Object.assign(CAST, EPIC_CAST, PENT_CAST); Object.assign(PROPS, EPIC_PROPS, PENT_PROPS); Object.assign(WHO, EPIC_WHO, PENT_WHO); Object.assign(LIGHT, EPIC_LIGHT, PENT_LIGHT);
 // where a scene can play in this town: the cross-and-tomb area, or a town's own stage
 export const stageOf = (W, d) => d.site === 'golgotha' ? W.calvary : W.stage && W.stage.id === d.site ? W.stage : null;
 export const sceneById = id => SCENES.find(s => s.id === id);
@@ -235,9 +236,9 @@ export class Film {
     C(W.sun.color, a.col, b.col); W.sun.intensity = n('k'); C(u.a.value, a.a, b.a); C(u.b.value, a.b, b.b); u.sun.value.copy(d); u.night.value = n('night'); this.hemi.intensity = n('hemi'); W.scene.environmentIntensity = n('env'); C(W.scene.fog.color, a.fog, b.fog); W.exposure = n('exp'); W.sunOffset.copy(d).multiplyScalar(220);
   }
   shot(i) {
-    const S = this.def.shots; if (i >= S.length) { this.finish(); return; } if (i < 0) i = 0;
+    const S = this.def.shots, v0 = this.v; if (i >= S.length) { this.finish(); return; } if (i < 0) i = 0;
     this.i = i; this.t = 0; this.dt = 0; this.ending = 0; this.saying = -1; this.spoken = false; for (const o of [...Object.values(this.figs), ...Object.values(this.props)]) { o.visible = false; o.turn = 0; }
-    this.freeArmies(); this.stone(this.def.stone); const s = S[i], len = s.say.reduce((n, l) => n + l[1].length / CHARS + 0.9, 0); this.len = Math.max(s.min, len); this.bar.style.width = (i / S.length * 100) + '%'; this.line(0);
+    this.freeArmies(); if (v0.opt.wind) v0.opt.wind(0); this.stone(this.def.stone); const s = S[i], len = s.say.reduce((n, l) => n + l[1].length / CHARS + 0.9, 0); this.len = Math.max(s.min, len); this.bar.style.width = (i / S.length * 100) + '%'; this.line(0);
   }
   line(n) {
     const s = this.def.shots[this.i], l = s.say[n], id = this.token = (this.token || 0) + 1; this.now = n; if (!l) { this.spoken = true; return; }
@@ -275,7 +276,7 @@ export class Film {
   }
   close(quiet) {
     if (this.shut) return; this.shut = this.over = true; clearTimeout(this.guard); if (this.v.opt.stopSpeak) { this.saying = -2; this.v.opt.stopSpeak(); }
-    const K = this.keep, W = this.W, u = W.skyMesh.material.uniforms, c = this.v.camera; W.sun.color.copy(K.sun); W.sun.intensity = K.k; W.sunOffset.copy(K.off); u.a.value.copy(K.a); u.b.value.copy(K.b); u.sun.value.copy(K.dir); u.night.value = K.night; this.hemi.intensity = K.hemi; W.scene.environmentIntensity = K.env; W.scene.fog.color.copy(K.fog); W.exposure = K.exp; if (this.K.lamp) this.K.lamp.intensity = K.lamp; c.near = K.near; c.fov = K.fov; c.updateProjectionMatrix(); this.freeArmies(); this.stone(0);
+    const K = this.keep, W = this.W, u = W.skyMesh.material.uniforms, c = this.v.camera; W.sun.color.copy(K.sun); W.sun.intensity = K.k; W.sunOffset.copy(K.off); u.a.value.copy(K.a); u.b.value.copy(K.b); u.sun.value.copy(K.dir); u.night.value = K.night; this.hemi.intensity = K.hemi; W.scene.environmentIntensity = K.env; W.scene.fog.color.copy(K.fog); W.exposure = K.exp; if (this.K.lamp) this.K.lamp.intensity = K.lamp; c.near = K.near; c.fov = K.fov; c.updateProjectionMatrix(); this.freeArmies(); if (this.v.opt.wind) this.v.opt.wind(0); this.stone(0);
     for (const m of this.hidden) m.visible = true; this.group.traverse(o => { if (o.geometry) o.geometry.dispose(); }); W.scene.remove(this.group); this.el.remove(); this.v.host.classList.remove('filming'); this.done(quiet);
   }
 }

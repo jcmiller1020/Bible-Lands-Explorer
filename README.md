@@ -58,6 +58,7 @@ src/
   golgotha.js     Golgotha, outside the city wall
   sea.js          the crossing of the sea
   crowd.js        large crowds of people and animals, drawn cheaply
+  pentecost.js    the Pentecost scene in Jerusalem
   epics.js        the David and Goliath and Exodus scenes
   detail.js       loads sharper squares of the map when you zoom in
   quality.js      decides how sharply towns are drawn (Auto, Sharper, Smoother)

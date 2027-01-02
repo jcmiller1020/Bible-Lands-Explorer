@@ -682,6 +682,7 @@ STYLES.jerusalem = (W, o) => {
     const px = Math.abs(x + 30), pz = Math.abs(z - 600);
     { const bx = Math.abs(x - 60), bz = Math.abs(z + 650), k = Math.max(0, Math.min(1, (80 - bx) / 12, (72 - bz) / 12)); if (k > 0) { h += (13 - h) * k; if (bx < 50 && bz > 4 && bz < 46) h -= Math.min(3.2, Math.min(50 - bx, bz - 4, 46 - bz) * 0.8); } } // the two pools of Bethesda
     if (px < 36 && pz < 28) { const e = Math.min(36 - px, 28 - pz); h -= Math.min(2.6, e * 0.2); }
+    { const k = Math.max(0, Math.min(1, (80 - Math.abs(x + 10)) / 10, (20 - Math.abs(z - 60)) / 10)); if (k > 0) h += (-7.5 - h) * k; } // dug out under the pavement with the ritual baths
     const k = near(x - GX, z - GZ); if (k > 0) h += (GY + rise(x - GX, z - GZ) - h) * k; // the quarry with the cross and the tomb
     return h;
   };
@@ -814,7 +815,13 @@ STYLES.jerusalem = (W, o) => {
   W.surfaces.push({ x: 0, z: 43, hw: 55, hd: 6, ramp: true, y0: -0.2, y1: -3.8 });
   for (const [gx, n] of [[-40, 2], [40, 3]]) for (let k = 0; k < n; k++) { const x = gx + (k - (n - 1) / 2) * 7; W.archShape(6.2, 8.4, '#cdbf9e', x, -0.2, 0.12, 0, 0.24); W.archShape(5, 7.4, PAL.dark, x, -0.2, 0.26, 0, 0.2); }
   W.poi(-40, 10, 'The Huldah Gates', 'Worshipers entered through a double gate and a triple gate in the south wall, then climbed through tunnels up into the Temple courts. Rabbis taught on the broad steps outside.', 'Luke 2:46; Acts 3:1-2');
-  for (let i = 0; i < 5; i++) { const x = -70 + i * 30, z = 60, gy = W.gy(x, z); W.stairs('z', z - 3, z + 3, x, 5, gy - 2.2, gy, 6, '#d9cdb0', false); W.box(6, 0.2, 2, '#4f8694', x, gy - 1.9, z + 1.8, 0); }
+  { // a pavement with five stepped baths cut into it; you go down the steps into the water
+    const y = -3.2, bot = -5.65, z0 = 47.9, z1 = 56, z2 = 64, z3 = 78, pav = '#dccfb2', slab = (a, b, c, d, t = 3.2) => { W.box(b - a, t, d - c, pav, (a + b) / 2, y - t, (c + d) / 2, 0); W.surfaces.push({ x: (a + b) / 2, z: (c + d) / 2, hw: (b - a) / 2, hd: (d - c) / 2, y }); };
+    slab(-90, 70, z0, z1); slab(-90, 70, z2, z3); const water = new THREE.MeshStandardMaterial({ color: '#3f8a94', roughness: 0.08, metalness: 0, transparent: true, opacity: 0.74, envMapIntensity: 1.2 });
+    for (let i = 0; i < 5; i++) { const x = -70 + i * 30; slab(i ? x - 27.5 : -90, x - 2.5, z1, z2); if (i === 4) slab(x + 2.5, 70, z1, z2); W.stairs('z', 60.4, z2, x, 5, bot + 0.25, y, 8, '#e1d6bc'); W.box(5, 1, 4.5, '#cbbd9d', x, bot - 1, 58.2, 0); W.surfaces.push({ x, z: 58.2, hw: 2.5, hd: 2.25, y: bot }); W.box(0.22, 0.3, 3.4, '#cbbd9d', x - 0.35, bot + 1.2, 62.2, 0);
+      const w = new THREE.Mesh(new THREE.PlaneGeometry(5, 6.6).rotateX(-Math.PI / 2), water); w.position.set(x, -4.3, 59.3); w.receiveShadow = true; w.userData.live = true; W.scene.add(w); for (const [a, c, d, e] of [[x, z1 - 0.2, 5.8, 0.4], [x - 2.7, 60, 0.4, 8], [x + 2.7, 60, 0.4, 8]]) W.box(d, 0.16, e, '#efe6d0', a, y, c, 0); }
+    W.stairs('z', 83, z3, -10, 160, -5.9, y, 8, '#e1d6bc');
+  }
   W.poi(-10, 60, 'Ritual baths (mikvaot)', 'Dozens of stepped immersion pools have been found by the southern steps. Pilgrims purified themselves before going up to the Temple. Some think the 3,000 baptized at Pentecost used pools like these.', 'Acts 2:41; John 11:55');
   // Robinson's Arch: a great arch over the street, carrying a stairway down from the Royal Stoa
   { const az = -30, ax = Wx - 8, g0 = Math.min(W.gy(Wx - 16, az), W.gy(Wx, az)) - 1;
@@ -868,7 +875,7 @@ STYLES.jerusalem = (W, o) => {
 
   // ---- the wider city ----
   const SX = -30;
-  for (let z = 66; z < 568; z += 3) { const y = W.gy(SX, z); W.box(8, 0.5, 3.1, '#d8ccb0', SX, y - 0.35, z, 0); }
+  for (let z = 84; z < 568; z += 3) { const y = W.gy(SX, z); W.box(8, 0.5, 3.1, '#d8ccb0', SX, y - 0.35, z, 0); }
   W.poi(SX, 300, "The pilgrims' road", 'A broad stepped street of the 1st century climbed about 600 yards from the Pool of Siloam to the Temple Mount. Archaeologists have uncovered long stretches of it under the City of David. Pilgrims walked it going up to the feasts.', 'Ps 122:1-4; John 7:10');
   // Pool of Siloam: a large stepped pool at the foot of the City of David
   { const pz = 600, py = W.gy(SX - 36, pz);

@@ -45,6 +45,11 @@ export class Music {
     const t = this.ctx.currentTime; this.master.gain.cancelScheduledValues(t); this.master.gain.setTargetAtTime(0, t, 0.3);
     setTimeout(() => { if (!this.on) this.stopDrone(); }, 1500);
   }
+  wind(k) { // a rushing wind made from noise, k = how strong; silent when the sound is off
+    if (!this.ctx || (!this.on && k)) return; const c = this.ctx, t = c.currentTime;
+    if (!this.gale) { if (!k) return; const n = c.createBufferSource(); n.buffer = this.noise; n.loop = true; const f = c.createBiquadFilter(), g = c.createGain(); f.type = 'bandpass'; f.Q.value = 0.7; f.frequency.value = 300; g.gain.value = 0; n.connect(f); f.connect(g); g.connect(c.destination); n.start(); this.gale = { f, g, n }; }
+    this.gale.g.gain.setTargetAtTime(k * (0.2 + 0.05 * Math.sin(t * 2.3)), t, 0.25); this.gale.f.frequency.setTargetAtTime(260 + 420 * k + 160 * Math.sin(t * 1.7), t, 0.3); if (!k) { const q = this.gale; this.gale = null; q.n.stop(t + 1.6); }
+  }
   setStyle(s) {
     if (!STYLES[s] || s === this.style) return; this.style = s;
     if (this.on) { this.stopDrone(); this.startDrone(); this.phrase = null; }
