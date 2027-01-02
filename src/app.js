@@ -5,6 +5,7 @@ import './sources.js';
 import * as THREE from 'three';
 import { MapControls } from 'three/addons/controls/MapControls.js';
 import { createTown, STYLE_NAMES } from './scene.js';
+import { LEVELS, makeQuality } from './quality.js';
 import { addDetail } from './detail.js';
 import { Music, PERIOD_MUSIC, SCENE_MUSIC } from './audio.js';
 
@@ -537,10 +538,10 @@ function openScene(st, mode = 'fly') {
   S.mode = 'scene'; document.body.classList.add('in-scene');
   const host = $('scene');
   try {
-    town = createTown(st.scene, { name: si.name, style: st.scene, seed: seedOf(st.site + P().id), green: greenAt(si), coast: COAST.has(st.site), cave: st.site === 'bethlehem' && P().id === 'jesus', jesus: P().id === 'jesus' ? st.site : '', canvas, onExit: () => closeScene(), speak: canSpeak() ? (t, o) => speak(t, o) : null, stopSpeak, narrate: () => S.narrate, toggleMusic, musicOn: () => music.on, sourcesHTML: () => (B.sources ? B.sources.html(st.scene, P().id === 'jesus' ? st.site : '') : '') + '<h3>Go deeper</h3>' + resourceList(resourcesFor(P(), st)) }, host);
+    town = createTown(st.scene, { name: si.name, style: st.scene, seed: seedOf(st.site + P().id), green: greenAt(si), coast: COAST.has(st.site), cave: st.site === 'bethlehem' && P().id === 'jesus', jesus: P().id === 'jesus' ? st.site : '', canvas, onExit: () => closeScene(), speak: canSpeak() ? (t, o) => speak(t, o) : null, stopSpeak, narrate: () => S.narrate, toggleMusic, musicOn: () => music.on, look: () => quality.pick, setLook, sourcesHTML: () => (B.sources ? B.sources.html(st.scene, P().id === 'jesus' ? st.site : '') : '') + '<h3>Go deeper</h3>' + resourceList(resourcesFor(P(), st)) }, host);
   } catch (err) { console.error(err); closeScene(); return; }
   town.resize(innerWidth, innerHeight);
-  speed.first = 0; setLevel(speed.level); speed.wait = 90; // let the town finish loading before timing it
+  quality.start(); applyQuality();
   music.setStyle(SCENE_MUSIC[st.scene] || 'israel');
   controls.enabled = false;
   if (mode === 'walk') town.setMode('walk');
@@ -563,19 +564,12 @@ function viewOffset() {
 function resize() { const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); map.camera.aspect = w / h; viewOffset(); map.camera.updateProjectionMatrix(); if (town) town.resize(w, h); }
 addEventListener('resize', resize);
 let last = performance.now();
-// Keeps towns smooth on slower machines: if frames take too long, draw a little less sharply, then drop the corner shading.
-// If that doesn't help (a phone in low-power mode is held to 30 frames a second), sharpness goes back up.
-const FULL = Math.min(devicePixelRatio, 2), LEVELS = [[1, true], [0.8, true], [0.8, false], [0.65, false], [0.5, false]];
-const speed = { level: 0, n: 0, sum: 0, first: 0, done: false, wait: 0 };
-function setLevel(l) { speed.level = l; speed.n = speed.sum = 0; speed.wait = 12; const r = Math.max(Math.min(FULL, 0.75), FULL * LEVELS[l][0]); renderer.setPixelRatio(r); if (town) town.setQuality(r, LEVELS[l][1]); }
-function watchSpeed(ms) {
-  if (speed.done || ms > 400) return; if (speed.wait-- > 0) return; // a long gap is a hidden tab, not a slow machine
-  speed.sum += ms; if (++speed.n < 40) return;
-  const avg = speed.sum / speed.n; speed.n = speed.sum = 0; speed.first ||= avg;
-  if (avg < 21) { speed.first = avg; return; }
-  if (speed.level < LEVELS.length - 1) return setLevel(speed.level + 1);
-  speed.done = true; if (avg > speed.first * 0.88) setLevel(0);
-}
+// How sharply towns are drawn: Auto, Sharper or Smoother, chosen with the picture button in a town (see quality.js).
+const FULL = Math.min(devicePixelRatio, 2);
+let savedLook = 'auto'; try { const v = localStorage.getItem('ble-look'); if (['auto', 'sharp', 'smooth'].includes(v)) savedLook = v; } catch (e) {}
+const quality = makeQuality(savedLook);
+function applyQuality() { const [share, shade] = LEVELS[quality.level], r = Math.max(Math.min(FULL, 0.75), FULL * share); renderer.setPixelRatio(r); if (town) town.setQuality(r, shade); }
+function setLook(v) { quality.choose(v); applyQuality(); try { localStorage.setItem('ble-look', v); } catch (e) {} }
 // The map only needs redrawing while something moves; at rest it is drawn a few times a second.
 let pose = '', movedAt = 0, drawnAt = 0;
 for (const ev of ['pointerdown', 'pointerup', 'keydown', 'wheel']) addEventListener(ev, () => { movedAt = performance.now(); }, { capture: true, passive: true });
@@ -587,7 +581,7 @@ function mapAtRest(now) {
 }
 function loop(now) {
   const gap = now - last, dt = Math.min(0.05, gap / 1000); last = now;
-  if (S.mode === 'scene' && town) { watchSpeed(gap); town.update(dt); renderer.shadowMap.enabled = true; town.render(renderer); }
+  if (S.mode === 'scene' && town) { if (quality.tick(gap)) applyQuality(); town.update(dt); renderer.shadowMap.enabled = true; town.render(renderer); }
   else if (map.terr[S.view]) {
     if (document.body.classList.contains('starting')) { const a = now * 0.00003; const d = 2600; controls.target.set(300, 0, 80); map.camera.position.set(300 + Math.sin(a) * d * 0.6, d * 0.55, 80 + Math.cos(a) * d * 0.6); map.camera.lookAt(controls.target); }
     else { stepFly(dt); controls.update(); }

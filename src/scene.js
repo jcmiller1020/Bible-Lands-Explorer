@@ -1400,7 +1400,8 @@ class Viewer {
   buildUI() {
     const h = this.host; h.innerHTML = '';
     h.insertAdjacentHTML('beforeend', `
-      <div class="sc-top"><button class="sc-back" id="scBack">‹ <span class="lg-only">Back to map</span><span class="sm-only">Map</span></button><div class="sc-title"><b id="scName"></b><span id="scStyle"></span></div><button class="sc-tourb" id="scTour"><span class="lg-only">Guided tour</span><span class="sm-only">Tour</span></button><button class="sc-mode" id="scMode">Walk the streets</button><button class="sc-music" id="scMusic" aria-label="Music on or off"></button></div>
+      <div class="sc-top"><button class="sc-back" id="scBack">‹ <span class="lg-only">Back to map</span><span class="sm-only">Map</span></button><div class="sc-title"><b id="scName"></b><span id="scStyle"></span></div><button class="sc-tourb" id="scTour"><span class="lg-only">Guided tour</span><span class="sm-only">Tour</span></button><button class="sc-mode" id="scMode">Walk the streets</button><button class="sc-music" id="scMusic" aria-label="Music on or off"></button><button class="sc-music" id="scLook" aria-label="Picture quality" aria-expanded="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></svg></button></div>
+      <div class="sc-look" id="scLookBox" role="group" aria-label="Picture quality" hidden><b>Picture quality</b><button data-look="auto"><b>Auto</b><span>Sharp, and eases off only if movement stays slow</span></button><button data-look="sharp"><b>Sharper</b><span>Always full detail; big towns may feel slower</span></button><button data-look="smooth"><b>Smoother</b><span>A little softer, easier on your device</span></button></div>
       <div class="sc-note" id="scNote"></div><button class="sc-why" id="scWhy">Why it looks this way</button><div class="sc-pace" id="scPace" role="group" aria-label="Your speed" hidden><button data-pace="0">Walk</button><button data-pace="1">Run</button><button data-pace="2">Ride a colt</button></div><button class="sc-jesus" id="scJesus" hidden>Go to Jesus</button>
       <div class="sc-src" id="scSrc" hidden><button class="sc-x" id="scSrcX" aria-label="Close">×</button><div id="scSrcB"></div></div>
       <div class="sc-card" id="scCard" hidden><b id="scCardT"></b><p id="scCardP"></p><p class="sc-ref" id="scCardR"></p><button id="scTalk">Talk</button>
@@ -1445,6 +1446,9 @@ class Viewer {
     L(this.$('scMode'), 'click', () => this.setMode(this.mode === 'fly' ? 'walk' : 'fly'));
     L(this.$('scBack'), 'click', () => this.opt.onExit && this.opt.onExit());
     this.host.querySelectorAll('[data-pace]').forEach(b => L(b, 'click', () => { this.setPace(+b.dataset.pace); b.blur(); }));
+    { const box = this.$('scLookBox'), btn = this.$('scLook'), show = on => { box.hidden = !on; btn.setAttribute('aria-expanded', String(on)); this.host.querySelectorAll('[data-look]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.look === (this.opt.look ? this.opt.look() : 'auto')))); };
+      L(btn, 'click', () => show(box.hidden)); L(el, 'pointerdown', () => { if (!box.hidden) show(false); });
+      this.host.querySelectorAll('[data-look]').forEach(b => L(b, 'click', () => { if (this.opt.setLook) this.opt.setLook(b.dataset.look); show(false); })); }
     L(this.$('scTalk'), 'click', () => this.talk());
     L(this.$('scJesus'), 'click', () => this.goToJesus());
     L(this.$('scTour'), 'click', () => this.tourGo(0));

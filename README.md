@@ -52,6 +52,7 @@ src/
   garden.js       Gethsemane at night
   golgotha.js     Golgotha, outside the city wall
   detail.js       loads sharper squares of the map when you zoom in
+  quality.js      decides how sharply towns are drawn (Auto, Sharper, Smoother)
   gfx.js          the look of the towns: stone and plaster textures, sky, light, shadows
   audio.js        the background music, made in the browser as it plays
   content.js      all the text: periods, stops, places, languages, artifacts
