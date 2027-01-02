@@ -249,8 +249,21 @@ export function movePerson(u, ph, act) {
     u.lL.rotation.x = u.lR.rotation.x = 0.1; u.head.rotation.x = 0.38 + b * 0.03; u.head.rotation.z = 0.12; u.body.scale.z = 1 + b * 0.01; return;
   }
   if (u.pose === 'slump') { u.lL.rotation.x = u.lR.rotation.x = -1.45; arm('R', -0.35, -0.7, 0.05); arm('L', -0.3, -0.85, 0.02); u.head.rotation.x = 0.5 + Math.sin(ph * 0.5) * 0.02; u.head.rotation.y = 0.15; return; }
+  if (u.pose === 'pray' && act === 'tend') { const b = Math.sin(ph) * 0.12; arm('R', -0.95 + b, -0.45, 0.05); arm('L', -0.9 - b, -0.5, 0.05); u.head.rotation.x = 0.5; u.head.rotation.y = 0; return; } // kneeling and busy with both hands
+  if (u.pose === 'pray') u.near.rotation.x = act === 'peer' ? 0.34 : 0;
+  if (u.pose === 'pray' && act === 'peer') { const b = Math.sin(ph * 0.5); arm('R', -1.25, -0.25, 0.2); arm('L', -0.7, -0.5, 0.15); u.head.rotation.x = -0.22; u.head.rotation.y = b * 0.2; return; } // crouching to look into a low place
+  if (act === 'perch') { const b = Math.sin(ph * 0.5) * 0.02; for (const [L, k] of [[u.lL, -1], [u.lR, 1]]) { L.position.set(k * 0.1, 0.5, 0.4); L.rotation.x = 0.05; } arm('R', -0.62 + b, -0.72, 0.06); arm('L', -0.62 - b, -0.72, 0.06); u.head.rotation.x = 0.08; u.head.rotation.y = b; return; } // on a bench, feet down
+  if (u.pose === 'pray' && act === 'weep') { const b = Math.sin(ph * 1.6) * 0.03; arm('R', -1.05 + b, -2.0, -0.12); arm('L', -1.05 - b, -2.0, -0.12); u.head.rotation.x = 0.4 + b; u.head.rotation.y = 0; return; }
   if (u.pose === 'pray') { const b = Math.sin(ph * 0.5) * 0.03; arm('R', -0.7 + b, -1.55, 0.12); arm('L', -0.7 - b * 0.6, -1.55, 0.12); u.head.rotation.x = -0.24 + Math.sin(ph * 0.3) * 0.05; u.head.rotation.y = 0; return; }
-  u.near.position.y = 0; u.head.rotation.x = 0;
+  u.near.position.y = 0; u.near.position.z = 0; u.near.rotation.x = 0; u.head.rotation.x = 0;
+  if (act === 'run') { const f = Math.abs(Math.cos(ph)); legs(s * 0.85, -s * 0.85); arm('R', s * 0.75 - 0.1, -1.35, 0.12); arm('L', -s * 0.75 - 0.1, -1.35, 0.12); u.near.position.y = f * 0.07; u.near.rotation.x = 0.13; u.near.rotation.y = s * 0.09; u.head.rotation.x = -0.08; u.head.rotation.y = -s * 0.08; return; }
+  if (act === 'bear') { legs(s * 0.34, -s * 0.34); arm('R', -0.28, -0.5, 0.16); arm('L', -0.28, -0.5, 0.16); u.near.position.y = Math.abs(Math.cos(ph)) * 0.012; u.near.rotation.y = 0; u.head.rotation.x = 0.16; u.head.rotation.y = 0; return; } // walking with a load held low in both hands
+  if (act === 'hold') { legs(0, 0); arm('R', -0.95, -0.55, 0.06); arm('L', -0.95, -0.55, 0.06); u.near.rotation.y = 0; u.head.rotation.x = 0.28; u.head.rotation.y = 0; return; }
+  if (act === 'reach') { legs(0, 0); arm('R', -2.35 + Math.sin(ph * 0.8) * 0.04, -0.3, 0.05); arm('L', -2.3 - Math.sin(ph * 0.8) * 0.04, -0.3, 0.05); u.near.rotation.y = 0; u.head.rotation.x = -0.4; u.head.rotation.y = 0; return; }
+  if (act === 'push') { legs(0.55 + s * 0.12, -0.35 - s * 0.12); arm('R', -1.5, -0.2, 0.05); arm('L', -1.5, -0.2, 0.05); u.near.rotation.x = 0.38; u.near.rotation.y = 0; u.near.position.z = -0.3; u.head.rotation.x = -0.1; u.head.rotation.y = 0; return; }
+  if (act === 'stoop') { legs(-0.5, -0.5); arm('R', -0.95, -0.35, 0.16); arm('L', -0.75, -0.5, 0.16); u.near.rotation.y = 0; u.near.rotation.x = 0.62; u.near.position.z = -0.45; u.head.rotation.x = -0.42; u.head.rotation.y = Math.sin(ph * 0.4) * 0.16; return; }
+  if (act === 'weep') { const b = Math.sin(ph * 1.6) * 0.03; legs(0, 0); arm('R', -0.85 + b, -2.15, -0.1); arm('L', -0.85 - b, -2.15, -0.1); u.near.rotation.y = 0; u.near.rotation.x = 0.1 + b * 0.5; u.head.rotation.x = 0.42 + b; u.head.rotation.y = 0; return; }
+  if (act === 'still') { legs(0, 0); arm('R', -0.12, -0.5, 0.1); arm('L', -0.12, -0.5, 0.1); u.near.rotation.y = 0; u.head.rotation.x = 0.06 + Math.sin(ph * 0.5) * 0.02; u.head.rotation.y = 0; return; }
   if (act === 'walk') { legs(s * 0.5, -s * 0.5); arm('R', s * 0.38, -0.3 - Math.max(0, -s) * 0.25); arm('L', -s * 0.38, -0.3 - Math.max(0, s) * 0.25); u.near.position.y = Math.abs(Math.cos(ph)) * 0.018; u.near.rotation.y = s * 0.05; u.head.rotation.y = -s * 0.05; return; }
   u.near.rotation.y = 0; const slow = Math.sin(ph * 0.35);
   if (act === 'work') { legs(0, 0); arm('R', -0.75 - Math.sin(ph * 2) * 0.22, -0.8); arm('L', -0.75 + Math.sin(ph * 2) * 0.22, -0.8); u.head.rotation.x = 0.28; u.head.rotation.y = slow * 0.1; }

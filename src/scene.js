@@ -12,6 +12,9 @@ import { buildEphesus, buildCorinth, buildAthens, buildRome } from './paul.js';
 import { buildMemphis, buildGoshen, buildRameses, buildPithom } from './egypt.js';
 import { buildGarden } from './garden.js';
 import { buildGolgotha, cross } from './golgotha.js';
+import { Explore } from './explore.js';
+import { Film, sceneById } from './cutscenes.js';
+import { CROSSES, rise, near, makeGroundAround, buildCalvary } from './calvary.js';
 
 // ---------- small helpers ----------
 function hash2(x, z) { const s = Math.sin(x * 127.1 + z * 311.7) * 43758.5453; return s - Math.floor(s); }
@@ -135,7 +138,8 @@ class World {
       }
     }
   }
-  poi(x, z, title, text, ref) { this.pois.push({ x, z, title, text, ref }); }
+  // extra: { say: [[words, reference, [name, voice]?]], him: [x, z], play: [scene ids], go: [site, label], tryit: [label, text, reference, fn], from: [x, z], look: [x, z], y }
+  poi(x, z, title, text, ref, extra) { this.pois.push({ x, z, title, text, ref, ...extra }); }
 
   // ---------- terrain ----------
   makeGround(colorFn, size = this.size, seg = 160) {
@@ -663,6 +667,7 @@ STYLES.galilee = (W, o) => {
 STYLES.jerusalem = (W, o) => {
   // Herodian Temple Mount. x = east, -z = north. South wall at z = 0, platform top y = 30.
   const TOP = 30, S = 0, N = -470, Wx = -140, Ex = 140;
+  const GX = -420, GZ = -560, GY = 33; // where Golgotha is, and the height of the old quarry's floor
   W.size = 1600;
   W.groundFn = (x, z) => {
     let h = 0;
@@ -673,11 +678,12 @@ STYLES.jerusalem = (W, o) => {
     h += (fbm(x * 0.02, z * 0.02) - 0.5) * 2;
     const px = Math.abs(x + 30), pz = Math.abs(z - 600);
     if (px < 36 && pz < 28) { const e = Math.min(36 - px, 28 - pz); h -= Math.min(2.6, e * 0.2); }
+    const k = near(x - GX, z - GZ); if (k > 0) h += (GY + rise(x - GX, z - GZ) - h) * k; // the quarry with the cross and the tomb
     return h;
   };
   W.sky('#86b5d8', '#efe9dc', '#e6e1d4', 250, 2200);
   W.lights('#fff0d0', '#d4e4f0', '#b09878', 0.5, 0.95);
-  W.makeGround(W.groundColors('#b8a888', '#c9b899', '#9d9272'), 1600, 220);
+  makeGroundAround(W, GX, GZ, () => W.makeGround(W.groundColors('#b8a888', '#c9b899', '#9d9272'), 1600, 220));
   W.horizon('#a99f83', 1400, 3000, 40, 160);
   // Mount of Olives
   { const g = new THREE.SphereGeometry(1, 20, 10); g.scale(260, 110, 520); g.translate(930, -25, -200); W.add(g, '#8e8e66'); }
@@ -898,14 +904,10 @@ STYLES.jerusalem = (W, o) => {
     W.poi(gx, gz + 10, 'A gate in the city wall', 'Jesus was led out through a gate to be crucified outside the wall, just north of here. Hebrews draws the lesson: he "suffered outside the gate".', 'John 19:17; Heb 13:12-13');
   }
   // Golgotha and the garden tomb, in an old quarry outside the wall (traditional site)
-  { const gx = -420, gz = -560, gy = W.gy(gx, gz);
-    const g = new THREE.DodecahedronGeometry(9, 1); g.scale(1.3, 0.9, 1); W.add(g, '#b9ab8c', gx, gy + 2, gz, 0.4); W.colliders.push({ x: gx, z: gz, r: 11 });
-    if (o && o.jesus) for (const [cx, k] of [[0, 1], [-4.2, 0], [4.2, 0]]) cross(W, gx + cx, gy + 9.3, gz + 1, 0, !!k); // empty: the people are in the Golgotha scene
-    { const fm = W.footMin(gx + 30, gz + 12, 24, 6, 0); W.box(24, 8 + gy - fm, 6, '#b3a587', gx + 30, fm - 1, gz + 12, 0, true); } W.box(1.6, 2, 0.4, PAL.dark, gx + 30, gy - 0.6, gz + 15.1, 0);
-    { const d = new THREE.CylinderGeometry(1.3, 1.3, 0.5, 14); d.rotateX(Math.PI / 2); W.add(d, '#a99b7e', gx + 28, gy + 0.7, gz + 15.5); }
-    for (let i = 0; i < 10; i++) W.tree(W.pick(['olive', 'fig']), gx + W.rand(10, 50), gz + W.rand(18, 45), W.rand(0.7, 1));
-    W.poi(gx + 20, gz + 24, 'Golgotha and the tomb (traditional site)', 'In AD 30 this was a disused quarry just outside the city wall, with rock-cut tombs of the period nearby. John says there was a garden with a new tomb near the place where Jesus was crucified. The Church of the Holy Sepulchre stands here today; most archaeologists think it keeps the true location.', 'John 19:17-20, 41-42; Mark 16:1-6');
-  }
+  buildCalvary(W, GX, GZ, { G: GY, soil: '#b8a888', green: '#8d9160', stone: '#c0b294' });
+  if (o && o.jesus) CROSSES.forEach(([x, z], i) => { cross(W, GX + x, W.gy(GX + x, GZ + z), GZ + z, i === 1 ? 0.3 : i === 2 ? -0.3 : 0, i === 0); W.colliders.push({ x: GX + x, z: GZ + z, r: 0.3 }); }); // empty: the people are in the Golgotha scene
+  W.poi(GX, GZ + 7, 'Golgotha, the Place of the Skull', 'In AD 30 this was a disused quarry just outside the city wall, beside a road. Most archaeologists think the Church of the Holy Sepulchre, which stands here today, keeps the true place. Others prefer the Garden Tomb, north of the city.', 'John 19:17-20; Heb 13:12', { play: ['burial'], go: ['golgotha', 'Hear what was said at the cross that day'], from: [GX + 1.5, GZ + 10], look: [GX, GZ - 8] });
+  W.poi(GX - 25, GZ - 15.5, 'The garden tomb cut in the rock', 'John says there was a garden here, with a new tomb in it. Rich families had tombs like this: a low doorway, a room with a bench for the body, and a stone to close it. Most closing stones were square plugs. Round rolling stones are known from only a few fine tombs of this time.', 'John 19:41-42; Mark 15:46', { play: ['race', 'mary'], from: [GX - 25.5, GZ - 14.6], look: [GX - 33, GZ - 16] });
   // Pool of Bethesda: twin pools with five porticoes, north of the Temple
   { const bx = 60, bz = -650, by = W.gy(bx, bz);
     const cols = [];
@@ -1360,11 +1362,12 @@ class Viewer {
   buildUI() {
     const h = this.host; h.innerHTML = '';
     h.insertAdjacentHTML('beforeend', `
-      <div class="sc-top"><button class="sc-back" id="scBack">‹ <span class="lg-only">Back to map</span><span class="sm-only">Map</span></button><div class="sc-title"><b id="scName"></b><span id="scStyle"></span></div><button class="sc-tourb" id="scTour"><span class="lg-only">Guided tour</span><span class="sm-only">Tour</span></button><button class="sc-mode" id="scMode">Walk the streets</button><button class="sc-music" id="scMusic" aria-label="Music on or off"></button><button class="sc-music" id="scLook" aria-label="Picture quality" aria-expanded="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></svg></button></div>
+      <div class="sc-top"><button class="sc-back" id="scBack">‹ <span class="lg-only">Back to map</span><span class="sm-only">Map</span></button><div class="sc-title"><b id="scName"></b><span id="scStyle"></span></div><button class="sc-places" id="scPlaces" aria-expanded="false" aria-haspopup="true">Places <span aria-hidden="true">▾</span></button><button class="sc-tourb" id="scTour"><span class="lg-only">Guided tour</span><span class="sm-only">Tour</span></button><button class="sc-mode" id="scMode">Walk the streets</button><button class="sc-music" id="scMusic" aria-label="Music on or off"></button><button class="sc-music" id="scLook" aria-label="Picture quality" aria-expanded="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></svg></button></div>
+      <div class="sc-pins" id="scPins"></div><div class="sc-menu" id="scMenu" role="group" aria-label="Places" hidden></div>
       <div class="sc-look" id="scLookBox" role="group" aria-label="Picture quality" hidden><b>Picture quality</b><button data-look="auto"><b>Auto</b><span>Sharp, and eases off only if movement stays slow</span></button><button data-look="sharp"><b>Sharper</b><span>Always full detail; big towns may feel slower</span></button><button data-look="smooth"><b>Smoother</b><span>A little softer, easier on your device</span></button></div>
       <div class="sc-note" id="scNote"></div><button class="sc-why" id="scWhy">Why it looks this way</button><div class="sc-pace" id="scPace" role="group" aria-label="Your speed" hidden><button data-pace="0">Walk</button><button data-pace="1">Run</button><button data-pace="2">Ride a colt</button></div><button class="sc-jesus" id="scJesus" hidden>Go to Jesus</button>
       <div class="sc-src" id="scSrc" hidden><button class="sc-x" id="scSrcX" aria-label="Close">×</button><div id="scSrcB"></div></div>
-      <div class="sc-card" id="scCard" hidden><b id="scCardT"></b><p id="scCardP"></p><p class="sc-ref" id="scCardR"></p><button id="scTalk">Talk</button>
+      <div class="sc-card" id="scCard" hidden><b id="scCardT"></b><p id="scCardP"></p><p class="sc-ref" id="scCardR"></p><div class="sc-more" id="scMore"></div><button id="scTalk">Talk</button>
         <div class="sc-nav" id="scNav" hidden><button id="scPrev" aria-label="Previous stop">‹</button><span id="scCount"></span><button id="scNext" aria-label="Next stop">›</button><button id="scListen" class="ghost" hidden>Listen</button><button id="scEnd" class="ghost">End tour</button></div></div>
       <div class="sc-joy" id="scJoy" hidden><div id="scKnob"></div></div>
       <div class="sc-hint" id="scHint"></div>`);
@@ -1373,7 +1376,7 @@ class Viewer {
     this.$('scStyle').textContent = STYLE_NAMES[this.opt.style] || '';
     this.musicLabel();
     this.$('scNote').textContent = 'A reconstruction: buildings follow excavated plans and ancient descriptions, but the people, the layout and many details are informed guesses.';
-    this.hint();
+    this.explore = new Explore(this); this.hint();
   }
   hint() {
     const touch = matchMedia('(pointer: coarse)').matches;
@@ -1409,6 +1412,7 @@ class Viewer {
     { const box = this.$('scLookBox'), btn = this.$('scLook'), show = on => { box.hidden = !on; btn.setAttribute('aria-expanded', String(on)); this.host.querySelectorAll('[data-look]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.look === (this.opt.look ? this.opt.look() : 'auto')))); };
       L(btn, 'click', () => show(box.hidden)); L(el, 'pointerdown', () => { if (!box.hidden) show(false); });
       this.host.querySelectorAll('[data-look]').forEach(b => L(b, 'click', () => { if (this.opt.setLook) this.opt.setLook(b.dataset.look); show(false); })); }
+    this.explore.bind(L);
     L(this.$('scTalk'), 'click', () => this.talk());
     L(this.$('scJesus'), 'click', () => this.goToJesus());
     L(this.$('scTour'), 'click', () => this.tourGo(0));
@@ -1419,10 +1423,10 @@ class Viewer {
     L(this.$('scSrcX'), 'click', () => { this.$('scSrc').hidden = true; });
     L(this.$('scMusic'), 'click', () => { if (this.opt.toggleMusic) this.opt.toggleMusic().then(() => this.musicLabel()); });
     L(this.$('scListen'), 'click', () => { const q = this.W.pois[this.tour]; if (q && this.opt.speak) this.opt.speak(q.title + '. ' + q.text); });
-    L(window, 'keydown', e => { if (e.target.tagName === 'INPUT') return; this.keys[e.code] = true; if (e.code === 'KeyE') this.talk(); const pace = ['Digit1', 'Digit2', 'Digit3'].indexOf(e.code); if (pace >= 0 && this.mode === 'walk') this.setPace(pace); });
+    L(window, 'keydown', e => { if (e.target.tagName === 'INPUT') return; if (this.film) { if (e.code === 'Escape') this.film.close(); else if (e.code === 'Space') { e.preventDefault(); this.film.pause(); } return; } this.keys[e.code] = true; if (e.code === 'KeyE') this.talk(); const pace = ['Digit1', 'Digit2', 'Digit3'].indexOf(e.code); if (pace >= 0 && this.mode === 'walk') this.setPace(pace); });
     L(window, 'keyup', e => { this.keys[e.code] = false; });
-    const ptrs = new Map(); let pinch0 = 0, dist0 = 0;
-    L(el, 'pointerdown', e => { ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY }); el.setPointerCapture(e.pointerId); this.auto = false; if (ptrs.size === 2) { const [a, b] = [...ptrs.values()]; pinch0 = Math.hypot(a.x - b.x, a.y - b.y); dist0 = this.mode === 'fly' ? this.dist : this.cdist; } });
+    const ptrs = new Map(); let pinch0 = 0, dist0 = 0, tap = null;
+    L(el, 'pointerdown', e => { if (this.film) return; tap = ptrs.size ? null : { x: e.clientX, y: e.clientY, t: performance.now() }; ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY }); el.setPointerCapture(e.pointerId); this.auto = false; if (ptrs.size === 2) { const [a, b] = [...ptrs.values()]; pinch0 = Math.hypot(a.x - b.x, a.y - b.y); dist0 = this.mode === 'fly' ? this.dist : this.cdist; } });
     L(el, 'pointermove', e => {
       const p = ptrs.get(e.pointerId); if (!p) return;
       const dx = e.clientX - p.x, dy = e.clientY - p.y; p.x = e.clientX; p.y = e.clientY;
@@ -1430,7 +1434,7 @@ class Viewer {
       if (this.mode === 'fly') { this.yaw -= dx * 0.005; this.pitch = THREE.MathUtils.clamp(this.pitch + dy * 0.004, 0.08, 1.35); }
       else { this.cyaw -= dx * 0.006; this.cpitch = THREE.MathUtils.clamp(this.cpitch + dy * 0.004, -0.3, 1.2); }
     });
-    const up = e => { ptrs.delete(e.pointerId); if (ptrs.size < 2) pinch0 = 0; };
+    const up = e => { if (tap && e.type === 'pointerup' && performance.now() - tap.t < 350 && Math.hypot(e.clientX - tap.x, e.clientY - tap.y) < 9) this.explore.tap(e.clientX, e.clientY); tap = null; ptrs.delete(e.pointerId); if (ptrs.size < 2) pinch0 = 0; };
     L(el, 'pointerup', up); L(el, 'pointercancel', up);
     L(el, 'wheel', e => { e.preventDefault(); const k = Math.exp(e.deltaY * 0.001); if (this.mode === 'fly') this.dist = THREE.MathUtils.clamp(this.dist * k, 30, 900); else this.cdist = THREE.MathUtils.clamp(this.cdist * k, 2.5, 14); }, { passive: false });
     // joystick
@@ -1447,7 +1451,7 @@ class Viewer {
     this.auto = false;
     this.flyC = { a: this.W.center.clone(), b: new THREE.Vector3(q.x, this.W.heightAt(q.x, q.z, 200) + 3, q.z), d0: this.dist, d1: 75, t: 0 };
     this.$('scCardT').textContent = q.title; this.$('scCardP').textContent = q.text; this.$('scCardR').textContent = q.ref || '';
-    this.$('scTalk').hidden = true; this.$('scNav').hidden = false; this.$('scCount').textContent = `${this.tour + 1} of ${P.length}`;
+    this.$('scTalk').hidden = true; this.explore.more(q); this.$('scNav').hidden = false; this.$('scCount').textContent = `${this.tour + 1} of ${P.length}`;
     this.$('scListen').hidden = !this.opt.speak; this.$('scCard').hidden = false; this.near = null;
     if (this.opt.speak && this.opt.narrate && this.opt.narrate()) this.opt.speak(q.title + '. ' + q.text);
   }
@@ -1460,6 +1464,14 @@ class Viewer {
     if (this.lift > 0.5) this.camera.setViewOffset(w, h, 0, this.lift, w, h); else if (this.camera.view) { this.camera.clearViewOffset(); this.lift = 0; }
     if (ch !== this.cardH) { this.cardH = ch; this.$('scJoy').style.bottom = ch ? ch + 24 + 'px' : ''; }
   }
+  stand(x, z, tx, tz, y = 200) { // put the walker somewhere, looking at something
+    this.setMode('walk'); this.player.position.set(x, this.W.heightAt(x, z, y), z); this.vy = 0; this.pyaw = Math.atan2(tx - x, tz - z); this.player.rotation.y = this.pyaw; this.cyaw = this.pyaw + Math.PI + 0.25; this.cpitch = 0.2; if (this.colt) this.colt.rotation.y = this.pyaw;
+  }
+  playScene(id) {
+    const d = sceneById(id); if (!d || this.film) return; if (!this.W.calvary) { if (this.opt.goStop) this.opt.goStop(d.site, id); return; }
+    if (this.tour != null) this.tourEnd(); if (this.opt.stopSpeak) this.opt.stopSpeak(); this.keys = {}; this.joy.x = this.joy.y = 0; this.$('scCard').hidden = true; this.near = null; if (this.camera.view) this.camera.clearViewOffset(); this.lift = 0;
+    this.film = new Film(this, d, () => { this.film = null; const K = this.W.calvary, at = ([x, z]) => [x + K.ox, z + K.oz]; this.stand(...at(d.stand), ...at(d.look)); });
+  }
   goToJesus() { // walk mode, standing a few steps in front of him
     const j = this.W.jesus; if (!j) return; const [x, z] = j.from, q = j.npc.mesh.position;
     this.setMode('walk'); this.player.position.set(x, this.W.heightAt(x, z, j.y ?? 200), z); this.vy = 0;
@@ -1468,6 +1480,7 @@ class Viewer {
   talk() {
     const n = this.near; if (!n) return;
     const card = this.$('scCard');
+    this.explore.more(n.title ? n : null);
     if (n.title) { if (this.opt.speak) this.opt.speak(n.title + '. ' + n.text); return; }
     const lines = n.lines || ['Shalom!']; const line = lines[(n.said = (n.said ?? -1) + 1) % lines.length];
     this.$('scCardT').textContent = n.name;
@@ -1489,11 +1502,12 @@ class Viewer {
     let poi = null, pd = 9;
     for (const q of this.W.pois) { const d = Math.hypot(q.x - p.x, q.z - p.z); if (d < pd) { pd = d; poi = q; } }
     const card = this.$('scCard');
+    if (best && best !== this.near) this.explore.more(null);
     if (best && best.him && best !== this.near) { const first = !best.heard; best.heard = true; this.near = best; if (first) { this.talk(); return; } this.$('scCardT').textContent = best.name; this.$('scCardP').textContent = 'Stay and listen.'; this.$('scCardR').textContent = best.note; this.$('scTalk').hidden = false; this.$('scTalk').textContent = 'Listen'; card.hidden = false; }
     else if (best && best !== this.near) {
       this.near = best; this.$('scCardT').textContent = best.name; this.$('scCardP').textContent = 'Say hello?'; this.$('scCardR').textContent = ''; this.$('scTalk').hidden = false; this.$('scTalk').textContent = 'Talk'; card.hidden = false;
     } else if (!best && poi) {
-      if (this.near !== poi) { this.near = poi; this.$('scCardT').textContent = poi.title; this.$('scCardP').textContent = poi.text; this.$('scCardR').textContent = poi.ref || ''; this.$('scTalk').hidden = !this.opt.speak; this.$('scTalk').textContent = 'Listen'; card.hidden = false; }
+      if (this.near !== poi) { this.near = poi; poi.said = undefined; this.explore.more(poi); card.scrollTop = 0; this.$('scCardT').textContent = poi.title; this.$('scCardP').textContent = poi.text; this.$('scCardR').textContent = poi.ref || ''; this.$('scTalk').hidden = !this.opt.speak; this.$('scTalk').textContent = 'Listen'; card.hidden = false; }
     } else if (!best && !poi && this.near) { this.near = null; card.hidden = true; }
   }
   setQuality(ratio, ao) { this.q = [ratio, ao]; if (this.post) this.post.setQuality(ratio, ao); }
@@ -1515,6 +1529,7 @@ class Viewer {
   update(dt) {
     const W = this.W; this.t += dt;
     for (const f of W.anim) f(this.t);
+    if (this.film) { this.film.update(dt); if (W.skyMesh) { W.skyMesh.position.copy(this.camera.position); W.skyMesh.material.uniforms.time.value = this.t; } const eye = this.camera.position; for (const s of W.small) s.mesh.visible = s.c.distanceToSquared(eye) < s.d; this.updateNPCs(dt); this.explore.update(); return; }
     // player
     if (this.mode === 'walk') {
       let fx = 0, fz = 0; const k = this.keys;
@@ -1546,9 +1561,11 @@ class Viewer {
         moveAnimal(c.userData, this.going ? this.stride : this.ride, this.going, false);
         const R = this.rider; R.rotation.copy(c.rotation); R.rotation.x *= 0.4; R.position.set(p.x - s * 0.06, p.y + 0.3 + (c.userData.bob || 0) * 1.15, p.z - co * 0.06); this.animFig(R, this.ride, 'ride');
       }
-      // camera
+      // camera; inside a small room it comes in close
+      const room = (W.rooms || []).find(q => Math.abs(p.x - q.x) < q.hw && Math.abs(p.z - q.z) < q.hd && Math.abs(p.y - q.y) < 2); if (room && !this.going) this.animFig(this.player, this.t, 'stand');
+      const D = room ? Math.min(this.cdist, room.dist) : this.cdist;
       const tgt = new THREE.Vector3(p.x, p.y + 1.6, p.z);
-      const cp = new THREE.Vector3(p.x + Math.sin(this.cyaw) * Math.cos(this.cpitch) * this.cdist, p.y + 1.6 + Math.sin(this.cpitch) * this.cdist, p.z + Math.cos(this.cyaw) * Math.cos(this.cpitch) * this.cdist);
+      const cp = new THREE.Vector3(p.x + Math.sin(this.cyaw) * Math.cos(this.cpitch) * D, p.y + 1.6 + Math.sin(this.cpitch) * D * (room ? 0.3 : 1), p.z + Math.cos(this.cyaw) * Math.cos(this.cpitch) * D);
       const gmin = W.heightAt(cp.x, cp.z, cp.y) + 0.4; if (cp.y < gmin) cp.y = gmin;
       this.camera.position.lerp(cp, 1 - Math.exp(-dt * 12)); this.camera.lookAt(tgt);
       if (W.sun) { W.sun.position.copy(p).add(W.sunOffset); W.sun.target.position.copy(p); }
@@ -1566,7 +1583,7 @@ class Viewer {
     if (W.skyMesh) { W.skyMesh.position.copy(this.camera.position); W.skyMesh.material.uniforms.time.value = this.t; }
     const eye = this.camera.position; for (const s of W.small) s.mesh.visible = s.c.distanceToSquared(eye) < s.d;
     this.updateNPCs(dt);
-    this.updateNear(); this.fitCard(dt);
+    this.updateNear(); this.fitCard(dt); this.camera.updateMatrixWorld(); this.explore.update();
   }
   animFig(m, ph, act) {
     const u = m.userData; if (!u) return;
@@ -1611,7 +1628,7 @@ class Viewer {
     }
   }
   dispose() {
-    this.disposed = true; if (this.post) this.post.dispose(); if (this.env) this.env.dispose();
+    if (this.film) this.film.close(true); this.disposed = true; if (this.post) this.post.dispose(); if (this.env) this.env.dispose();
     for (const [t, ev, fn, o] of this.on) t.removeEventListener(ev, fn, o);
     this.W.scene.traverse(o => { if (o.geometry) o.geometry.dispose(); });
     for (const m of this.W.matCache.values()) m.dispose();

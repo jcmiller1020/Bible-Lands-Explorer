@@ -532,13 +532,18 @@ function greenAt(si) {
   if (si.lon > 38.5 || si.lat < 31) return 0.15; if (si.lat > 36) return 0.7; return 0.5;
 }
 function seedOf(s) { let h = 2166136261; for (const c of s) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return h >>> 0; }
+// places that have a scene of their own but belong together, offered in the Places menu
+const NEARBY = { jerusalem: [['gethsemane', 'The garden of Gethsemane', 'The night Jesus was arrested'], ['golgotha', 'Golgotha on that Friday', 'Hear what was said at the cross'], ['bethany', 'Bethany', 'Two miles away, over the Mount of Olives']], gethsemane: [['jerusalem', 'Back to Jerusalem', 'The Temple and the city'], ['golgotha', 'Golgotha on that Friday', 'Hear what was said at the cross']], golgotha: [['jerusalem', 'Back to Jerusalem', 'The Temple and the city'], ['gethsemane', 'The garden of Gethsemane', 'The night Jesus was arrested']], bethany: [['jerusalem', 'Jerusalem', 'The Temple and the city'], ['gethsemane', 'The garden of Gethsemane', 'The night Jesus was arrested']] };
+const stopFor = site => P()?.stops.find(s => s.site === site && s.scene);
+const nearbyStops = st => P()?.id === 'jesus' ? (NEARBY[st.site] || []).filter(([s]) => stopFor(s)).map(([site, title, sub]) => ({ site, title, sub })) : [];
+function goStop(site, play) { const st = stopFor(site); if (!st) return; stopSpeak(); selectStop(st); openScene(st, 'walk'); if (play && town) town.playScene(play); }
 function openScene(st, mode = 'fly') {
   const si = B.sites[st.site];
   closeScene(true);
   S.mode = 'scene'; document.body.classList.add('in-scene');
   const host = $('scene');
   try {
-    town = createTown(st.scene, { name: si.name, style: st.scene, seed: seedOf(st.site + P().id), green: greenAt(si), coast: COAST.has(st.site), cave: st.site === 'bethlehem' && P().id === 'jesus', jesus: P().id === 'jesus' ? st.site : '', canvas, onExit: () => closeScene(), speak: canSpeak() ? (t, o) => speak(t, o) : null, stopSpeak, narrate: () => S.narrate, toggleMusic, musicOn: () => music.on, look: () => quality.pick, setLook, sourcesHTML: () => (B.sources ? B.sources.html(st.scene, P().id === 'jesus' ? st.site : '') : '') + '<h3>Go deeper</h3>' + resourceList(resourcesFor(P(), st)) }, host);
+    town = createTown(st.scene, { name: si.name, style: st.scene, seed: seedOf(st.site + P().id), green: greenAt(si), coast: COAST.has(st.site), cave: st.site === 'bethlehem' && P().id === 'jesus', jesus: P().id === 'jesus' ? st.site : '', canvas, onExit: () => closeScene(), speak: canSpeak() ? (t, o) => speak(t, o) : null, stopSpeak, narrate: () => S.narrate, toggleMusic, musicOn: () => music.on, nearby: nearbyStops(st), canGo: site => !!stopFor(site), goStop: (site, play) => goStop(site, play), look: () => quality.pick, setLook, sourcesHTML: () => (B.sources ? B.sources.html(st.scene, P().id === 'jesus' ? st.site : '') : '') + '<h3>Go deeper</h3>' + resourceList(resourcesFor(P(), st)) }, host);
   } catch (err) { console.error(err); closeScene(); return; }
   town.resize(innerWidth, innerHeight);
   quality.start(); applyQuality();

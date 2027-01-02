@@ -5,9 +5,9 @@
 import { rng } from './people.js';
 
 const J = 'am_michael';   // the recorded voice used for Jesus everywhere
-const HIM = { robe: '#d8cdb6', cloak: '#b7a688', belt: '#6b5138', skin: '#a06f49', hairColor: '#33241a', eyes: '#3a2415', head: 'bare', beard: true, beardLength: 0.02, young: true, tassels: 0.06, hem: 0.3, girth: 1, scale: 1 };
+export const HIM = { robe: '#d8cdb6', cloak: '#b7a688', belt: '#6b5138', skin: '#a06f49', hairColor: '#33241a', eyes: '#3a2415', head: 'bare', beard: true, beardLength: 0.02, young: true, tassels: 0.06, hem: 0.3, girth: 1, scale: 1 };
 const man = (robe, cloak, o = {}) => ({ robe, cloak, beard: true, head: 'bare', skin: '#9b6a45', tassels: 0.06, young: true, ...o });
-const PETER = man('#a68d6c', null, { hairColor: '#3a2a1c', beardLength: 0.035, girth: 1.08 }), ANDREW = man('#c9b79a', '#7b6a57', { skin: '#a9774f' }), JAMES = man('#7b6a57', '#c9b79a', { head: 'cap', headColor: '#5d4028' }), JOHN = man('#cbbfa8', '#3e5b7a', { beardLength: 0.008, skin: '#b8865c' });
+export const PETER = man('#a68d6c', null, { hairColor: '#3a2a1c', beardLength: 0.035, girth: 1.08 }), ANDREW = man('#c9b79a', '#7b6a57', { skin: '#a9774f' }), JAMES = man('#7b6a57', '#c9b79a', { head: 'cap', headColor: '#5d4028' }), JOHN = man('#cbbfa8', '#3e5b7a', { beardLength: 0.008, skin: '#b8865c' });
 
 // at: where he is. sit: seated, as teachers sat. from: where you arrive. words: [text, reference]
 export const PLACES = {

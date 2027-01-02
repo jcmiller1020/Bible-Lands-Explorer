@@ -8,7 +8,7 @@ import { surface, rng } from './people.js';
 const mix = (a, b, t) => a + (b - a) * t;
 
 // An old olive: a hollowed, twisted trunk, heavy limbs, and thousands of small silver-green leaves.
-function oldOlive(W, x, z, s, r, leaves) {
+export function oldOlive(W, x, z, s, r, leaves) {
   const y = W.gy(x, z) - 0.15, p1 = r() * 6, p2 = r() * 6, H = 1.9 * s, lean = (r() - 0.5) * 0.5, leanZ = (r() - 0.5) * 0.5, bark = '#6d5f4e';
   const wood = W.mat(bark, { kind: 'plaster', side: THREE.DoubleSide, bump: 2.4, size: 1.6 });
   W.add(surface(36, 14, (u, t) => {
@@ -36,7 +36,7 @@ function clump(W, x, y, z, R, r, leaves) {
     leaves.push({ m: new THREE.Matrix4().compose(v, q, sc), c: r() });
   }
 }
-function sprig(r) { // a twig's worth of narrow leaves
+export function sprig(r) { // a twig's worth of narrow leaves
   const pos = [], nor = [];
   for (let i = 0; i < 13; i++) {
     const t = i / 13, a = i * 2.4, L = 0.2 + r() * 0.1, w = 0.032, b = new THREE.Vector3(0, t * 0.6 - 0.3, 0), d = new THREE.Vector3(Math.cos(a) * 0.8, 0.6, Math.sin(a) * 0.8).normalize(), sd = new THREE.Vector3(-Math.sin(a), 0, Math.cos(a)).multiplyScalar(w), mid = b.clone().addScaledVector(d, L * 0.5), tip = b.clone().addScaledVector(d, L), N = new THREE.Vector3().crossVectors(d, sd).normalize();
@@ -44,7 +44,7 @@ function sprig(r) { // a twig's worth of narrow leaves
   }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); return g;
 }
-function instances(W, geo, mat, list, c0, c1, shadow) {
+export function instances(W, geo, mat, list, c0, c1, shadow) {
   const im = new THREE.InstancedMesh(geo, mat, list.length), a = new THREE.Color(c0), b = new THREE.Color(c1), c = new THREE.Color();
   list.forEach((l, i) => { im.setMatrixAt(i, l.m); im.setColorAt(i, c.copy(a).lerp(b, l.c)); }); im.castShadow = !!shadow; im.receiveShadow = true; W.scene.add(im); return im;
 }
