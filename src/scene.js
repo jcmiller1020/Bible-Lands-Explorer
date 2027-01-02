@@ -26,7 +26,8 @@ import { buildCity } from './cities.js';
 import { buildUr, buildHarran, buildNineveh, buildBabylon, buildSusa } from './east.js';
 import { buildShechemDivided, buildDanDivided, buildSamaria, buildJezreelRoyal, buildZarephath, buildDibon, buildDamascus, buildJerusalemKings, buildAradFort, buildCarmel } from './divided.js';
 import { buildShechemAbram, buildSodom, buildSalem, buildJerichoJoshua, buildAi, buildGibeon, buildHazorJoshua, buildShechemJoshua, buildBethelJacob, buildMamre, buildBeershebaWells, buildPeniel, buildDothan, buildShilohTent, buildSinai, buildKadesh, buildNebo } from './canaan.js';
-import { buildCapernaum, buildMagdala, buildBethsaida, buildChorazin, buildGadara, buildBethlehemNativity, buildCana, buildSychar, buildBethanyVillage, buildEmmausRoad, buildJordanBaptism, buildQumran, buildGazaRoad, buildPatmosIsle } from './gospel.js';
+import { buildCapernaum, buildMagdala, buildBethsaida, buildChorazin, buildGadara, buildCana, buildSychar, buildBethanyVillage, buildEmmausRoad, buildJordanBaptism, buildQumran, buildGazaRoad, buildPatmosIsle } from './gospel.js';
+import { buildBethlehem as buildBethlehemNight } from './bethlehem.js';
 import { CROSSES, rise, near, makeGroundAround, buildCalvary } from './calvary.js';
 import { Intro } from './intro.js';
 
@@ -696,7 +697,7 @@ STYLES.jerusalem = (W, o) => {
     h += (fbm(x * 0.02, z * 0.02) - 0.5) * 2;
     const px = Math.abs(x + 30), pz = Math.abs(z - 600);
     { const bx = Math.abs(x - 60), bz = Math.abs(z + 650), k = Math.max(0, Math.min(1, (80 - bx) / 12, (72 - bz) / 12)); if (k > 0) { h += (13 - h) * k; if (bx < 50 && bz > 4 && bz < 46) h -= Math.min(3.2, Math.min(50 - bx, bz - 4, 46 - bz) * 0.8); } } // the two pools of Bethesda
-    if (Math.abs(x) < 58 && z > -100 && z < 24) h = Math.min(h, -1.4); // under the passages of the Huldah Gates
+    if (Math.abs(x) < 58 && z > -100 && z < 24) h = Math.min(h, z > 0 ? -0.5 : -1.4); // under the passages of the Huldah Gates
     if (px < 36 && pz < 28) { const e = Math.min(36 - px, 28 - pz); h -= Math.min(2.6, e * 0.2); }
     { const k = Math.max(0, Math.min(1, (80 - Math.abs(x + 10)) / 10, (20 - Math.abs(z - 60)) / 10)); if (k > 0) h += (-7.5 - h) * k; } // dug out under the pavement with the ritual baths
     const k = near(x - GX, z - GZ); if (k > 0) h += (GY + rise(x - GX, z - GZ) - h) * k; // the quarry with the cross and the tomb
@@ -713,6 +714,7 @@ STYLES.jerusalem = (W, o) => {
   const ash = '#e0d4b8';
   Object.assign(W.kinds, { '#e0d4b8': 'ashlar', '#e3dccb': 'ashlar', '#eae3d2': 'ashlar', '#d8cdb4': 'ashlar', '#d2c5a6': 'ashlar', '#cbbd9d': 'ashlar', '#e1d6bc': 'paving', '#d9cdb0': 'paving', '#e7e0cf': 'paving', '#ded2b6': 'paving', '#ebe5d6': 'ashlar', '#eee8da': 'ashlar', '#dcd3bf': 'paving', '#cfc6b2': 'rubble', '#d7cbad': 'ashlar', '#dccfae': 'ashlar', '#ece5d4': 'plaster', '#cfc2a4': 'ashlar', '#d8ccb0': 'ashlar', '#b5a68a': 'rubble' });
   // two passages climb through it from the Huldah Gates and come up in the open court
+  W.box(122, 0.5, 9.4, '#e1d6bc', 0, -0.7, 4.7); W.surfaces.push({ x: 0, z: 4.7, hw: 61, hd: 4.7, y: -0.2 }); // paving in front of the gates
   W.under = [-40, 40].map(x => ({ x, z: -42, hw: 11, hd: 43, y: TOP }));
   const TUN = [[-46, -34, [-43.5, -36.5]], [30.5, 49.5, [33, 40, 47]]], tz0 = -8, tz1 = -84, fy = z => z > tz0 ? -0.2 : lerp(-0.2, TOP, (tz0 - z) / (tz0 - tz1)), open = -66;
   { const strips = [[Wx, TUN[0][0]], [TUN[0][1], TUN[1][0]], [TUN[1][1], Ex]], all = [[Wx, Ex]];
@@ -722,7 +724,7 @@ STYLES.jerusalem = (W, o) => {
     each(strips, S, tz1, rock); each(all, tz1, N, rock); each(all, S, open, floor); each(strips, open, tz1, floor); each(all, tz1, N, floor);
     for (const [a, b, arches] of TUN) { const x = (a + b) / 2, w = b - a, n = 84, run = (tz0 - tz1) / n;
       W.box(w, 1, -tz0, '#d9cdb0', x, -1.2, tz0 / 2); for (let i = 0; i < n; i++) W.box(w, 1.2, run + 0.02, '#e1d6bc', x, fy(tz0 - run * (i + 1)) - 1.2, tz0 - run * (i + 0.5));
-      W.surfaces.push({ x, z: tz0 / 2 + 1, hw: w / 2, hd: -tz0 / 2 + 1, y: -0.2 }, { x, z: (tz0 + tz1) / 2, hw: w / 2, hd: (tz0 - tz1) / 2, ramp: true, y0: TOP, y1: -0.2 });
+      W.surfaces.push({ x, z: tz0 / 2, hw: w / 2, hd: -tz0 / 2, y: -0.2 }, { x, z: (tz0 + tz1) / 2, hw: w / 2, hd: (tz0 - tz1) / 2, ramp: true, y0: TOP, y1: -0.2 });
       for (let z = 0; z > open + 0.1;) { const d = z ? Math.min(4, z - open) : 8, y = z ? fy(z) + 6 : 8.6; W.box(w, TOP - y - 0.03, d, '#d8ccb0', x, y, z - d / 2); z -= d; } // the ceiling rises with the steps
       for (const g of arches) W.archWall(7, 9, 1.7, 5, 4.9, W.mat('#cdbf9e', { kind: 'ashlar' }), g, -0.2, -0.75, 0, true);
       for (let z = -12; z > open; z -= 9) for (const sd of [-1, 1]) { const X = x + sd * (w / 2 - 0.2), y = fy(z) + 2.5; W.box(0.4, 0.12, 0.5, '#a88a3a', X, y, z); W.add(new THREE.SphereGeometry(0.13, 8, 6).scale(1, 1.6, 1), W.mat('#ffb95e', { kind: 'plain', emissive: '#ff9a3a' }), X - sd * 0.05, y + 0.3, z); } // oil lamps on brackets
@@ -1332,7 +1334,7 @@ const PLACE = {
   'kingdoms:shechem': [buildShechemDivided, 'Shechem, where the kingdom split'], 'kingdoms:dan': [buildDanDivided, 'Dan and its high place'], 'kingdoms:samaria': [buildSamaria, 'Samaria, Israel’s royal capital'], 'kingdoms:jezreel': [buildJezreelRoyal, 'Jezreel, Ahab’s royal fort'], 'kingdoms:zarephath': [buildZarephath, 'Zarephath, a Phoenician port'], 'kingdoms:dibon': [buildDibon, 'Dibon, Mesha’s city in Moab'], 'kingdoms:damascus': [buildDamascus, 'Damascus, capital of Aram'], 'kingdoms:jerusalem': [buildJerusalemKings, 'Jerusalem in the days of Hezekiah'], 'kingdoms:arad': [buildAradFort, 'The fort of Arad'], 'kingdoms:carmel': [buildCarmel, 'Mount Carmel, the day of the fire'],
   'patriarchs:shechem': [buildShechemAbram, 'Shechem and the oak of Moreh'], 'patriarchs:sodom': [buildSodom, 'A town of the plain, like Sodom'], 'patriarchs:jerusalem': [buildSalem, 'Salem, the town of Melchizedek'], 'patriarchs:bethel': [buildBethelJacob, 'Bethel, Jacob’s resting place'], 'patriarchs:hebron': [buildMamre, 'The great trees of Mamre'], 'patriarchs:beersheba': [buildBeershebaWells, 'The wells of Beersheba'], 'patriarchs:peniel': [buildPeniel, 'Peniel, the ford of the Jabbok'], 'patriarchs:dothan': [buildDothan, 'The pastures of Dothan'],
   'exodus:jericho': [buildJerichoJoshua, 'Jericho in the days of Joshua'], 'exodus:ai': [buildAi, 'Ai, a small hill fort'], 'exodus:gibeon': [buildGibeon, 'Gibeon, city of wine'], 'exodus:hazor': [buildHazorJoshua, 'Hazor, greatest city of Canaan'], 'exodus:shechem': [buildShechemJoshua, 'Between Ebal and Gerizim'], 'exodus:shiloh': [buildShilohTent, 'Shiloh, where the tent came to rest'], 'exodus:sinai': [buildSinai, 'The camp at Mount Sinai'], 'exodus:kadesh': [buildKadesh, 'The oasis of Kadesh-barnea'], 'exodus:nebo': [buildNebo, 'The view from Mount Nebo'],
-  'jesus:capernaum': [buildCapernaum, 'Capernaum, town of black stone'], 'jesus:magdala': [buildMagdala, 'Magdala, harbor of the salted fish'], 'jesus:bethsaida': [buildBethsaida, 'Bethsaida, by the mouth of the Jordan'], 'jesus:chorazin': [buildChorazin, 'Chorazin, on the hill above the lake'], 'jesus:gadara': [buildGadara, 'The far shore, land of the Gadarenes'], 'jesus:bethlehem': [buildBethlehemNativity, 'Bethlehem when Jesus was born'], 'jesus:cana': [buildCana, 'Cana, a wedding in Galilee'], 'jesus:sychar': [buildSychar, 'Jacob’s well near Sychar'], 'jesus:bethany': [buildBethanyVillage, 'Bethany, home of Martha and Mary'], 'jesus:emmaus': [buildEmmausRoad, 'The road to Emmaus'], 'jesus:bethanyjd': [buildJordanBaptism, 'Bethany beyond the Jordan'], 'jesus:qumran': [buildQumran, 'Qumran, home of the scrolls'],
+  'jesus:capernaum': [buildCapernaum, 'Capernaum, town of black stone'], 'jesus:magdala': [buildMagdala, 'Magdala, harbor of the salted fish'], 'jesus:bethsaida': [buildBethsaida, 'Bethsaida, by the mouth of the Jordan'], 'jesus:chorazin': [buildChorazin, 'Chorazin, on the hill above the lake'], 'jesus:gadara': [buildGadara, 'The far shore, land of the Gadarenes'], 'jesus:bethlehem': [buildBethlehemNight, 'Bethlehem when Jesus was born'], 'jesus:cana': [buildCana, 'Cana, a wedding in Galilee'], 'jesus:sychar': [buildSychar, 'Jacob’s well near Sychar'], 'jesus:bethany': [buildBethanyVillage, 'Bethany, home of Martha and Mary'], 'jesus:emmaus': [buildEmmausRoad, 'The road to Emmaus'], 'jesus:bethanyjd': [buildJordanBaptism, 'Bethany beyond the Jordan'], 'jesus:qumran': [buildQumran, 'Qumran, home of the scrolls'],
   'church:gaza': [buildGazaRoad, 'The desert road to Gaza'], 'church:patmos': [buildPatmosIsle, 'The island of Patmos'],
 };
 export const placeName = (style, era, site) => (PLACE[era + ':' + site] || [])[1] || STYLE_NAMES[style] || '';
@@ -1549,7 +1551,7 @@ class Viewer {
   }
   update(dt) {
     const W = this.W; this.t += dt;
-    for (const f of W.anim) f(this.t);
+    for (const f of W.anim) f(this.t, this.camera);
     if (this.film) { this.film.update(dt); if (W.skyMesh) { W.skyMesh.position.copy(this.camera.position); W.skyMesh.material.uniforms.time.value = this.t; } const eye = this.camera.position; for (const s of W.small) s.mesh.visible = s.c.distanceToSquared(eye) < s.d; this.updateNPCs(dt); this.explore.update(); return; }
     // player
     if (this.mode === 'walk') {

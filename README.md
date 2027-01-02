@@ -55,6 +55,7 @@ src/
   divided.js      places of the divided kingdom, from Samaria to Arad
   canaan.js       places in Canaan and the wilderness, from Abraham to Joshua
   gospel.js       places of the Gospels, with Gaza and Patmos
+  bethlehem.js    Bethlehem on the night Jesus was born
   places.js       helpers shared by those four files
   kit.js          building pieces shared by judges.js and kings.js
   classic.js      Greek and Roman pieces (temples, theaters, statues) used by paul.js, cities.js and rome.js
