@@ -5,6 +5,9 @@ import { makeMaterial, guessKind, makeSky, envFromSky, makePost, HIGH } from './
 import { buildPerson, movePerson, rng } from './people.js';
 import { addJesus } from './jesus.js';
 import { buildAnimal, moveAnimal } from './animals.js';
+import { PROPS } from './kit.js';
+import { buildJezreel, buildShiloh, buildBethlehem, buildGibeah, buildElah, buildGath, buildEngedi } from './judges.js';
+import { buildGilboa, buildHebron, buildDavidsCity, buildGezer, buildHazor, buildTyre, buildEzion } from './kings.js';
 import { buildMemphis, buildGoshen, buildRameses, buildPithom } from './egypt.js';
 import { buildGarden } from './garden.js';
 import { buildGolgotha, cross } from './golgotha.js';
@@ -91,7 +94,7 @@ class World {
     let h = this.groundFn(x, z);
     for (const s of this.floorGrid ? this.floorGrid.get(Math.floor(x / 16) * 4096 + Math.floor(z / 16)) || [] : this.surfaces) {
       const dx = x - s.x, dz = z - s.z;
-      const c = Math.cos(-(s.rot || 0)), sn = Math.sin(-(s.rot || 0));
+      const c = Math.cos(-(s.rot || 0)), sn = Math.sin(s.rot || 0);
       const lx = dx * c - dz * sn, lz = dx * sn + dz * c;
       if (Math.abs(lx) <= s.hw && Math.abs(lz) <= s.hd) {
         let sh = s.y;
@@ -118,14 +121,14 @@ class World {
           p.x = c.x + dx / d * target; p.z = c.z + dz / d * target;
         }
       } else {
-        const co = Math.cos(-c.rot), si = Math.sin(-c.rot);
+        const co = Math.cos(-c.rot), si = Math.sin(c.rot);
         const dx = p.x - c.x, dz = p.z - c.z;
         let lx = dx * co - dz * si, lz = dx * si + dz * co;
         const ex = c.hw + rad, ez = c.hd + rad;
         if (Math.abs(lx) < ex && Math.abs(lz) < ez) {
           const px = ex - Math.abs(lx), pz = ez - Math.abs(lz);
           if (px < pz) lx = Math.sign(lx || 1) * ex; else lz = Math.sign(lz || 1) * ez;
-          const c2 = Math.cos(c.rot), s2 = Math.sin(c.rot);
+          const c2 = Math.cos(c.rot), s2 = Math.sin(-c.rot);
           p.x = c.x + lx * c2 - lz * s2; p.z = c.z + lx * s2 + lz * c2;
         }
       }
@@ -532,6 +535,8 @@ class World {
     if (kind === 'jar') { const pts = [[0.02, 0], [0.1, 0.03], [0.16, 0.14], [0.15, 0.25], [0.07, 0.34], [0.06, 0.38], [0.08, 0.41]].map(([a, b]) => new THREE.Vector2(a, b)); M(new THREE.LatheGeometry(pts, 18), '#b0764a', 0, 1.78, 0); u.aR.rotation.z = Math.PI * 0.82; u.eR.rotation.z = 1.05; }
     if (kind === 'basket') { M(new THREE.CylinderGeometry(0.22, 0.15, 0.2, 16), '#a98a52', 0, 1.88, 0, n, { kind: 'wood' }); u.aL.rotation.z = -Math.PI * 0.82; u.eL.rotation.z = -1.05; }
     if (kind === 'staff') M(new THREE.CylinderGeometry(0.016, 0.02, 1.7, 8), PAL.wood, 0.34, 0.85, 0.16);
+    if (kind === 'spear0') { M(new THREE.CylinderGeometry(0.015, 0.017, 2.1, 8), '#5b4632', 0.34, 1.05, 0.16); M(new THREE.ConeGeometry(0.024, 0.2, 8), '#a8743a', 0.34, 2.2, 0.16); }
+    if (PROPS[kind]) PROPS[kind](M, n, u);
     if (kind === 'spear') {
       M(new THREE.CylinderGeometry(0.015, 0.017, 2.1, 8), '#5b4632', 0.34, 1.05, 0.16); M(new THREE.ConeGeometry(0.024, 0.2, 8), '#9a9a94', 0.34, 2.2, 0.16);
       const sh = M(new THREE.CylinderGeometry(0.42, 0.42, 1.0, 14, 1, true, -0.75, 1.5), '#9c3226', 0.06, 0.98, -0.06); sh.rotation.y = -0.95; sh.material = this.mat('#9c3226', { side: THREE.DoubleSide });
@@ -1154,6 +1159,7 @@ STYLES.mesopotamia = (W, o) => {
 };
 
 // Egypt: see egypt.js
+for (const [k, f] of Object.entries({ jezreel: buildJezreel, shiloh: buildShiloh, ruthtown: buildBethlehem, gibeah: buildGibeah, elah: buildElah, gath: buildGath, engedi: buildEngedi, gilboa: buildGilboa, davidhebron: buildHebron, davidcity: buildDavidsCity, gezer: buildGezer, hazorgate: buildHazor, tyre: buildTyre, ezion: buildEzion })) STYLES[k] = (W, o) => f(W, o, look);
 STYLES.memphis = (W, o) => buildMemphis(W, o, look); STYLES.goshen = (W, o) => buildGoshen(W, o, look); STYLES.rameses = (W, o) => buildRameses(W, o, look); STYLES.pithom = (W, o) => buildPithom(W, o, look);
 
 STYLES.tabernacle = (W, o) => {

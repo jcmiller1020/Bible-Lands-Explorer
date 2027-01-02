@@ -128,7 +128,7 @@ function nileBoat(W, x, z, rot, s, sail, y) {
   at(g, 0, -0.1, 0, W.mat('#9a7040', { kind: 'wood' })); at(new THREE.BoxGeometry(1.9, 1.0, 1.4), -1.5, 1.1, 0, W.mat('#c8ad6c', { kind: 'cloth' }));
   if (sail) { at(new THREE.CylinderGeometry(0.06, 0.09, 6.4, 8), 0.5, 3.6, 0, WOOD); const p = new THREE.PlaneGeometry(4.2, 3.6, 8, 6), a = p.attributes.position; for (let i = 0; i < a.count; i++) a.setZ(i, 0.5 * Math.cos(a.getX(i) / 2.1 * 1.5) * Math.cos(a.getY(i) / 1.8 * 1.2)); p.computeVertexNormals(); p.rotateY(Math.PI / 2); at(p, 0.6, 4.7, 0, W.mat('#efe6cf', { kind: 'cloth', side: THREE.DoubleSide })); for (const h of [2.9, 6.5]) at(new THREE.CylinderGeometry(0.05, 0.05, 4.6, 6).rotateX(Math.PI / 2), 0.5, h, 0, WOOD); }
 }
-function chariot(W, x, z, rot) {
+export function chariot(W, x, z, rot) {
   const c = Math.cos(rot), q = Math.sin(rot), at = (g, a, b, d, col) => W.add(g, col, x + a * c + d * q, W.gy(x, z) + b, z - a * q + d * c, rot), gold = plain(W, '#c99a45', { metal: 0.35, rough: 0.45 });
   for (const e of [-1, 1]) { at(new THREE.TorusGeometry(0.48, 0.035, 8, 28).rotateY(Math.PI / 2), e * 0.78, 0.5, 0, WOOD); at(new THREE.CylinderGeometry(0.08, 0.08, 0.24, 10).rotateZ(Math.PI / 2), e * 0.78, 0.5, 0, gold); for (let i = 0; i < 3; i++) at(new THREE.CylinderGeometry(0.018, 0.018, 0.94, 6).rotateX(i * Math.PI / 3), e * 0.78, 0.5, 0, WOOD); }
   at(new THREE.CylinderGeometry(0.04, 0.04, 1.6, 8).rotateZ(Math.PI / 2), 0, 0.5, 0, WOOD); at(new THREE.BoxGeometry(0.95, 0.06, 0.6), 0, 0.62, 0.18, W.mat('#a98a52', { kind: 'cloth' }));

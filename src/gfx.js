@@ -174,7 +174,7 @@ export function detailTex(name) {
 // ---------- materials with world-space (triplanar) detail ----------
 export function makeMaterial(color, kind = 'plaster', opt = {}) {
   const k = KIND[kind] || KIND.plaster;
-  const m = new THREE.MeshStandardMaterial({ color: new THREE.Color(color), roughness: opt.rough ?? k.rough, metalness: k.metal || 0, flatShading: !!opt.flat, vertexColors: !!opt.vertexColors, side: opt.side ?? THREE.FrontSide, transparent: !!opt.transparent, opacity: opt.opacity ?? 1, envMapIntensity: opt.env ?? 0.45 });
+  const m = new THREE.MeshStandardMaterial({ color: new THREE.Color(color), roughness: opt.rough ?? k.rough, metalness: opt.metal ?? (k.metal || 0), ...(opt.emissive ? { emissive: new THREE.Color(opt.emissive) } : {}), flatShading: !!opt.flat, vertexColors: !!opt.vertexColors, side: opt.side ?? THREE.FrontSide, transparent: !!opt.transparent, opacity: opt.opacity ?? 1, envMapIntensity: opt.env ?? 0.45 });
   const tex = k.tex && detailTex(k.tex);
   if (!tex) return m;
   const U = { dMap: { value: tex }, dScale: { value: 1 / (opt.size || k.size) }, dStr: { value: k.str }, dBump: { value: (opt.bump ?? k.bump) * (HIGH ? 1 : 0.8) } };

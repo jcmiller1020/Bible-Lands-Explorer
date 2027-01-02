@@ -46,6 +46,7 @@ const KINDS = {
   colt: { coat: '#8f8378', belly: '#ddd4c5', dark: '#40362f', nose: '#e6ded1', scale: 1.02 },
   horse: { coat: '#6d4128', belly: '#70452c', dark: '#1d1512', nose: '#33241c', scale: 1.36, horse: true },
   sheep: { coat: '#e6dcc6', belly: '#d6cab2', dark: '#43382f' }, goat: { coat: '#2f2823', belly: '#463b32', dark: '#191512' },
+  ibex: { coat: '#a8865f', belly: '#dccdb0', dark: '#4a372a', scale: 1.22 }, ox: { coat: '#8a5a38', belly: '#a87a52', dark: '#4a3020', nose: '#3a2a22' }, camel: { coat: '#bf9a66', belly: '#cbaa78', dark: '#7a5a38', nose: '#a88558' },
 };
 
 function donkeyParts(k, kind) {
@@ -111,18 +112,43 @@ function flockParts(k, kind) {
   for (const s of [-1, 1]) {
     n.push(ball(0.011, 0.013, 0.015, s * 0.053, 0.222, 0.185, '#c98f3a', 10, 6), ball(0.006, 0.006, 0.012, s * 0.061, 0.222, 0.187, '#0e0a08', 8, 5));
     n.push(surface(8, 8, (u, t) => { const a = (u - 0.5) * 2, w = 0.03 * Math.sin(Math.min(1, t + 0.15) * Math.PI); return [s * (0.05 + t * 0.045), 0.235 - t * 0.12 + a * a * 0.006, 0.115 + a * w, 1]; }, face)); // hanging ears
-    if (!wool) n.push(limb([[s * 0.022, 0.27, 0.12, 0.014, 0.018], [s * 0.035, 0.35, 0.08, 0.012, 0.016], [s * 0.055, 0.39, 0.0, 0.009, 0.012], [s * 0.075, 0.37, -0.07, 0.002, 0.003]], () => '#7a6a55', 8, 14));
+    if (kind === 'ibex') { const H = [[0.024, 0.26, 0.13], [0.032, 0.4, 0.13], [0.046, 0.54, 0.06], [0.062, 0.62, -0.07], [0.076, 0.61, -0.21], [0.086, 0.52, -0.32]], w = [0.02, 0.019, 0.017, 0.014, 0.01, 0.003]; n.push(limb(H.map(([a, b, c], i) => [s * a, b, c, w[i], w[i] * 1.35]), () => '#5d4a38', 10, 26)); for (let i = 0; i < 10; i++) { const t = i / 11 * 5, k = Math.floor(t), q = H[k].map((v, j) => mix(v, H[k + 1][j], t - k)), r = mix(w[k], w[k + 1], t - k); n.push(ball(r * 1.15, r * 0.55, r * 1.5, s * q[0], q[1], q[2], '#75604a', 8, 5)); } } // long ridged horns sweeping back
+    else if (!wool) n.push(limb([[s * 0.022, 0.27, 0.12, 0.014, 0.018], [s * 0.035, 0.35, 0.08, 0.012, 0.016], [s * 0.055, 0.39, 0.0, 0.009, 0.012], [s * 0.075, 0.37, -0.07, 0.002, 0.003]], () => '#7a6a55', 8, 14));
   }
   if (wool) n.push(ball(0.055, 0.035, 0.05, 0, 0.275, 0.1, coat, 12, 8)); else n.push(limb([[0, 0.125, 0.27, 0.012, 0.014], [0, 0.07, 0.27, 0.012, 0.012], [0, 0.02, 0.265, 0.002, 0.002]], () => dark, 8, 6)); // topknot, or a beard
   const leg = merge([limb([[0, 0.06, 0, 0.045, 0.055], [0, -0.03, 0, 0.04, 0.046], [0, -0.14, 0, 0.022, 0.026], [0, -0.24, 0, 0.023, 0.026], [0, -0.35, 0, 0.016, 0.019], [0, -0.4, 0.004, 0.02, 0.024]], (u, t) => wool ? blend(coat, dark, (t - 0.25) * 8) : coat, 10, 14), limb([[0, -0.395, 0.004, 0.022, 0.026], [0, -0.44, 0.012, 0.027, 0.033], [0, -0.442, 0.012, 0.002, 0.002]], () => '#1f1915', 10, 4)]);
   return { body: b, neck: n, pivot: [0, 0.64, 0.28], legs: [[-0.085, 0.44, 0.22, 0], [0.085, 0.44, 0.22, 0], [-0.09, 0.44, -0.27, 1], [0.09, 0.44, -0.27, 1]], thigh: [leg, leg], shin: null };
 }
 
+// cattle and camels share one plan: a body, a neck that swings, and four jointed legs
+function bigParts(k, kind) {
+  const { coat, belly, dark, nose } = k, ox = kind === 'ox', tone = (up, t) => blend(belly, coat, (up + 0.8) * 1.5), b = [], n = [];
+  if (ox) {
+    b.push(limb([[0, 1.05, -0.86, 0.03, 0.04], [0, 1.03, -0.8, 0.17, 0.2], [0, 1.0, -0.6, 0.27, 0.31], [0, 0.96, -0.25, 0.32, 0.36], [0, 0.95, 0.15, 0.31, 0.36], [0, 1.0, 0.48, 0.25, 0.34], [0, 1.05, 0.68, 0.17, 0.25], [0, 1.08, 0.78, 0.03, 0.05]], tone, 28, 30));
+    b.push(limb([[0, 1.26, -0.8, 0.035, 0.035], [0, 1.1, -0.9, 0.026, 0.026], [0, 0.75, -0.92, 0.018, 0.018], [0, 0.5, -0.91, 0.045, 0.04], [0, 0.36, -0.9, 0.005, 0.005]], (u, t) => t > 0.6 ? dark : coat, 10, 16));
+    for (const s of [-1, 1]) { b.push(limb([[s * 0.16, 1.24, -0.6, 0.04, 0.06], [s * 0.18, 1.1, -0.6, 0.13, 0.2], [s * 0.18, 0.86, -0.6, 0.11, 0.16], [s * 0.16, 0.66, -0.6, 0.06, 0.08]], tone, 16, 14), limb([[s * 0.14, 1.22, 0.44, 0.04, 0.06], [s * 0.16, 1.06, 0.45, 0.11, 0.16], [s * 0.15, 0.84, 0.46, 0.09, 0.12], [s * 0.14, 0.66, 0.46, 0.055, 0.065]], tone, 16, 14)); }
+    n.push(limb([[0, -0.06, -0.14, 0.13, 0.22], [0, 0.03, 0.02, 0.15, 0.23], [0, 0.1, 0.2, 0.12, 0.17], [0, 0.14, 0.34, 0.09, 0.12]], tone, 20, 16), limb([[0, -0.02, 0.12, 0.02, 0.1], [0, -0.16, 0.06, 0.02, 0.09], [0, -0.26, -0.06, 0.01, 0.03]], () => belly, 10, 8)); // neck and dewlap
+    n.push(limb([[0, 0.25, 0.28, 0.03, 0.03], [0, 0.24, 0.32, 0.115, 0.12], [0, 0.18, 0.44, 0.11, 0.125], [0, 0.07, 0.58, 0.075, 0.09], [0, -0.02, 0.69, 0.075, 0.07], [0, -0.05, 0.74, 0.03, 0.03]], (up, t) => t > 0.82 ? nose : coat, 22, 24));
+    for (const s of [-1, 1]) { n.push(ball(0.02, 0.022, 0.026, s * 0.108, 0.2, 0.43, '#120c09', 12, 8), ball(0.014, 0.014, 0.02, s * 0.045, -0.02, 0.735, '#1a1210', 8, 6), limb([[s * 0.07, 0.31, 0.32, 0.035, 0.035], [s * 0.19, 0.36, 0.33, 0.03, 0.03], [s * 0.28, 0.46, 0.38, 0.022, 0.022], [s * 0.29, 0.6, 0.42, 0.004, 0.004]], (u, t) => t > 0.7 ? '#4a3c30' : '#d8c9a8', 10, 18), limb([[s * 0.1, 0.24, 0.3, 0.02, 0.03], [s * 0.2, 0.22, 0.27, 0.018, 0.055], [s * 0.3, 0.17, 0.25, 0.004, 0.008]], () => coat, 10, 10)); }
+  } else {
+    b.push(limb([[0, 1.42, -0.86, 0.03, 0.03], [0, 1.4, -0.8, 0.15, 0.17], [0, 1.4, -0.55, 0.23, 0.27], [0, 1.38, -0.1, 0.27, 0.33], [0, 1.38, 0.35, 0.25, 0.33], [0, 1.44, 0.65, 0.18, 0.25], [0, 1.48, 0.8, 0.03, 0.05]], tone, 28, 28), limb([[0, 1.58, -0.52, 0.06, 0.05], [0, 1.72, -0.3, 0.17, 0.2], [0, 1.82, -0.05, 0.17, 0.26], [0, 1.74, 0.2, 0.15, 0.18], [0, 1.6, 0.42, 0.06, 0.05]], (u, t) => blend(coat, dark, u > 0.5 ? 0.35 : 0), 22, 20, (a, t) => 1 + 0.03 * Math.sin(a * 9 + t * 30)));
+    b.push(limb([[0, 1.5, -0.84, 0.03, 0.03], [0, 1.3, -0.92, 0.02, 0.02], [0, 1.0, -0.92, 0.03, 0.025], [0, 0.88, -0.9, 0.004, 0.004]], (u, t) => t > 0.6 ? dark : coat, 8, 12)); for (const s of [-1, 1]) for (const z of [-0.56, 0.5]) b.push(limb([[s * 0.15, 1.56, z, 0.04, 0.06], [s * 0.17, 1.4, z, 0.11, 0.17], [s * 0.16, 1.16, z, 0.085, 0.11], [s * 0.15, 0.98, z, 0.055, 0.06]], tone, 16, 14));
+    b.push(surface(30, 8, (u, t) => { const a = (u - 0.5) * 3.4, z = mix(-0.42, 0.36, t), h = 0.3 * Math.exp(-((z + 0.05) ** 2) * 7); return [Math.sin(a) * 0.31, 1.42 + Math.cos(a) * (0.34 + h) * (Math.abs(a) > PI_2 ? 0.5 : 1), z, Math.abs(((t * 7) % 1) - 0.5) < 0.16 ? 0.6 : 1]; }, '#a8442f')); for (const s of [-1, 1]) b.push(ball(0.16, 0.26, 0.3, s * 0.42, 1.3, -0.05, '#7d5a3a', 16, 10)); // saddle cloth and packs
+    n.push(limb([[0, 0.02, -0.14, 0.12, 0.17], [0, -0.06, 0.06, 0.125, 0.18], [0, -0.08, 0.28, 0.1, 0.13], [0, 0.06, 0.5, 0.085, 0.1], [0, 0.34, 0.64, 0.075, 0.085], [0, 0.6, 0.68, 0.068, 0.075], [0, 0.7, 0.7, 0.03, 0.04]], (u, t) => blend(coat, dark, u < -0.4 ? 0.25 : 0), 20, 30), limb([[0, 0.76, 0.6, 0.02, 0.02], [0, 0.76, 0.64, 0.075, 0.08], [0, 0.74, 0.76, 0.078, 0.085], [0, 0.68, 0.92, 0.056, 0.06], [0, 0.64, 1.04, 0.055, 0.058], [0, 0.61, 1.09, 0.02, 0.025]], (u, t) => blend(coat, nose, t * 1.4 - 0.5), 20, 22));
+    for (const s of [-1, 1]) n.push(ball(0.018, 0.022, 0.026, s * 0.072, 0.765, 0.79, '#120c09', 12, 8), ball(0.03, 0.014, 0.04, s * 0.062, 0.79, 0.785, coat, 10, 6), ball(0.008, 0.006, 0.02, s * 0.025, 0.665, 1.075, '#3a2a1e', 8, 5), ball(0.02, 0.05, 0.028, s * 0.07, 0.85, 0.66, coat, 10, 8));
+  }
+  const H = ox ? 0.68 : 1.0, K = H * 0.5, w = ox ? 1.35 : 1.25, hoof = ox ? '#2a201a' : '#8a6a48', col = (u, t) => blend(coat, belly, t * 0.5);
+  const thigh = limb([[0, 0.08, 0, 0.055 * w, 0.065 * w], [0, -K * 0.3, 0, 0.048 * w, 0.056 * w], [0, -K * 0.8, 0, 0.034 * w, 0.04 * w], [0, -K, 0, 0.04 * w, 0.045 * w], [0, -K - 0.05, 0, 0.03 * w, 0.034 * w]], col, 14, 14), shin = merge([limb([[0, 0.03, 0, 0.036 * w, 0.04 * w], [0, -K * 0.35, 0, 0.024 * w, 0.029 * w], [0, -K * 0.75, 0, 0.026 * w, 0.03 * w], [0, -K + 0.06, 0.01, 0.03 * w, 0.036 * w]], col, 14, 14), limb([[0, -K + 0.07, 0.01, 0.034 * w, 0.042 * w], [0, -K + 0.02, 0.03, (ox ? 0.046 : 0.075) * w, (ox ? 0.055 : 0.085) * w], [0, -K, 0.03, (ox ? 0.046 : 0.078) * w, (ox ? 0.055 : 0.088) * w], [0, -K - 0.002, 0.03, 0.002, 0.002]], () => hoof, 14, 8)]);
+  const zf = ox ? 0.46 : 0.5, zb = ox ? -0.6 : -0.56, x = ox ? 0.15 : 0.15;
+  return { body: b, neck: n, pivot: ox ? [0, 1.1, 0.7] : [0, 1.5, 0.66], legs: [[-x, H, zf, 0], [x, H, zf, 0], [-x, H, zb, 1], [x, H, zb, 1]], thigh: [thigh, thigh], shin: [shin, shin], knee: [-K, 0, 0] };
+}
+const PI_2 = Math.PI / 2;
+
 // cache: shapes are made once per town and shared by the whole flock
 export function buildAnimal(kind, mat, cache) {
   const k = KINDS[kind], big = kind === 'donkey' || kind === 'colt' || kind === 'horse'; let p = cache[kind];
   if (!p) {
-    p = cache[kind] = big ? donkeyParts(k, kind) : flockParts(k, kind);
+    p = cache[kind] = kind === 'ox' || kind === 'camel' ? bigParts(k, kind) : big ? donkeyParts(k, kind) : flockParts(k, kind);
     if (k.horse) p.neck.push(...bridle().slice(0, 2)); else if (big) { p.body.push(...load(kind)); p.neck.push(...bridle().slice(0, kind === 'colt' ? 99 : 2)); }
     p.body = merge(p.body); p.neck = merge(p.neck);
   }
@@ -130,7 +156,7 @@ export function buildAnimal(kind, mat, cache) {
   const body = mesh(p.body), head = mesh(p.neck); head.position.set(...p.pivot); g.add(body, head);
   const legs = p.legs.map(([x, y, z, back]) => { const up = mesh(p.thigh[back]); up.position.set(x, y, z); let lo = null; if (p.shin) { lo = mesh(p.shin[back]); lo.position.set(0, p.knee[0], p.knee[1 + back]); up.add(lo); } g.add(up); return { up, lo, back }; });
   if (k.scale) g.scale.setScalar(k.scale);
-  g.userData = { animal: true, kind, body, head, legs, graze: 0 };
+  g.userData = { animal: true, kind, body, head, legs, graze: 0, py: p.pivot[1] };
   return g;
 }
 // ph: this animal's running clock; speed in meters a second; feeding: head down in the grass
@@ -141,6 +167,6 @@ export function moveAnimal(u, ph, speed, feeding) {
     l.up.rotation.x = -s * amp; if (l.lo) l.lo.rotation.x = amp ? (l.back ? 0.06 : 0) + lift * amp * (l.back ? 1.25 : 1.6) : 0;
   });
   const bob = amp ? Math.abs(Math.sin(ph)) * (trot ? 0.045 : 0.014) : Math.sin(ph * 0.4) * 0.002; u.bob = bob; u.body.position.y = bob;
-  u.graze += ((feeding ? 1 : 0) - u.graze) * 0.04; const big = u.kind === 'donkey' || u.kind === 'colt' || u.kind === 'horse';
-  u.head.position.y = (big ? 0.98 : 0.64) + bob - u.graze * 0.04; u.head.rotation.x = u.graze * (big ? 1.25 : 1.15) + (amp ? Math.sin(ph * 2) * 0.05 - (trot ? -0.12 : 0) : 0) + Math.sin(ph * 0.7) * 0.02; u.head.rotation.y = amp ? 0 : Math.sin(ph * 0.23) * 0.22 * (1 - u.graze);
+  u.graze += ((feeding ? 1 : 0) - u.graze) * 0.04; const big = u.py > 0.9;
+  u.head.position.y = u.py + bob - u.graze * 0.04; u.head.rotation.x = u.graze * (big ? 1.25 : 1.15) + (amp ? Math.sin(ph * 2) * 0.05 - (trot ? -0.12 : 0) : 0) + Math.sin(ph * 0.7) * 0.02; u.head.rotation.y = amp ? 0 : Math.sin(ph * 0.23) * 0.22 * (1 - u.graze);
 }

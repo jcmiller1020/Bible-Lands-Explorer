@@ -101,10 +101,13 @@ function headParts(o, f, r) {
   else if (hc === 'turban') { cover(0.06, 0.022); for (let k = 0; k < 4; k++) { const g = new THREE.TorusGeometry(0.092 - k * 0.011, 0.019, 8, 34); g.scale(1, 1.15, 1.05); g.rotateX(Math.PI / 2 + (k % 2 ? 0.16 : -0.14)); g.rotateY(k); g.translate(0, 0.062 + k * 0.016, -0.006); put(paint(g, col, (x, y, z) => 0.82 + 0.2 * Math.abs(Math.sin(Math.atan2(z, x) * 7 + k * 2)))); } }
   else if (hc === 'cap') cover(0.072, 0.019);
   else if (hc === 'helmet') {
-    put(shell(f, '#9a9a92', (v, p) => [mix(-0.014, 0.026, ss(0.045, 0.055, p[1] + ss(0.1, -0.4, v.z) * 0.09))], 44, 30));
-    const br = new THREE.TorusGeometry(0.108, 0.006, 6, 30); br.scale(1, 1.15, 1); br.rotateX(Math.PI / 2 - 0.1); br.translate(0, 0.05, -0.004); put(paint(br, '#85857d'));
-    for (const s of [-1, 1]) put(ball(0.006, 0.042, 0.03, s * 0.08, -0.03, 0.026, '#8f8f87', 8, 8));         // cheek pieces
+    put(shell(f, o.metal || '#9a9a92', (v, p) => [mix(-0.014, 0.026, ss(0.045, 0.055, p[1] + ss(0.1, -0.4, v.z) * 0.09))], 44, 30));
+    const br = new THREE.TorusGeometry(0.108, 0.006, 6, 30); br.scale(1, 1.15, 1); br.rotateX(Math.PI / 2 - 0.1); br.translate(0, 0.05, -0.004); put(paint(br, o.metal ? shade(o.metal, 0.8) : '#85857d'));
+    for (const s of [-1, 1]) put(ball(0.006, 0.042, 0.03, s * 0.08, -0.03, 0.026, o.metal ? shade(o.metal, 0.92) : '#8f8f87', 8, 8));         // cheek pieces
     if (o.crest) put(surface(12, 3, (u, t) => { const a = mix(-0.9, 0.9, u) * 1.15; return [0, 0.0 + Math.cos(a) * (0.14 + t * 0.055), Math.sin(a) * (0.13 + t * 0.055), 1]; }, '#a8352a'));
+  } else if (hc === 'feather') { // the tall feathered or reed headdress Egyptian carvings give the Philistines
+    put(shell(f, '#5a3a26', (v, p) => [mix(-0.014, 0.02, ss(0.035, 0.045, p[1]))], 40, 26)); for (const [h, c] of [[0.045, '#b5823f'], [0.066, '#8e3b2e'], [0.086, '#b5823f']]) { const b = new THREE.TorusGeometry(0.101, 0.011, 6, 30); b.scale(1, 1.16, 1); b.rotateX(Math.PI / 2); b.translate(0, h, -0.006); put(paint(b, c)); }
+    const R = 34; for (let i = 0; i < R; i++) { const q = i / R * Math.PI * 2; put(surface(2, 4, (u, t) => { const a = q + (u - 0.5) * 0.19, r = 0.1 + t * t * 0.05; return [Math.sin(a) * r, 0.08 + t * 0.2 - Math.abs(u - 0.5) * 0.03 * t, Math.cos(a) * r * 1.14 - 0.006, i % 2 ? 1 : 0.78]; }, '#e6d9ba')); }
   } else if (hc === 'wig') put(shell(f, '#17120f', (v, p) => { const open = ss(0.3, 0.62, v.z) * ss(0.058, 0.045, p[1]); return [mix(0.024, -0.014, open), (1 - open) * 0.05 * ss(-0.02, -0.09, p[1])]; }, 60, 36, (v, p, a) => 0.7 + 0.5 * Math.abs(Math.sin(a * 22))));
   return parts;
 }
