@@ -6,15 +6,17 @@ import { buildAnimal } from './animals.js';
 import { buildPerson, rng, movePerson } from './people.js';
 const mix = (a, b, t) => a + (b - a) * t, PI = Math.PI, TAU = PI * 2;
 const SKIN = { light: '#c99a72', olive: '#b0804f', brown: '#8f5f3c', deep: '#5f3d28' }, HAIR = { black: '#1b130e', brown: '#3a281a', chestnut: '#6a4528', grey: '#8d867c' };
-const ROBE = { blue: '#3e5b7a', sand: '#d2c2a0', olive: '#767b52', rust: '#96523a', indigo: '#27386b', linen: '#f3eddf', purple: '#5d2b62' };
-const MANTLE = { cream: '#c9b79a', brown: '#6b4a35', striped: '#e8dcc0', colors: '#b5462f', gold: '#efe3c6', travel: '#7a5f48' };
-const TRIM = { plain: null, red: ['#8e3b2e', '#e2cf9c'], gold: ['#d9a93a', '#7a2f4a'] }, SASH = { leather: '#5a3d26', red: '#a5392c', stitched: '#2f4a7a' };
+const ROBE = { blue: '#3e5b7a', sand: '#d2c2a0', olive: '#767b52', rust: '#96523a', indigo: '#27386b', linen: '#f3eddf', purple: '#5d2b62', green: '#3f6b58' };
+const MANTLE = { cream: '#c9b79a', brown: '#6b4a35', striped: '#e8dcc0', colors: '#b5462f', gold: '#efe3c6', travel: '#7a5f48', greek: '#f2ede2', ink: '#26313f' };
+const TRIM = { plain: null, red: ['#8e3b2e', '#e2cf9c'], gold: ['#d9a93a', '#7a2f4a'], blue: ['#2f5f9a', '#f3eddf'] }, SASH = { leather: '#5a3d26', red: '#a5392c', stitched: '#2f4a7a' };
 const COAT = ['#b5462f', '#d9a93a', '#2f5f8a', '#e6dcc6', '#5f7a3a', '#7a3f6d', '#d98a3a', '#3f7a7a'];
 // the cloth of each mantle, as a color for every point
 const WEAVE = {
   striped: (u, t) => { const k = (t * 42) % 10.5; return k < 1.2 ? '#2f3f5a' : k > 3 && k < 4 ? '#8e3b2e' : '#e8dcc0'; },
   colors: (u, t) => { const k = Math.floor(t * 41.99), s = Math.floor(k / 3); return k % 3 === 2 ? '#e9dcbc' : COAT[s % 8]; },
   gold: (u, t) => t > 0.93 ? '#d9a93a' : t > 0.88 && t < 0.905 ? '#d9a93a' : '#efe3c6',
+  greek: (u, t) => t > 0.93 ? '#2f5f8a' : t > 0.89 && t < 0.905 ? '#2f5f8a' : '#f2ede2',
+  ink: (u, t) => t > 0.94 ? '#d9b46a' : '#26313f',
   travel: (u, t) => t > 0.95 ? '#4f3b2b' : '#7a5f48',
 };
 export const robeColor = k => ROBE[k], mantleColor = k => MANTLE[k];

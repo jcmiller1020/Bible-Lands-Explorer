@@ -16,6 +16,7 @@ import { buildTemple, kidron, kept } from './temple.js';
 import { Explore } from './explore.js';
 import { buildHero, buildColt, poseHero } from './hero.js';
 import { Hunt } from './hunt.js';
+import { Stands } from './stands.js';
 import { WEAR } from './journey.js';
 import { Evidence } from './evidence.js';
 import { Film, sceneById, stageOf } from './cutscenes.js';
@@ -1311,7 +1312,6 @@ export function createTown(style, opt, host) {
 }
 
 const NOTE = 'A reconstruction: buildings follow excavated plans and ancient descriptions, but the people, the layout and many details are informed guesses.';
-let NOTE_SMALL = false; try { NOTE_SMALL = localStorage.getItem('ble-note') === 'small'; } catch (e) {}
 let PACE = 0; // kept while you move from town to town
 class Viewer {
   constructor(W, host, opt) {
@@ -1326,7 +1326,7 @@ class Viewer {
     W.scene.add(this.player); this.player.visible = false; this.setPace(PACE);
     this.cyaw = st.yaw + Math.PI; this.cpitch = 0.28; this.cdist = 5.5;
     this.near = null; this.tour = null;
-    if (opt.site === 'jerusalem' && opt.jesus && opt.journey) this.hunt = new Hunt(this);
+    if (opt.site === 'jerusalem' && opt.jesus && opt.journey) this.hunt = new Hunt(this); if (opt.journey) this.stands = new Stands(this);
     this.buildUI();
     this.bind(); this.setPace(PACE);
   }
@@ -1336,7 +1336,7 @@ class Viewer {
       <div class="sc-top"><button class="sc-back" id="scBack">‹ <span class="lg-only">Back to map</span><span class="sm-only">Map</span></button><div class="sc-title"><b id="scName"></b><span id="scStyle"></span></div><button class="sc-places" id="scPlaces" aria-expanded="false" aria-haspopup="true">Places <span aria-hidden="true">▾</span></button><button class="sc-tourb" id="scTour"><span class="lg-only">Guided tour</span><span class="sm-only">Tour</span></button><button class="sc-mode" id="scMode">Walk the streets</button><button class="sc-music" id="scMusic" aria-label="Music on or off"></button><button class="sc-music" id="scLook" aria-label="Picture quality" aria-expanded="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></svg></button></div>
       <div class="sc-pins" id="scPins"></div><div class="sc-menu" id="scMenu" role="group" aria-label="Places" hidden></div>
       <div class="sc-look" id="scLookBox" role="group" aria-label="Picture quality" hidden><b>Picture quality</b><button data-look="auto"><b>Auto</b><span>Sharp, and eases off only if movement stays slow</span></button><button data-look="sharp"><b>Sharper</b><span>Always full detail; big towns may feel slower</span></button><button data-look="smooth"><b>Smoother</b><span>A little softer, easier on your device</span></button></div>
-      <div class="sc-note" id="scNote"><span></span><button id="scNoteMin" aria-label="Make this note small">–</button></div><button class="sc-why" id="scWhy" aria-label="Why it looks this way"><span>Why it looks this way</span><i aria-hidden="true">i</i></button><div class="sc-pace" id="scPace" role="group" aria-label="Your speed" hidden><button data-pace="0">Walk</button><button data-pace="1">Run</button><button data-pace="2">Ride a colt</button></div><button class="sc-jesus" id="scJesus" hidden>Go to Jesus</button><button class="sc-jn" id="scJourney" aria-label="My journey: goals, scrolls and dressing room"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 2.5l2.9 6.1 6.6.9-4.8 4.6 1.2 6.6L12 17.5l-5.9 3.2 1.2-6.6L2.5 9.5l6.6-.9z" fill="currentColor"/></svg><span class="lg-only">My journey</span><b data-jn></b></button><button class="sc-scroll" id="scScroll" hidden><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M7 4h11v13a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3v-1h9v1a3 3 0 0 0 3 3M7 4a2 2 0 0 0-2 2v10"/></svg><span></span></button>
+      <button class="sc-why" id="scWhy">Why it looks this way</button><div class="sc-pace" id="scPace" role="group" aria-label="Your speed" hidden><button data-pace="0">Walk</button><button data-pace="1">Run</button><button data-pace="2">Ride a colt</button></div><button class="sc-jesus" id="scJesus" hidden>Go to Jesus</button><button class="sc-jn" id="scJourney" aria-label="Your profile: character, levels, goals and collection"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><g fill="currentColor"><circle cx="12" cy="7.5" r="4"/><path d="M4 21c0-4.6 3.4-7.5 8-7.5s8 2.9 8 7.5"/></g></svg><span>Profile</span></button><button class="sc-scroll" id="scScroll" hidden><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M7 4h11v13a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3v-1h9v1a3 3 0 0 0 3 3M7 4a2 2 0 0 0-2 2v10"/></svg><span></span></button>
       <div class="sc-src" id="scSrc" hidden><button class="sc-x" id="scSrcX" aria-label="Close">×</button><div id="scSrcB"></div></div>
       <div class="sc-card" id="scCard" hidden><button class="sc-min" id="scMin"></button><b id="scCardT"></b><div class="sc-more" id="scMore"></div><p id="scCardP"></p><p class="sc-ref" id="scCardR"></p><button id="scTalk">Talk</button>
         <div class="sc-nav" id="scNav" hidden><button id="scPrev" aria-label="Previous stop">‹</button><span id="scCount"></span><button id="scNext" aria-label="Next stop">›</button><button id="scListen" class="ghost" hidden>Listen</button><button id="scEnd" class="ghost">End tour</button></div></div>
@@ -1346,11 +1346,9 @@ class Viewer {
     this.$('scName').textContent = this.opt.name || '';
     this.$('scStyle').textContent = STYLE_NAMES[this.opt.style] || '';
     this.musicLabel();
-    this.noteSmall(NOTE_SMALL); this.cardSmall(false);
-    this.$('scNote').firstChild && (this.$('scNote').firstChild.textContent = NOTE);
+    this.cardSmall(false);
     this.evidence = new Evidence(this); this.explore = new Explore(this); this.hint();
   }
-  noteSmall(on) { NOTE_SMALL = on; this.host.classList.toggle('note-small', on); try { localStorage.setItem('ble-note', on ? 'small' : 'full'); } catch (e) {} }
   cardSmall(on) { this.small = on; const c = this.$('scCard'), b = this.$('scMin'); c.classList.toggle('small', on); b.textContent = on ? '+' : '–'; b.setAttribute('aria-label', on ? 'Open this again' : 'Make this small'); b.setAttribute('aria-expanded', String(!on)); }
   hint() {
     const touch = matchMedia('(pointer: coarse)').matches;
@@ -1393,14 +1391,12 @@ class Viewer {
       this.host.querySelectorAll('[data-look]').forEach(b => L(b, 'click', () => { if (this.opt.setLook) this.opt.setLook(b.dataset.look); show(false); })); }
     this.explore.bind(L);
     L(this.$('scTalk'), 'click', () => this.talk());
-    L(this.$('scJesus'), 'click', () => this.goToJesus()); L(this.$('scJourney'), 'click', () => this.opt.journey && this.opt.journey.open()); L(this.$('scScroll'), 'click', () => this.hunt && this.hunt.open()); if (this.opt.journey) this.opt.journey.badge();
+    L(this.$('scJesus'), 'click', () => this.goToJesus()); L(this.$('scJourney'), 'click', () => this.opt.journey && this.opt.journey.open('wardrobe', 'profile')); L(this.$('scScroll'), 'click', () => this.hunt && this.hunt.open()); if (this.opt.journey) this.opt.journey.badge();
     L(this.$('scTour'), 'click', () => this.tourGo(0));
     L(this.$('scNext'), 'click', () => this.tourGo(this.tour + 1));
     L(this.$('scPrev'), 'click', () => this.tourGo(this.tour - 1));
     L(this.$('scEnd'), 'click', () => this.tourEnd());
-    L(this.$('scWhy'), 'click', () => { this.$('scSrcB').innerHTML = `<p class="sc-n2">${NOTE}</p><button class="sc-n3" data-note>${NOTE_SMALL ? 'Show the full note on screen' : 'Keep this as a small button'}</button>` + (this.opt.sourcesHTML ? this.opt.sourcesHTML() : ''); this.$('scSrc').hidden = false; this.$('scSrc').scrollTop = 0; });
-    L(this.$('scSrcB'), 'click', e => { if (e.target.closest('[data-note]')) { this.noteSmall(!NOTE_SMALL); this.$('scSrc').hidden = true; } });
-    L(this.$('scNoteMin'), 'click', () => this.noteSmall(true));
+    L(this.$('scWhy'), 'click', () => { this.$('scSrcB').innerHTML = `<p class="sc-n2">${NOTE}</p>` + (this.opt.sourcesHTML ? this.opt.sourcesHTML() : ''); this.$('scSrc').hidden = false; this.$('scSrc').scrollTop = 0; });
     L(this.$('scMin'), 'click', () => this.cardSmall(!this.small));
     L(this.$('scSrcX'), 'click', () => { this.$('scSrc').hidden = true; });
     L(this.$('scMusic'), 'click', () => { if (this.opt.toggleMusic) this.opt.toggleMusic().then(() => this.musicLabel()); });
@@ -1427,7 +1423,7 @@ class Viewer {
     L(joy, 'pointerup', jup); L(joy, 'pointercancel', jup);
   }
   tourGo(i) {
-    const P = this.W.pois; if (!P.length) return;
+    const P = this.W.pois.filter(q => !q.game); if (!P.length) return;
     this.tour = (i + P.length) % P.length; const q = P[this.tour];
     if (this.mode !== 'fly') this.setMode('fly');
     this.auto = false;
@@ -1488,14 +1484,14 @@ class Viewer {
     const him = this.W.jesus, hd = him ? Math.hypot(him.npc.mesh.position.x - p.x, him.npc.mesh.position.z - p.z) : 99;
     if (him) { this.$('scJesus').hidden = hd < 12; if (hd < 6.5 && !(best && bd < 2.2 && bd < hd)) best = him.npc; }
     let poi = null, pd = 9;
-    for (const q of this.W.pois) { const d = Math.hypot(q.x - p.x, q.z - p.z); if (d < pd) { pd = d; poi = q; } }
+    for (const q of this.W.pois) { const d = Math.hypot(q.x - p.x, q.z - p.z); if (d < (q.game ? Math.min(pd, 3.4) : pd)) { pd = d; poi = q; } }
     const card = this.$('scCard'), was = this.near; if (this.small && (best || poi) && (best || poi) !== was) this.cardSmall(false); // something new opens in full
     if (best && best !== this.near) this.explore.more(null);
     if (best && best.him && best !== this.near) { const first = !best.heard; best.heard = true; this.near = best; if (first) { this.talk(); return; } this.$('scCardT').textContent = best.name; this.$('scCardP').textContent = 'Stay and listen.'; this.$('scCardR').textContent = best.note; this.$('scTalk').hidden = false; this.$('scTalk').textContent = 'Listen'; card.hidden = false; }
     else if (best && best !== this.near) {
       this.near = best; this.$('scCardT').textContent = best.name; this.$('scCardP').textContent = 'Say hello?'; this.$('scCardR').textContent = ''; this.$('scTalk').hidden = false; this.$('scTalk').textContent = 'Talk'; card.hidden = false;
     } else if (!best && poi) {
-      if (this.near !== poi) { this.near = poi; this.note('place', this.opt.site + '|' + poi.title); poi.said = undefined; this.explore.more(poi); card.scrollTop = 0; this.$('scCardT').textContent = poi.title; this.$('scCardP').textContent = poi.text; this.$('scCardR').textContent = poi.ref || ''; this.$('scTalk').hidden = !this.opt.speak; this.$('scTalk').textContent = 'Listen'; card.hidden = false; }
+      if (this.near !== poi) { this.near = poi; if (!poi.game) this.note('place', this.opt.site + '|' + poi.title); poi.said = undefined; this.explore.more(poi); card.scrollTop = 0; this.$('scCardT').textContent = poi.title; this.$('scCardP').textContent = poi.text; this.$('scCardR').textContent = poi.ref || ''; this.$('scTalk').hidden = !this.opt.speak; this.$('scTalk').textContent = 'Listen'; card.hidden = false; }
     } else if (!best && !poi && this.near) { this.near = null; card.hidden = true; }
   }
   setQuality(ratio, ao) { this.q = [ratio, ao]; if (this.post) this.post.setQuality(ratio, ao); }
@@ -1618,7 +1614,7 @@ class Viewer {
     }
   }
   dispose() {
-    this.evidence.close(); if (this.film) this.film.close(true); this.disposed = true; if (this.post) this.post.dispose(); if (this.env) this.env.dispose();
+    if (this.stands) this.stands.dispose(); this.evidence.close(); if (this.film) this.film.close(true); this.disposed = true; if (this.post) this.post.dispose(); if (this.env) this.env.dispose();
     for (const [t, ev, fn, o] of this.on) t.removeEventListener(ev, fn, o);
     this.W.scene.traverse(o => { if (o.geometry) o.geometry.dispose(); });
     for (const m of this.W.matCache.values()) m.dispose(); if (this.W.heroCloth) this.W.heroCloth.dispose();

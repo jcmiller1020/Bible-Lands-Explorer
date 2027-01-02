@@ -6,6 +6,8 @@ import { SCENES, WHO } from '../src/cutscenes.js';
 import { EVIDENCE, spoken } from '../src/evidence.js';
 import { INTROS } from '../src/intros.js';
 import { SCROLLS } from '../src/scrolls.js';
+import { VERSES } from '../src/verses.js';
+import { TEXT } from '../src/stands.js';
 const here = p => new URL(p, import.meta.url);
 globalThis.innerWidth = 1200; globalThis.innerHeight = 800; globalThis.matchMedia = () => ({ matches: false });
 globalThis.window = { addEventListener(){}, removeEventListener(){} };
@@ -30,6 +32,8 @@ for (const p of B.periods) for (const st of p.stops) {
 for (const sc of SCENES) for (const sh of sc.shots) for (const [who, t, ref] of sh.say) { quotes.push(['scene: ' + sc.title, t, ref]); add(WHO[who].kv, t, who === 'jesus' ? 0.88 : 0.96); }
 for (const d of Object.values(EVIDENCE)) for (const g of d.pages) { if (g.quote) quotes.push(['evidence: ' + g.t, ...g.quote]); for (const t of spoken(g)) add('af_heart', t); }
 for (const s of SCROLLS) for (const [t, ref] of s.say) { quotes.push(['scroll: John ' + s.ch, t, ref]); add('af_heart', t); }
+for (const [k, [t, ref]] of Object.entries(VERSES)) { quotes.push(['verse: ' + k, t, ref]); add('af_heart', t); }
+for (const [t, x] of Object.values(TEXT)) add('af_heart', t + '. ' + x);
 for (const l of Object.values(INTROS).flat()) add('af_heart', l);
 const arr = [...out.values()];
 fs.writeFileSync(here('towns.json'), JSON.stringify(arr));

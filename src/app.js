@@ -6,6 +6,9 @@ import * as THREE from 'three';
 import { MapControls } from 'three/addons/controls/MapControls.js';
 import { journey, setCounts } from './journey.js';
 import { Wardrobe } from './wardrobe.js';
+import { Writing } from './writing.js';
+import { Recite } from './recite.js';
+import { VERSES } from './verses.js';
 import { createTown, STYLE_NAMES } from './scene.js';
 import { LEVELS, makeQuality } from './quality.js';
 import { addDetail } from './detail.js';
@@ -548,7 +551,7 @@ function openScene(st, mode = 'fly', play) {
   S.mode = 'scene'; document.body.classList.add('in-scene');
   const host = $('scene');
   try {
-    town = createTown(st.scene, { site: st.site, name: si.name, style: st.scene, seed: seedOf(st.site + P().id), green: greenAt(si), coast: COAST.has(st.site), cave: st.site === 'bethlehem' && P().id === 'jesus', jesus: P().id === 'jesus' ? st.site : '', canvas, onExit: () => closeScene(), speak: canSpeak() ? (t, o) => speak(t, o) : null, stopSpeak, journey, intro: opening, narrate: () => S.narrate, toggleMusic, wind: k => music.wind(k), musicOn: () => music.on, nearby: nearbyStops(st), canGo: site => !!stopFor(site), goStop: (site, play) => goStop(site, play), look: () => quality.pick, setLook, sourcesHTML: () => (B.sources ? B.sources.html(st.scene, P().id === 'jesus' ? st.site : '') : '') + '<h3>Go deeper</h3>' + resourceList(resourcesFor(P(), st)) }, host);
+    town = createTown(st.scene, { site: st.site, name: si.name, style: st.scene, seed: seedOf(st.site + P().id), green: greenAt(si), coast: COAST.has(st.site), cave: st.site === 'bethlehem' && P().id === 'jesus', jesus: P().id === 'jesus' ? st.site : '', canvas, onExit: () => closeScene(), speak: canSpeak() ? (t, o) => speak(t, o) : null, stopSpeak, journey, intro: opening, key, narrate: () => S.narrate, toggleMusic, wind: k => music.wind(k), musicOn: () => music.on, nearby: nearbyStops(st), canGo: site => !!stopFor(site), goStop: (site, play) => goStop(site, play), look: () => quality.pick, setLook, sourcesHTML: () => (B.sources ? B.sources.html(st.scene, st.site, P().id) : '') + '<h3>Go deeper</h3>' + resourceList(resourcesFor(P(), st)) }, host);
   } catch (err) { console.error(err); closeScene(); return; }
   journey.note('town', P().id + ':' + st.site); town.resize(innerWidth, innerHeight);
   quality.start(); applyQuality();
@@ -592,17 +595,21 @@ function mapAtRest(now) {
   drawnAt = now; return false;
 }
 // ---------- my journey: goals, scrolls and the dressing room ----------
-let wardrobe = null;
+let wardrobe = null, game = null, gameW = 0;
 journey.opt = {
+  // the writing game and the verse game; without a place, a verse you do not know yet is chosen, from this town or this period if possible
+  practice: (kind, arg) => { journey.opt.hold(); gameW = innerWidth; const done = () => { game = null; movedAt = performance.now(); journey.toast(); }; if (kind !== 'verse') return game = new Writing(kind, arg, done); const here = P() ? P().id + ':' + (S.stop ? S.stop.site : '') : '', all = Object.keys(VERSES), free = all.filter(k => !journey.has('verse', k)); game = new Recite(VERSES[arg] ? arg : free.find(k => k === here) || free.find(k => P() && k.startsWith(P().id + ':')) || free[0] || all[Math.floor(Math.random() * all.length)], done); },
   speak: () => canSpeak() ? t => speak(t) : null, stopSpeak, hold: () => { if (town) { town.keys = {}; town.joy.x = town.joy.y = 0; } stopSpeak(); },
   inJerusalem: () => !!(town && town.hunt), nearScroll: s => town && town.hunt && town.hunt.close(s),
   jerusalem: () => { const p = B.periods.find(x => x.id === 'jesus'), st = p.stops.find(s => s.site === 'jerusalem'); if (town) closeScene(true); setPeriod('jesus'); selectStop(st); openScene(st, 'walk'); },
   wardrobe: tab => { if (wardrobe) return; stopSpeak(); if (town) { town.keys = {}; } const r = renderer.getPixelRatio(); renderer.setPixelRatio(FULL); wardrobe = new Wardrobe(renderer, tab, () => { wardrobe = null; renderer.setPixelRatio(town ? r : FULL); pose = ''; movedAt = performance.now(); if (town) { town.dress(); applyQuality(); } journey.toast(); }); },
 };
-setCounts(Object.fromEntries(B.periods.map(p => [p.id, new Set(p.stops.map(s => s.site)).size]))); journey.check(); journey.badge(); $('jnbtn').onclick = $('jnstart').onclick = () => journey.open();
+setCounts(Object.fromEntries(B.periods.map(p => [p.id, new Set(p.stops.map(s => s.site)).size]))); journey.check(); journey.badge(); $('jnbtn').onclick = $('jnstart').onclick = () => journey.open('wardrobe', 'profile');
 function loop(now) {
   const gap = now - last, dt = Math.min(0.05, gap / 1000); last = now;
   if (wardrobe) { wardrobe.render(renderer, dt); requestAnimationFrame(loop); return; }
+  if (game && gameW === innerWidth) { requestAnimationFrame(loop); return; } // the picture behind a game stands still, so writing stays smooth
+  gameW = innerWidth;
   if (S.mode === 'scene' && town) { if (quality.tick(gap)) applyQuality(); town.update(dt); renderer.shadowMap.enabled = true; town.render(renderer); }
   else if (map.terr[S.view]) {
     if (document.body.classList.contains('starting')) { const a = now * 0.00003; const d = 2600; controls.target.set(300, 0, 80); map.camera.position.set(300 + Math.sin(a) * d * 0.6, d * 0.55, 80 + Math.cos(a) * d * 0.6); map.camera.lookAt(controls.target); }

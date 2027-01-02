@@ -85,7 +85,11 @@ vite.config.js    settings for Vite
 - **Jerusalem's temple life:** `src/temple.js`. **The cross and garden tomb:** `src/calvary.js`. **The short scenes:** `src/cutscenes.js`.
 - **The Places menu and the markers you can click:** `src/explore.js`.
 - **The council in Jerusalem and Paul at the Areopagus** (scenes from Acts 15 and 17): `src/acts.js`.
-- **My journey** (goals, rewards, the golden book and P52): `src/journey.js`. Progress is kept in the visitor's own browser. The goals are the `GOALS` list; what can be worn is `SLOTS`.
+- **The writing game** (Hebrew and Greek): letter shapes and the judge are in `src/glyphs.js`, the words and the game in `src/writing.js`.
+- **The verse game**: one passage for each place in `src/verses.js`, the game in `src/recite.js`. After changing a passage, run `tools/towns.mjs` and `tools/check-words.mjs`, and record it.
+- **The stands** for both games: `src/stands.js` (`WRITE` lists the towns with a Hebrew or Greek stand). **Levels**: `src/skills.js`.
+- **Profile** (character, levels, goals, collection) and the clothes: `src/wardrobe.js`.
+- **Goals and collection** (goals, rewards, the golden book and P52): `src/journey.js`. Progress is kept in the visitor's own browser. The goals are the `GOALS` list; what can be worn is `SLOTS`.
 - **The short film that opens each town**: the words are in `src/intros.js`, and `src/intro.js` finds the camera views and plays it. Visitors can turn these films off at the bottom of the Places menu in a town.
 - **The 21 scrolls of John in Jerusalem**: the readings are in `src/scrolls.js`, the stands in `src/hunt.js`.
 - **Your traveler and colt**: drawn in `src/hero.js`; the dressing room is `src/wardrobe.js`.

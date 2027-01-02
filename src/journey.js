@@ -1,21 +1,22 @@
-// "My journey": what you have read, watched and found (kept only on this device), the goals it adds up to, what each goal earns,
+// Your journey: what you have read, watched and found (kept only on this device), the goals it adds up to, what each goal earns,
 // the 21 scrolls of John, and the panel that shows it all. The traveler and the colt are built in hero.js; the dressing room is in wardrobe.js.
 import { SCENES } from './cutscenes.js';
 import { EVIDENCE } from './evidence.js';
 import { SCROLLS } from './scrolls.js';
+import { levelOf } from './skills.js';
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
 // ---------- what you can wear ----------
 export const WEAR = { figure: 'man', skin: 'olive', hair: 'brown', beard: 'short', robe: 'blue', mantle: 'cream', head: 'scarf', trim: 'plain', sash: 'leather', bag: 'none', belt: 'none', back: 'none', hand: 'none', coat: 'grey', cloth: 'red', gear: 'none' };
 export const SLOTS = { // tab, name, [value, label]; anything in GOALS as a prize starts locked
   figure: ['you', 'Traveler', [['man', 'Man'], ['woman', 'Woman']]], skin: ['you', 'Skin', [['light', 'Light'], ['olive', 'Olive'], ['brown', 'Brown'], ['deep', 'Deep brown']]], hair: ['you', 'Hair', [['black', 'Black'], ['brown', 'Brown'], ['chestnut', 'Chestnut'], ['grey', 'Grey']]], beard: ['you', 'Beard', [['none', 'None'], ['short', 'Short'], ['full', 'Full']]],
-  robe: ['you', 'Robe', [['blue', 'Blue'], ['sand', 'Undyed wool'], ['olive', 'Olive'], ['rust', 'Rust'], ['indigo', 'Deep blue'], ['linen', 'White linen with tassels'], ['purple', 'Royal purple']]],
-  mantle: ['you', 'Mantle', [['none', 'None'], ['cream', 'Cream'], ['brown', 'Brown'], ['striped', 'Striped'], ['colors', 'Coat of many colors'], ['travel', 'Traveler’s cloak'], ['gold', 'Gold-edged']]],
-  head: ['you', 'Head', [['scarf', 'Headcloth'], ['bare', 'Bare'], ['veil', 'Veil'], ['cap', 'Cap'], ['turban', 'Turban'], ['hood', 'Dark headcloth']]], trim: ['you', 'Borders', [['plain', 'Plain'], ['red', 'Red embroidery'], ['gold', 'Gold embroidery']]], sash: ['you', 'Belt', [['leather', 'Leather'], ['red', 'Red sash'], ['stitched', 'Stitched sash']]],
+  robe: ['you', 'Robe', [['blue', 'Blue'], ['sand', 'Undyed wool'], ['olive', 'Olive'], ['rust', 'Rust'], ['indigo', 'Deep blue'], ['linen', 'White linen with tassels'], ['purple', 'Royal purple'], ['green', 'Deep green']]],
+  mantle: ['you', 'Mantle', [['none', 'None'], ['cream', 'Cream'], ['brown', 'Brown'], ['striped', 'Striped'], ['colors', 'Coat of many colors'], ['travel', 'Traveler’s cloak'], ['gold', 'Gold-edged'], ['ink', 'Ink blue'], ['greek', 'White Greek cloak']]],
+  head: ['you', 'Head', [['scarf', 'Headcloth'], ['bare', 'Bare'], ['veil', 'Veil'], ['cap', 'Cap'], ['turban', 'Turban'], ['hood', 'Dark headcloth']]], trim: ['you', 'Borders', [['plain', 'Plain'], ['red', 'Red embroidery'], ['gold', 'Gold embroidery'], ['blue', 'Blue embroidery']]], sash: ['you', 'Belt', [['leather', 'Leather'], ['red', 'Red sash'], ['stitched', 'Stitched sash']]],
   bag: ['you', 'Bag', [['none', 'None'], ['satchel', 'Leather satchel']]], belt: ['you', 'On the belt', [['none', 'Nothing'], ['gourd', 'Water gourd'], ['scribe', 'Scribe’s pen case']]], back: ['you', 'On the back', [['none', 'Nothing'], ['lyre', 'Lyre'], ['case', 'Scroll case']]], hand: ['you', 'In the hand', [['none', 'Nothing'], ['staff', 'Shepherd’s staff'], ['codex', 'Golden book']]],
   coat: ['colt', 'Coat', [['grey', 'Grey'], ['brown', 'Brown'], ['cream', 'Cream']]], cloth: ['colt', 'Blanket', [['red', 'Red'], ['blue', 'Blue'], ['green', 'Green'], ['purple', 'Purple and gold']]], gear: ['colt', 'Finery', [['none', 'None'], ['tassels', 'Tassels'], ['garland', 'Garland'], ['bells', 'Bells']]],
 };
-const NOUN = { robe: ' robe', cloth: ' blanket', coat: ' colt' }, labelOf = ([slot, v]) => { const t = SLOTS[slot][2].find(x => x[0] === v)[1]; return v === 'linen' ? 'White robe with tassels' : v === 'gold' && slot === 'mantle' ? 'Gold-edged mantle' : v === 'striped' ? 'Striped mantle' : v === 'tassels' ? 'Colt tassels' : v === 'bells' ? 'Colt bells' : v === 'garland' ? 'Garland for your colt' : v === 'gold' && slot === 'trim' ? 'Gold embroidery' : v === 'red' && slot === 'trim' ? 'Red embroidery' : t + (NOUN[slot] || ''); };
+const NOUN = { robe: ' robe', cloth: ' blanket', coat: ' colt' }, labelOf = ([slot, v]) => { const t = SLOTS[slot][2].find(x => x[0] === v)[1]; return v === 'linen' ? 'White robe with tassels' : v === 'gold' && slot === 'mantle' ? 'Gold-edged mantle' : v === 'striped' ? 'Striped mantle' : v === 'tassels' ? 'Colt tassels' : v === 'bells' ? 'Colt bells' : v === 'garland' ? 'Garland for your colt' : v === 'gold' && slot === 'trim' ? 'Gold embroidery' : v === 'ink' ? 'Ink-blue mantle' : v === 'red' && slot === 'trim' ? 'Red embroidery' : t + (NOUN[slot] || ''); };
 
 // ---------- goals ----------
 const per = (id, n) => s => [s.n('read', k => k.startsWith(id + ':')), n], sceneIds = () => SCENES.map(s => s.id);
@@ -41,11 +42,16 @@ export const GOALS = [
   { id: 'met10', g: 'Exploring', t: 'Good company', p: 'Talk with 10 people.', f: s => [s.n('met'), 10], win: [['sash', 'stitched']] },
   { id: 'heard5', g: 'Exploring', t: 'Ears to hear', p: 'Listen to Jesus in 5 places.', f: s => [s.n('heard'), 5], win: [['gear', 'garland']], ref: 'John 12:12-13' },
   { id: 'evidence', g: 'Exploring', t: 'Examine everything', p: 'Finish both “Explore the evidence” sets at the empty tomb.', f: s => [s.n('ev', k => EVIDENCE[k]), Object.keys(EVIDENCE).length], win: [['belt', 'scribe']] },
+  { id: 'hebrew', g: 'Learning', t: 'Alef to tav', p: 'Write all 22 letters of the Hebrew alphabet.', f: s => [s.n('hebrew', c => !'ךםןףץ'.includes(c)), 22], win: [['mantle', 'ink']] },
+  { id: 'greek', g: 'Learning', t: 'Alpha to omega', p: 'Write all 24 letters of the Greek alphabet.', f: s => [s.n('greek', c => c !== 'ς'), 24], win: [['mantle', 'greek']] },
+  { id: 'words', g: 'Learning', t: 'A ready pen', p: 'Write 15 words in Hebrew or Greek.', f: s => [s.n('hebrew-word') + s.n('greek-word'), 15], win: [['trim', 'blue']], ref: 'Psalm 45:1' },
+  { id: 'verse10', g: 'Learning', t: 'Treasured in the heart', p: 'Recite 10 verses from memory.', f: s => [s.n('verse'), 10], win: [['robe', 'green']], ref: 'Psalm 119:11' },
   { id: 'scroll1', g: 'Scrolls', t: 'A first scroll', p: 'Find one of the 21 scrolls in Jerusalem.', f: s => [s.n('scroll'), 1], win: [['cloth', 'green']] },
   { id: 'scroll7', g: 'Scrolls', t: 'Seven scrolls', p: 'Find 7 scrolls.', f: s => [s.n('scroll'), 7], win: [['back', 'case']] },
   { id: 'scroll14', g: 'Scrolls', t: 'Fourteen scrolls', p: 'Find 14 scrolls.', f: s => [s.n('scroll'), 14], win: [['coat', 'cream'], ['gear', 'bells'], ['gear', 'tassels']] },
   { id: 'scroll21', g: 'Scrolls', t: 'The golden book', p: 'Find all 21 scrolls.', f: s => [s.n('scroll'), 21], win: [['hand', 'codex'], ['mantle', 'gold'], ['cloth', 'purple']] },
 ];
+export { labelOf };
 const PRIZE = {}; for (const g of GOALS) for (const [s, v] of g.win) PRIZE[s + ':' + v] = g;
 
 // ---------- the record, kept on this device ----------
@@ -53,7 +59,7 @@ const KEY = 'ble-journey';
 class Journey {
   constructor() {
     this.d = { log: {}, got: [], wear: {} }; this.queue = []; this.opt = {};
-    try { const j = JSON.parse(localStorage.getItem(KEY)); if (j && j.log) this.d = { log: j.log, got: j.got || [], wear: j.wear || {} }; } catch (e) {}
+    try { const j = JSON.parse(localStorage.getItem(KEY)); if (j && j.log) this.d = { log: j.log, got: j.got || [], wear: j.wear || {}, xp: j.xp || {}, name: j.name || '' }; } catch (e) {}
   }
   save() { try { localStorage.setItem(KEY, JSON.stringify(this.d)); } catch (e) {} }
   n(kind, ok) { const l = this.d.log[kind] || []; return ok ? l.filter(ok).length : l.length; }
@@ -61,6 +67,10 @@ class Journey {
   note(kind, id = '1') {
     id = String(id); if (this.has(kind, id)) return false; (this.d.log[kind] ||= []).push(id); this.check(); this.save(); this.badge(); if (this.el && this.tab === 'goals') this.show(); return true;
   }
+  // experience in hebrew, greek and memory (skills.js); adding some gives back the new level if you reached one
+  xpOf(k) { return (this.d.xp && this.d.xp[k]) || 0; }
+  addXp(k, n) { const was = levelOf(k, this.xpOf(k)).n; (this.d.xp ||= {})[k] = this.xpOf(k) + n; this.save(); const now = levelOf(k, this.xpOf(k)).n; return now > was ? now : 0; }
+  practice(kind, arg) { this.close(); if (this.opt.practice) this.opt.practice(kind, arg); }
   check() { for (const g of GOALS) if (!this.d.got.includes(g.id)) { const [a, b] = g.f(this); if (a >= b) { this.d.got.push(g.id); this.queue.push(g); } } setTimeout(() => this.toast(), 60); }
   open_(slot, v) { const g = PRIZE[slot + ':' + v]; return !g || this.d.got.includes(g.id); } // is this choice unlocked?
   lock(slot, v) { return PRIZE[slot + ':' + v]; }
@@ -71,7 +81,7 @@ class Journey {
 
   // ----- a note when something is earned; it waits while a scene is playing or a panel is open -----
   toast() {
-    if (typeof document === 'undefined' || !document.body || !document.body.append || this.tEl || !this.queue.length) return; if (document.querySelector('.filming,.sc-ev')) { clearTimeout(this.wait); this.wait = setTimeout(() => this.toast(), 900); return; }
+    if (typeof document === 'undefined' || !document.body || !document.body.append || this.tEl || !this.queue.length) return; if (document.querySelector('.filming,.sc-ev,.wr')) { clearTimeout(this.wait); this.wait = setTimeout(() => this.toast(), 900); return; }
     const g = this.queue.shift(), el = this.tEl = document.createElement('div'); el.className = 'jt'; el.setAttribute('role', 'status'); el.innerHTML = `<i aria-hidden="true">${STAR}</i><div><b>${esc(g.t)}</b><span>You earned: ${g.win.map(w => esc(labelOf(w))).join(', ')}</span></div><button data-wear>Wear it</button><button class="jt-x" aria-label="Close">×</button>`;
     const end = () => { clearTimeout(t); el.remove(); this.tEl = null; setTimeout(() => this.toast(), 350); }, t = setTimeout(end, 8000); el.querySelector('.jt-x').onclick = end; el.querySelector('[data-wear]').onclick = () => { for (const [s, v] of g.win) if (!g.win.slice(0, g.win.findIndex(w => w[1] === v)).some(w => w[0] === s)) this.put(s, v); end(); this.open('wardrobe', SLOTS[g.win[0][0]][0]); }; document.body.append(el);
   }
@@ -80,7 +90,7 @@ class Journey {
   open(tab = 'goals', arg) {
     if (tab === 'wardrobe') { this.close(); this.opt.wardrobe && this.opt.wardrobe(arg); return; }
     if (!this.el) {
-      this.from = document.activeElement; const el = this.el = document.createElement('div'); el.className = 'sc-ev jn'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', 'My journey');
+      this.from = document.activeElement; const el = this.el = document.createElement('div'); el.className = 'sc-ev jn'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', 'Goals and collection');
       el.addEventListener('click', e => { if (e.target === el) return this.close(); const b = e.target.closest('[data-j]'); if (b) this.press(b.dataset.j); });
       for (const k of ['keydown', 'keyup']) el.addEventListener(k, e => { e.stopPropagation(); if (k === 'keyup') return; if (e.code === 'Escape') this.close(); else if (e.code === 'Tab') { const f = [...el.querySelectorAll('button:not([disabled]),a')], a = document.activeElement; if (e.shiftKey && (a === f[0] || !f.includes(a))) { e.preventDefault(); f[f.length - 1].focus(); } else if (!e.shiftKey && a === f[f.length - 1]) { e.preventDefault(); f[0].focus(); } } });
       document.body.append(el); if (this.opt.hold) this.opt.hold();
@@ -89,13 +99,13 @@ class Journey {
   }
   close() { if (!this.el) return; this.hush(); this.el.remove(); this.el = null; const f = this.from; this.from = null; if (f && f.isConnected && f !== document.body && f.focus) f.focus(); this.toast(); }
   press(a) {
-    if (a === 'x') return this.close(); if (a === 'goals' || a === 'scrolls' || a === 'codex') return this.open(a); if (a === 'wardrobe') return this.open('wardrobe'); if (a === 'listen') return this.listen(); if (a === 'jerusalem') { this.close(); return this.opt.jerusalem(); }
+    if (a === 'x') return this.close(); if (a === 'goals' || a === 'scrolls' || a === 'codex') return this.open(a); if (a === 'profile') return this.open('wardrobe', 'profile'); if (a === 'listen') return this.listen(); if (a === 'jerusalem') { this.close(); return this.opt.jerusalem(); }
     if (a.startsWith('read:')) return this.open('scroll', +a.slice(5)); if (a.startsWith('near:')) { const s = SCROLLS[+a.slice(5) - 1]; this.close(); return this.opt.nearScroll && this.opt.nearScroll(s); }
     if (a === 'wear') { for (const [s, v] of GOALS.find(g => g.id === 'scroll21').win) this.put(s, v); this.open('wardrobe', 'you'); }
   }
   show() {
-    const t = this.tab, k = this.n('scroll'), tabs = t === 'scroll' ? '' : `<div class="jn-t">${[['goals', 'Goals'], ['scrolls', 'Scrolls'], ...(k >= 21 ? [['codex', 'Golden book']] : []), ['wardrobe', 'Dressing room']].map(([a, n]) => `<button data-j="${a}" aria-pressed="${a === t}">${n}</button>`).join('')}</div>`, old = this.el.querySelector('.ev-b'), top = old && this.was === t ? old.scrollTop : 0; this.was = t;
-    const head = t === 'scroll' ? [`John ${this.arg}`, SCROLLS[this.arg - 1].t] : ['My journey', `${this.done} of ${GOALS.length} goals reached`]; let body = '', foot = '';
+    const t = this.tab, k = this.n('scroll'), tabs = t === 'scroll' ? '' : `<div class="jn-t">${[['goals', 'Goals'], ['scrolls', 'Scrolls'], ...(k >= 21 ? [['codex', 'Golden book']] : []), ['profile', 'Profile']].map(([a, n]) => `<button data-j="${a}" aria-pressed="${a === t}">${n}</button>`).join('')}</div>`, old = this.el.querySelector('.ev-b'), top = old && this.was === t ? old.scrollTop : 0; this.was = t;
+    const head = t === 'scroll' ? [`John ${this.arg}`, SCROLLS[this.arg - 1].t] : ['Goals and collection', `${this.done} of ${GOALS.length} goals reached`]; let body = '', foot = '';
     if (t === 'goals') body = this.goals(); else if (t === 'scrolls') body = this.scrolls(); else if (t === 'codex') body = this.codex(); else { body = this.scroll(); foot = `<div class="ev-f">${this.opt.speak && this.opt.speak() ? '<button data-j="listen">Listen</button>' : ''}<button data-j="${k >= 21 ? 'codex' : 'scrolls'}">${k >= 21 ? 'Golden book' : 'All scrolls'}</button><button class="go" data-j="x">Done</button></div>`; }
     this.el.innerHTML = `<div class="ev-box"><div class="ev-h"><div><b>${esc(head[0])}</b><span>${esc(head[1])}</span></div><button class="ev-x" data-j="x" aria-label="Close">×</button></div>${tabs}<div class="ev-b">${body}</div>${foot}</div>`; this.el.querySelector('.ev-b').scrollTop = top;
   }

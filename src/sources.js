@@ -4,6 +4,11 @@
 // Rule: any new reconstruction must add its sources here. Cite only works you have confirmed exist.
 (function () {
   var R = {
+    metzgerDesk: { a: 'Bruce M. Metzger', t: 'When Did Scribes Begin to Use Writing Desks? (in Historical and Literary Studies: Pagan, Jewish, and Christian)', p: 'Brill, Leiden', y: '1968' },
+    nongbriDesk: { a: 'Brent Nongbri', t: 'Desks (a series of posts on the evidence for and against them)', p: 'Variant Readings', y: '', u: 'https://brentnongbri.com/category/desks/' },
+    gezerCal: { a: 'Biblical Archaeology Society', t: 'The Gezer Calendar', p: 'Bible History Daily', y: '', u: 'https://www.biblicalarchaeology.org/daily/biblical-artifacts/inscriptions/the-gezer-calendar/' },
+    hebScript: { a: 'TheTorah.com', t: 'The Transformation of Hebrew Script: From Paleo-Hebrew to Aramaic', p: '', y: '', u: 'https://www.thetorah.com/article/the-transformation-of-hebrew-script-from-paleo-hebrew-to-aramaic' },
+    csntm: { a: 'Center for the Study of New Testament Manuscripts', t: 'Why Manuscripts? The Value of Studying Ancient Documents', p: '', y: '', u: 'https://www.csntm.org/manuscripts-101/' },
     neaehl: { a: 'Ephraim Stern, ed.', t: 'The New Encyclopedia of Archaeological Excavations in the Holy Land', p: 'Israel Exploration Society and Carta, Jerusalem', y: '1993', u: 'https://library.biblicalarchaeology.org/book/the-new-encyclopedia-of-archaeological-excavations-in-the-holy-land/jerusalem/' },
     josephusWar: { a: 'Josephus', t: 'The Jewish War 5.184–247 (the Temple and its courts)', p: 'trans. William Whiston', y: 'c. AD 75', u: 'https://lexundria.com/j_bj/5.184-5.247/wst', ancient: true },
     zeichmann: {"a": "Christopher B. Zeichmann", "t": "The Roman Army and the New Testament", "p": "Lexington Books / Fortress Academic", "y": "2018"},
@@ -541,9 +546,11 @@
       {"c": "What people here say", "b": "text", "n": "Named people of the Bible speak only words from the CSB, with the passage shown. Everyone else speaks lines written for this site; each note says so and gives the passage or writer behind it.", "r": ["ntWorld"]}
     ]
   };
+  // the stands for the writing game and the verse game, the same in every town
+  var STANDS = [{ c: 'The stands for writing and learning verses', b: 'guess', n: 'They are for you to use and are imagined. Many scholars think ancient scribes sat and wrote on their knees and had no desks; others say desks may have been used and not survived. The Hebrew letters you practice are the later square ones. In the time of the kings Hebrew was written in an older script, as on the Gezer calendar. Greek scribes in Paul’s day wrote in capital letters, while today’s printed New Testaments mostly use small ones.', r: ['metzgerDesk', 'nongbriDesk', 'hebScript', 'gezerCal', 'csntm'] }];
   function html(style, site, era) {
     var nt = era === 'jesus' || era === 'church', city = style === 'roman' && CITIES[site];
-    var base = S[style] || S.desert, s = { title: base.title, items: (era === 'jesus' ? jesusItems(site) : []).concat(city || base.items, nt && ROMAN[site] || []) }, order = [], num = {};
+    var base = S[style] || S.desert, s = { title: base.title, items: (era === 'jesus' ? jesusItems(site) : []).concat(city || base.items, nt && ROMAN[site] || [], STANDS) }, order = [], num = {};
     s.items.forEach(function (it) { it.r.forEach(function (id) { if (!(id in num)) { order.push(id); num[id] = order.length; } }); });
     var h = '<div class="srcs"><h3>Why it looks this way</h3><p class="srch">' + esc(s.title) + '</p><ul class="srcl">';
     s.items.forEach(function (it) {
