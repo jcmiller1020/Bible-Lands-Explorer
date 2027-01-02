@@ -2,6 +2,8 @@
 // It is inspired by instruments of the ancient Near East and Mediterranean (lyre, reed pipe,
 // frame drum, drone). Nobody knows exactly how this music sounded, so it is an evocation, not a recording.
 
+import { newContext, ready, loud } from './sound.js';
+
 const STYLES = {
   israel:  { root: 146.83, scale: [0, 1, 4, 5, 7, 8, 10], bpm: 84, drum: 'x..t..t.x.t.....', lyre: 0.55, flute: 0.5, drone: 0.35, reed: false },
   lament:  { root: 130.81, scale: [0, 1, 3, 5, 7, 8, 10], bpm: 58, drum: 'x.......x.......', lyre: 0.15, flute: 0.6, drone: 0.45, reed: false },
@@ -14,10 +16,10 @@ const STYLES = {
 
 export class Music {
   constructor() { this.ctx = null; this.on = false; this.style = 'israel'; this.cache = new Map(); this.duckLevel = 1; }
+  check() { if (!this.ctx || this.ctx.state !== 'closed') return; clearInterval(this.timer); this.ctx = this.drone = this.gale = null; this.on = false; } // lost for good: begin again
   init() {
-    if (this.ctx) return;
-    const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
-    const c = this.ctx = new AC();
+    this.check(); if (this.ctx) return;
+    const c = this.ctx = newContext(); if (!c) return;
     this.master = c.createGain(); this.master.gain.value = 0; this.master.connect(c.destination);
     this.bus = c.createGain(); this.bus.gain.value = 1;
     // small room reverb from a generated impulse
@@ -30,7 +32,7 @@ export class Music {
   }
   async start(style) {
     this.init(); if (!this.ctx) return false;
-    try { await this.ctx.resume(); } catch (e) { return false; }
+    loud(); if (!await ready(this.ctx)) return false;
     if (style) this.setStyle(style);
     if (this.on) return true;
     this.on = true; this.step = 0; this.next = this.ctx.currentTime + 0.1; this.phrase = null;
@@ -43,7 +45,7 @@ export class Music {
   stop() {
     if (!this.ctx || !this.on) return; this.on = false; clearInterval(this.timer);
     const t = this.ctx.currentTime; this.master.gain.cancelScheduledValues(t); this.master.gain.setTargetAtTime(0, t, 0.3);
-    setTimeout(() => { if (!this.on) this.stopDrone(); }, 1500);
+    setTimeout(() => { if (!this.on && this.ctx) this.stopDrone(); }, 1500);
   }
   wind(k) { // a rushing wind made from noise, k = how strong; silent when the sound is off
     if (!this.ctx || (!this.on && k)) return; const c = this.ctx, t = c.currentTime;

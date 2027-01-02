@@ -66,6 +66,7 @@ export class Intro {
   part(i) {
     if (i >= 3) return this.close(); this.i = Math.max(0, i); this.t = 0; this.ending = 0; this.spoken = false; this.timers = []; const text = this.lines[this.i], id = this.token = (this.token || 0) + 1, time = text.length / CHARS + 1.4;
     this.len = time + 0.6; this.bar.style.width = this.i / 3 * 100 + '%'; this.cap.textContent = text; if (this.i === 2 && this.info.refs) { const s = document.createElement('span'); s.textContent = this.info.refs; this.cap.append(s); }
+    if (this.v.opt.warm) for (const l of this.lines.slice(this.i + 1)) this.v.opt.warm(l, { kv: 'af_heart' });
     const next = () => { if (this.token === id && !this.shut) this.spoken = true; }, say = this.v.opt.speak, p = say && say(text, { kv: 'af_heart' });
     if (p && p.then) { p.then(ok => { if (this.token !== id) return; if (ok && !this.paused) next(); else if (!ok) this.timers.push({ s: Math.max(0.1, time - this.t), fn: next }); }); this.timers.push({ s: time * 2 + 3, fn: next }); } else this.timers.push({ s: time, fn: next });
   }

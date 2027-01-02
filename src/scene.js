@@ -1534,6 +1534,7 @@ class Viewer {
     for (const q of this.W.pois) { const d = Math.hypot(q.x - p.x, q.z - p.z); if (d < (q.game ? Math.min(pd, 3.4) : pd)) { pd = d; poi = q; } }
     const card = this.$('scCard'), was = this.near; if (this.small && (best || poi) && (best || poi) !== was) this.cardSmall(false); // something new opens in full
     if (best && best !== this.near) this.explore.more(null);
+    if (best && best !== this.near && this.opt.warm) { const l = best.lines || ['Shalom!']; best.title ? this.opt.warm(best.title + '. ' + best.text) : this.opt.warm(l[((best.said ?? -1) + 1) % l.length], this.voiceFor(best)); } // ready before you tap
     if (best && best.him && best !== this.near) { const first = !best.heard; best.heard = true; this.near = best; if (first) { this.talk(); return; } this.$('scCardT').textContent = best.name; this.$('scCardP').textContent = 'Stay and listen.'; this.$('scCardR').textContent = best.note; this.$('scTalk').hidden = false; this.$('scTalk').textContent = 'Listen'; card.hidden = false; }
     else if (best && best !== this.near) {
       this.near = best; this.$('scCardT').textContent = best.name; this.$('scCardP').textContent = 'Say hello?'; this.$('scCardR').textContent = ''; this.$('scTalk').hidden = false; this.$('scTalk').textContent = 'Talk'; card.hidden = false;

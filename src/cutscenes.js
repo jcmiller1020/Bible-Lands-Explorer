@@ -246,6 +246,7 @@ export class Film {
     const s = this.def.shots[this.i], l = s.say[n], id = this.token = (this.token || 0) + 1; this.now = n; if (!l) { this.spoken = true; return; }
     this.saying = id; const [who, text, ref] = l, w = WHO[who]; this.cap.innerHTML = ''; if (w.name) { const b = document.createElement('b'); b.textContent = w.name; this.cap.append(b); } this.cap.append(document.createTextNode(text)); const r = document.createElement('span'); r.textContent = ref + ' (CSB)'; this.cap.append(r); this.cap.hidden = false;
     const next = () => { if (this.saying === id && !this.over) { this.saying = -1; clearTimeout(this.guard); this.guard = setTimeout(() => this.wait(() => { if (this.saying === -1 && !this.over) this.line(n + 1); }), 450); } };
+    const then = s.say[n + 1] || (this.def.shots[this.i + 1]?.say || [])[0]; if (then && this.v.opt.warm) this.v.opt.warm(then[1], { kv: WHO[then[0]].kv });
     const time = text.length / CHARS + 1.2, p = this.v.opt.speak && this.v.opt.speak(text, { kv: w.kv, voice: 'rounded', rate: 0.94 });
     if (p && p.then) { p.then(ok => ok ? next() : this.later(next, time)); this.later(next, time * 1.9 + 4); } else this.later(next, time);
   }
