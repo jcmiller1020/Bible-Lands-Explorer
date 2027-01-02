@@ -1335,6 +1335,7 @@ export function createTown(style, opt, host) {
   if (!W.noScatter) { const g = opt.green ?? 0.5, h = W.size * 0.45; W.scatter(HIGH ? 2600 : 1400, [-h, h, -h, h], { skip: W.noPlants, shrub: g > 0.55 ? '#6f7d48' : g > 0.3 ? '#7f8456' : '#8f8a62', grass: g > 0.55 ? '#8e9a58' : '#a39a66' }); }
   if (opt.jesus) addJesus(W, opt.jesus);
   W.finalize();
+  for (const n of W.npcs) if (n.behavior === 'wander') for (let i = 0; i < 4; i++) W.collide(n.mesh.position, 0.5, n.mesh.position.y); // nobody starts inside a wall
   return new Viewer(W, host, opt);
 }
 
