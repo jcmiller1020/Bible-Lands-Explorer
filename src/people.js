@@ -171,6 +171,8 @@ function nearBody(o, seed) {
     if (o.tassels) for (const a of [0.55, -0.75, 2.5, -2.4]) { const p = S(a, bot(a), 0.03); for (let k = -1; k <= 1; k++) cloth.push(tube([[p[0], p[1] + 0.01, p[2]], [p[0] + k * 0.004, p[1] - 0.05, p[2]], [p[0] + k * 0.009, p[1] - o.tassels, p[2]]], 0.0028, k ? '#efe8d6' : '#3c5a86', 4, 4)); }
   }
   if (o.pose === 'pray') cloth.push(surface(20, 10, (u, t) => { const a = (u - 0.5) * Math.PI * 1.1, b = (t - 0.5) * Math.PI, w = Math.sin(a * 9 + seed) * 0.006; return [Math.sin(a) * Math.cos(b) * (0.24 + w), 0.52 + Math.sin(b) * 0.13, -0.05 - Math.cos(a) * Math.cos(b) * (0.52 + w), 0.92 + w * 14]; }, o.cloak || o.robe));
+  if (o.pose === 'ride') for (const s of [-1, 1]) cloth.push(surface(18, 10, (u, t) => { // robe over each thigh, astride
+    const a = u * Math.PI * 2, r = mix(0.125, 0.082, t) + Math.sin(a * 5 + t * 4 + seed) * 0.005, x = mix(0.07, 0.3, Math.sin(t * 1.5)), y = mix(0.9, 0.7, t * t), z = mix(-0.02, 0.27, t); return [s * x + Math.cos(a) * r * 0.8, y + Math.sin(a) * r, z + Math.cos(a) * r * -0.5 * s * s, 0.94 + Math.sin(a * 5 + seed) * 0.06]; }, o.robe, true));
   if (o.sit) cloth.push(surface(20, 10, (u, t) => { const a = (u - 0.5) * Math.PI * 1.15, b = (t - 0.5) * Math.PI, w = Math.sin(a * 9 + seed) * 0.006; return [Math.sin(a) * Math.cos(b) * (0.25 + w), 0.86 + Math.sin(b) * 0.1, 0.02 + Math.cos(a) * Math.cos(b) * (0.42 + w), 0.92 + w * 14]; }, o.robe));
   return merge(cloth);
 }
@@ -205,7 +207,7 @@ export function buildPerson(o, r, clothMat, skinMat, prop) {
   o.headColor ||= o.head === 'veil' ? '#cbbfa8' : o.head === 'cap' ? '#6b4a2f' : '#e6dcc6';
   const child = (o.scale || 1) < 0.9; if (child) { o.beard = false; o.young = true; }
   if (o.pose === 'slump') o.sit = true;
-  if (o.sit) o.hem = 0.8; if (o.pose === 'pray') o.hem = 0.45; if (o.pose === 'cross') { o.hem = 0.6; o.cloak = null; o.barefoot = true; o.girth = 0.96; }
+  if (o.sit || o.pose === 'ride') o.hem = 0.8; if (o.pose === 'pray') o.hem = 0.45; if (o.pose === 'cross') { o.hem = 0.6; o.cloak = null; o.barefoot = true; o.girth = 0.96; }
   o.hem ??= o.female ? 0.07 : o.long ? 0.1 : mix(0.3, 0.42, r());
   o.girth = o.girth || 0.95 + r() * 0.12; o.beardLength ??= old ? 0.055 : 0.012 + r() * 0.03;
   const far = new THREE.Mesh(farBody(o, seed, f), clothMat), down = o.sit ? -0.36 : o.pose === 'pray' ? -0.44 : 0, lie = m => { if (o.pose === 'lie') { m.rotation.x = -Math.PI / 2; m.position.y = 0.17; } }; far.position.y = down; lie(far); g.add(far);
@@ -220,6 +222,7 @@ export function buildPerson(o, r, clothMat, skinMat, prop) {
       const L = new THREE.Mesh(legGeo(o), skinMat); L.position.set(s * 0.085, 0.5, 0); n.add(L);
       if (s < 0) { u.aL = a; u.eL = e; u.lL = L; } else { u.aR = a; u.eR = e; u.lR = L; }
     }
+    if (o.pose === 'ride') for (const [L, s] of [[u.lL, -1], [u.lR, 1]]) { L.position.set(s * 0.31, 0.7, 0.28); L.rotation.set(0.2, 0, s * 0.04); }
     if (o.pose === 'pray') for (const L of [u.lL, u.lR]) { L.position.y = 0.06; L.rotation.x = 1.5; }
     if (o.carry) prop(n, u);
     n.traverse(m => { if (m.isMesh) m.castShadow = true; }); far.visible = false;
@@ -237,6 +240,7 @@ export function movePerson(u, ph, act) {
   if (u.pose === 'lie') { // asleep on his back, one arm across the chest, breathing slowly
     const b = Math.sin(ph * 0.5); u.lL.rotation.x = -0.12; u.lR.rotation.x = -0.3; u.aR.rotation.set(-0.3, -1.2, 0.1); u.eR.rotation.set(-1.45, 0, 0); u.aL.rotation.set(-0.05, 0.5, -0.14); u.eL.rotation.set(-0.3, 0, 0); u.head.rotation.y = 0.65; u.head.rotation.x = 0.12; u.near.scale.z = 1 + b * 0.012; return;
   }
+  if (u.pose === 'ride') { const b = Math.sin(ph * 2) * 0.02; arm('R', -0.5 + b, -0.75, 0.1); arm('L', -0.5 - b, -0.75, 0.1); u.head.rotation.x = 0.04; u.head.rotation.y = Math.sin(ph * 0.35) * 0.2; return; }
   if (u.pose === 'cross') {
     const b = Math.sin(ph * 0.6); for (const k of ['R', 'L']) { const d = k === 'R' ? 1 : -1; u['a' + k].rotation.set(0.08, 0, d * 2.04); u['e' + k].rotation.set(-0.04, 0, d * 0.05); }
     u.lL.rotation.x = u.lR.rotation.x = 0.1; u.head.rotation.x = 0.38 + b * 0.03; u.head.rotation.z = 0.12; u.body.scale.z = 1 + b * 0.01; return;

@@ -540,12 +540,13 @@ function openScene(st, mode = 'fly') {
     town = createTown(st.scene, { name: si.name, style: st.scene, seed: seedOf(st.site + P().id), green: greenAt(si), coast: COAST.has(st.site), cave: st.site === 'bethlehem' && P().id === 'jesus', jesus: P().id === 'jesus' ? st.site : '', canvas, onExit: () => closeScene(), speak: canSpeak() ? (t, o) => speak(t, o) : null, stopSpeak, narrate: () => S.narrate, toggleMusic, musicOn: () => music.on, sourcesHTML: () => (B.sources ? B.sources.html(st.scene, P().id === 'jesus' ? st.site : '') : '') + '<h3>Go deeper</h3>' + resourceList(resourcesFor(P(), st)) }, host);
   } catch (err) { console.error(err); closeScene(); return; }
   town.resize(innerWidth, innerHeight);
+  speed.first = 0; setLevel(speed.level); speed.wait = 90; // let the town finish loading before timing it
   music.setStyle(SCENE_MUSIC[st.scene] || 'israel');
   controls.enabled = false;
   if (mode === 'walk') town.setMode('walk');
 }
 function closeScene(quiet) {
-  if (town) { stopSpeak(); town.dispose(); town = null; }
+  if (town) { stopSpeak(); town.dispose(); town = null; renderer.setPixelRatio(FULL); pose = ''; }
   S.mode = 'map'; document.body.classList.remove('in-scene'); controls.enabled = true;
   if (P()) music.setStyle(PERIOD_MUSIC[P().id]); musicIcon();
 }
@@ -561,13 +562,36 @@ function viewOffset() {
 }
 function resize() { const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); map.camera.aspect = w / h; viewOffset(); map.camera.updateProjectionMatrix(); if (town) town.resize(w, h); }
 addEventListener('resize', resize);
-let last = performance.now(), idle = 0;
+let last = performance.now();
+// Keeps towns smooth on slower machines: if frames take too long, draw a little less sharply, then drop the corner shading.
+// If that doesn't help (a phone in low-power mode is held to 30 frames a second), sharpness goes back up.
+const FULL = Math.min(devicePixelRatio, 2), LEVELS = [[1, true], [0.8, true], [0.8, false], [0.65, false], [0.5, false]];
+const speed = { level: 0, n: 0, sum: 0, first: 0, done: false, wait: 0 };
+function setLevel(l) { speed.level = l; speed.n = speed.sum = 0; speed.wait = 12; const r = Math.max(Math.min(FULL, 0.75), FULL * LEVELS[l][0]); renderer.setPixelRatio(r); if (town) town.setQuality(r, LEVELS[l][1]); }
+function watchSpeed(ms) {
+  if (speed.done || ms > 400) return; if (speed.wait-- > 0) return; // a long gap is a hidden tab, not a slow machine
+  speed.sum += ms; if (++speed.n < 40) return;
+  const avg = speed.sum / speed.n; speed.n = speed.sum = 0; speed.first ||= avg;
+  if (avg < 21) { speed.first = avg; return; }
+  if (speed.level < LEVELS.length - 1) return setLevel(speed.level + 1);
+  speed.done = true; if (avg > speed.first * 0.88) setLevel(0);
+}
+// The map only needs redrawing while something moves; at rest it is drawn a few times a second.
+let pose = '', movedAt = 0, drawnAt = 0;
+for (const ev of ['pointerdown', 'pointerup', 'keydown', 'wheel']) addEventListener(ev, () => { movedAt = performance.now(); }, { capture: true, passive: true });
+function mapAtRest(now) {
+  const e = map.camera.matrixWorldInverse.elements, c = controls.target, k = [map.camera.position.x, map.camera.position.y, map.camera.position.z, c.x, c.y, c.z, e[0], innerWidth, innerHeight, S.view, map.terr[S.view].ex].join();
+  if (k !== pose) { pose = k; movedAt = now; }
+  if (now - movedAt > 700 && now - drawnAt < 160) return true;
+  drawnAt = now; return false;
+}
 function loop(now) {
-  const dt = Math.min(0.05, (now - last) / 1000); last = now;
-  if (S.mode === 'scene' && town) { town.update(dt); renderer.shadowMap.enabled = true; town.render(renderer); }
+  const gap = now - last, dt = Math.min(0.05, gap / 1000); last = now;
+  if (S.mode === 'scene' && town) { watchSpeed(gap); town.update(dt); renderer.shadowMap.enabled = true; town.render(renderer); }
   else if (map.terr[S.view]) {
     if (document.body.classList.contains('starting')) { const a = now * 0.00003; const d = 2600; controls.target.set(300, 0, 80); map.camera.position.set(300 + Math.sin(a) * d * 0.6, d * 0.55, 80 + Math.cos(a) * d * 0.6); map.camera.lookAt(controls.target); }
     else { stepFly(dt); controls.update(); }
+    if (mapAtRest(now)) { requestAnimationFrame(loop); return; }
     const d = map.camera.position.distanceTo(controls.target);
     for (const k in map.terr) map.terr[k].detail(controls.target, map.camera.position, d);
     map.camera.near = Math.max(0.05, d * 0.004); map.camera.far = d * 12 + 500; viewOffset(); map.camera.updateProjectionMatrix();

@@ -4,6 +4,8 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { makeMaterial, guessKind, makeSky, envFromSky, makePost, HIGH } from './gfx.js';
 import { buildPerson, movePerson, rng } from './people.js';
 import { addJesus } from './jesus.js';
+import { buildAnimal, moveAnimal } from './animals.js';
+import { buildMemphis, buildGoshen, buildRameses, buildPithom } from './egypt.js';
 import { buildGarden } from './garden.js';
 import { buildGolgotha, cross } from './golgotha.js';
 
@@ -72,7 +74,9 @@ class World {
     return g;
   }
   // box with bottom at y
+  // a solid box standing on sloping ground is carried down to the lowest ground under it, so nothing floats
   box(w, h, d, color, x, y, z, rotY = 0, collide = false) {
+    if (collide) { const low = this.footMin(x, z, w, d, rotY), gap = y - low; if (gap > -0.1 && gap < 3.5) { h += gap + 0.3; y -= gap + 0.3; } }
     const g = new THREE.BoxGeometry(w, h, d); g.translate(0, h / 2, 0);
     this.add(g, color, x, y, z, rotY);
     if (collide) this.colliders.push({ x, z, hw: w / 2, hd: d / 2, rot: rotY, top: y + h });
@@ -85,7 +89,7 @@ class World {
   gy(x, z) { return this.groundFn(x, z); }
   heightAt(x, z, fromY = Infinity) {
     let h = this.groundFn(x, z);
-    for (const s of this.surfaces) {
+    for (const s of this.floorGrid ? this.floorGrid.get(Math.floor(x / 16) * 4096 + Math.floor(z / 16)) || [] : this.surfaces) {
       const dx = x - s.x, dz = z - s.z;
       const c = Math.cos(-(s.rot || 0)), sn = Math.sin(-(s.rot || 0));
       const lx = dx * c - dz * sn, lz = dx * sn + dz * c;
@@ -98,7 +102,7 @@ class World {
     return h;
   }
   collide(p, rad, y) {
-    for (const c of this.colliders) {
+    for (const c of this.wallGrid ? this.wallGrid.get(Math.floor(p.x / 16) * 4096 + Math.floor(p.z / 16)) || [] : this.colliders) {
       if (c.top !== undefined && y > c.top - 0.2) continue;
       if (c.bottom !== undefined && y + 1.6 < c.bottom) continue;
       if (c.r !== undefined) {
@@ -215,14 +219,52 @@ class World {
   finalize() {
     const [top, bottom] = this.skyArgs || ['#8ab8d8', '#efe9da'];
     const sky = makeSky(top, bottom, this.sunDir || new THREE.Vector3(0.5, 0.6, 0.3), this.night); this.scene.add(sky); this.skyMesh = sky;
+    // Pieces with the same material are joined per neighborhood, so the graphics chip can skip the parts of town outside the view.
+    const CELL = 110, c = new THREE.Vector3();
     for (const [mat, geos] of this.statics) {
-      for (let i = 0; i < geos.length; i += 400) {
-        const merged = mergeGeometries(geos.slice(i, i + 400).map(g => { if (g.index) g = g.toNonIndexed(); for (const k of Object.keys(g.attributes)) if (k !== 'position' && k !== 'normal') g.deleteAttribute(k); if (!g.attributes.normal) g.computeVertexNormals(); return g; }), false);
-        if (!merged) continue;
+      const groups = new Map(), split = geos.reduce((n, g) => n + (g.index ? g.index.count : g.attributes.position.count), 0) > 4500;
+      for (let g of geos) {
+        if (g.index) g = g.toNonIndexed();
+        for (const k of Object.keys(g.attributes)) if (k !== 'position' && k !== 'normal') g.deleteAttribute(k);
+        if (!g.attributes.normal) g.computeVertexNormals();
+        let key = 0; if (split) { g.computeBoundingBox(); g.boundingBox.getCenter(c); key = Math.floor(c.x / CELL) + ',' + Math.floor(c.z / CELL); }
+        groups.has(key) ? groups.get(key).push(g) : groups.set(key, [g]);
+      }
+      for (const list of groups.values()) for (let i = 0; i < list.length; i += 400) {
+        const merged = mergeGeometries(list.slice(i, i + 400), false); if (!merged) continue;
         const m = new THREE.Mesh(merged, mat); m.castShadow = true; m.receiveShadow = true; this.scene.add(m);
       }
     }
+    this.splitInstances(); this.index();
     this.statics.clear();
+  }
+
+  // the same for plants, stones and columns; items with userData.hideAt also disappear beyond that many meters
+  splitInstances() {
+    this.small = []; const m4 = new THREE.Matrix4(), col = new THREE.Color();
+    for (const im of this.scene.children.filter(o => o.isInstancedMesh)) {
+      const g = im.geometry, hideAt = im.userData.hideAt, tris = (g.index ? g.index.count : g.attributes.position.count) / 3;
+      if (!hideAt && tris * im.count < 3000) continue;
+      const size = hideAt ? 24 : 70, groups = new Map();
+      for (let i = 0; i < im.count; i++) { im.getMatrixAt(i, m4); const k = Math.floor(m4.elements[12] / size) + ',' + Math.floor(m4.elements[14] / size); groups.has(k) ? groups.get(k).push(i) : groups.set(k, [i]); }
+      for (const ids of groups.values()) {
+        const p = new THREE.InstancedMesh(g, im.material, ids.length);
+        ids.forEach((id, n) => { im.getMatrixAt(id, m4); p.setMatrixAt(n, m4); if (im.instanceColor) { im.getColorAt(id, col); p.setColorAt(n, col); } });
+        p.castShadow = im.castShadow; p.receiveShadow = im.receiveShadow; p.computeBoundingSphere(); this.scene.add(p);
+        if (hideAt) this.small.push({ mesh: p, c: p.boundingSphere.center, d: (hideAt + p.boundingSphere.radius) ** 2 });
+      }
+      this.scene.remove(im); im.dispose();
+    }
+  }
+  // a lookup of walls and floors by 16 m square, so each walking person checks only what is next to them
+  index() {
+    const put = (list, reach) => {
+      const grid = new Map();
+      list.forEach((o, n) => { const e = reach(o); for (let a = Math.floor((o.x - e) / 16); a <= Math.floor((o.x + e) / 16); a++) for (let b = Math.floor((o.z - e) / 16); b <= Math.floor((o.z + e) / 16); b++) { const k = a * 4096 + b; grid.has(k) ? grid.get(k).push(o) : grid.set(k, [o]); } });
+      return grid;
+    };
+    this.floorGrid = put(this.surfaces, s => Math.hypot(s.hw, s.hd) + 0.1);
+    this.wallGrid = put(this.colliders, c => (c.r ?? (c.ring ? c.R + c.t : Math.hypot(c.hw, c.hd))) + 3);
   }
 
   // ---------- props ----------
@@ -348,7 +390,7 @@ class World {
     if (s > 0.8) this.colliders.push({ x, z, r: s * 0.8 });
   }
   tent(x, z, rot, w = 7, d = 4, h = 2.2) {
-    const y = this.gy(x, z);
+    const y = this.footMin(x, z, w * 0.9, d * 0.9, rot) + 0.02;
     const shape = new THREE.Shape(); shape.moveTo(-d / 2, 0); shape.lineTo(-d / 2 + 0.3, h * 0.7); shape.lineTo(0, h); shape.lineTo(d / 2 - 0.3, h * 0.7); shape.lineTo(d / 2, 0); shape.lineTo(-d / 2, 0);
     const g = new THREE.ExtrudeGeometry(shape, { depth: w, bevelEnabled: false }); g.translate(0, 0, -w / 2); g.rotateY(Math.PI / 2);
     this.add(g.toNonIndexed ? g : g, PAL.tent, x, y, z, rot);
@@ -360,7 +402,7 @@ class World {
   }
   well(x, z) {
     const y = this.gy(x, z);
-    this.cyl(1.1, 1.2, 0.8, '#a39176', x, y, z, 10, true);
+    this.cyl(1.1, 1.25, 1.8, '#a39176', x, y - 1, z, 10, true);
     this.cyl(0.8, 0.8, 0.05, '#203845', x, y + 0.8, z, 10);
     this.box(2.4, 0.4, 0.6, '#8f7f66', x + 2.2, y, z, 0.3, true);
   }
@@ -413,7 +455,7 @@ class World {
       if (skip) continue;
       const x = cx + Math.cos(a) * R, z = cz + Math.sin(a) * R; const L = R * 2 * Math.PI / seg + 0.3;
       const y = y0 ?? this.gy(x, z) - 1;
-      this.box(t, h + 1, L, col, x, y, z, -a);
+      const dip = Math.max(0, y - this.footMin(x, z, t, L, -a)) + 0.2; this.box(t, h + 1 + dip, L, col, x, y - dip, z, -a);
     }
     for (let i = 0; i < towers; i++) {
       const a = i / towers * Math.PI * 2 + 0.2;
@@ -495,21 +537,17 @@ class World {
       const sh = M(new THREE.CylinderGeometry(0.42, 0.42, 1.0, 14, 1, true, -0.75, 1.5), '#9c3226', 0.06, 0.98, -0.06); sh.rotation.y = -0.95; sh.material = this.mat('#9c3226', { side: THREE.DoubleSide });
       M(new THREE.SphereGeometry(0.06, 12, 8), '#c9b27a', 0, 0, 0.42, sh);
     }
+    if (kind === 'guard') { // an Egyptian soldier's spear and tall hide shield, round at the top
+      M(new THREE.CylinderGeometry(0.015, 0.017, 2.0, 8), '#6b4a2f', 0.34, 1.0, 0.16); M(new THREE.ConeGeometry(0.035, 0.22, 8), '#b08a4a', 0.34, 2.1, 0.16);
+      const s = new THREE.Shape(); s.moveTo(-0.25, 0); s.lineTo(0.25, 0); s.lineTo(0.27, 0.62); s.quadraticCurveTo(0.24, 0.96, 0, 0.98); s.quadraticCurveTo(-0.24, 0.96, -0.27, 0.62); s.lineTo(-0.25, 0);
+      const sh = M(new THREE.ExtrudeGeometry(s, { depth: 0.03, bevelEnabled: true, bevelSize: 0.015, bevelThickness: 0.01, bevelSegments: 2 }), '#e3d6bd', -0.36, 0.42, 0.2, n, { kind: 'plain' }); sh.rotation.y = -0.5;
+      for (const [a, b, r, q] of [[-0.1, 0.7, 0.11, 1.3], [0.12, 0.45, 0.1, 0.9], [-0.08, 0.2, 0.12, 0.8]]) { const d = M(new THREE.CircleGeometry(r, 14), '#5a3a26', a, b, 0.046, sh, { kind: 'plain' }); d.scale.y = q; }
+    }
     if (kind === 'scroll') { for (const y of [-0.055, 0.055]) { const sc = M(new THREE.CylinderGeometry(0.022, 0.022, 0.27, 12), '#e8dcc0', 0, -0.3, 0.05 + y, u.eL); sc.rotation.z = Math.PI / 2; } }
   }
-  animal(kind) {
-    const g = new THREE.Group(); const M = c => this.mat(c);
-    const spec = { sheep: ['#e9e2d0', 0.5, 0.42, 0.75], goat: ['#2c2622', 0.42, 0.38, 0.7], donkey: ['#8a8176', 0.6, 0.55, 1.2] }[kind];
-    const [col, h, w, l] = spec;
-    const body = new THREE.Mesh(new THREE.BoxGeometry(w, h, l), M(col)); body.position.y = h + 0.25; g.add(body);
-    const head = new THREE.Mesh(new THREE.BoxGeometry(w * 0.55, h * 0.6, l * 0.4), M(kind === 'sheep' ? '#3a3028' : col)); head.position.set(0, h * 1.5 + 0.25, l * 0.6); g.add(head);
-    if (kind === 'donkey') { for (const o of [-0.1, 0.1]) { const e = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.3, 0.06), M(col)); e.position.set(o, h * 2 + 0.3, l * 0.55); g.add(e); } }
-    const legs = [];
-    for (const [a, b] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) { const lg = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.45 + (kind === 'donkey' ? 0.2 : 0), 0.08), M(kind === 'sheep' ? '#3a3028' : col)); lg.geometry.translate(0, -0.22, 0); lg.position.set(a * w * 0.35, h * 0.6 + 0.35, b * l * 0.35); g.add(lg); legs.push(lg); }
-    if (kind === 'donkey') { const p = new THREE.Mesh(new THREE.BoxGeometry(w * 1.5, 0.35, 0.5), M('#a98a52')); p.position.y = h * 1.55 + 0.25; g.add(p); }
-    g.userData = { legs, animal: true };
-    g.traverse(m => { if (m.isMesh) m.castShadow = true; });
-    return g;
+  animal(kind) { // see animals.js
+    const mat = this.hideMat || (this.hideMat = makeMaterial('#ffffff', 'plain', { vertexColors: true, rough: 0.95, env: 0.45, side: THREE.DoubleSide }));
+    return buildAnimal(kind, mat, this.herd || (this.herd = {}));
   }
   // npc: {role, fig opts, behavior: 'walk'|'work'|'talk'|'sit'|'stand'|'graze'|'follow', path, lines, name}
   npc(x, z, spec) {
@@ -750,7 +788,7 @@ STYLES.jerusalem = (W, o) => {
     W.poi(ax, N + 10, 'The Antonia Fortress', 'Herod\'s fortress, named for Mark Antony, overlooked the Temple courts. Roman soldiers watched the crowds from here at the feasts and ran down the steps to rescue Paul.', 'Acts 21:31-40');
   }
   // south: southern steps, Huldah gates, plaza, ritual baths
-  W.box(120, 1, 30, '#d9cdb0', 0, -1.2, 24, 0);
+  W.box(120, 3.5, 30, '#d9cdb0', 0, -3.7, 24, 0);
   W.surfaces.push({ x: 0, z: 24, hw: 60, hd: 15, y: -0.2 });
   for (let i = 0; i < 10; i++) { const top = -3.6 + i * (3.1 / 9); W.box(110, top + 6, 1.25, '#e1d6bc', 0, -6, 48.6 - i * 1.2, 0); }
   W.surfaces.push({ x: 0, z: 43, hw: 55, hd: 6, ramp: true, y0: -0.2, y1: -3.8 });
@@ -883,10 +921,58 @@ function townBase(W, o, pal) {
   return green;
 }
 
+// A Canaanite tower temple on the plan dug up at Shechem: about 21 by 26 m, walls about 5 m thick, two entrance towers,
+// two rows of three columns, and an altar and standing stone in the court. x, z: its middle; y: the floor. The door faces +z.
+function towerTemple(W, x, z, y) {
+  const brick = W.mat('#bd9c6e', { kind: 'brick', size: 4.2 }), plaster = W.mat('#d8c29a', { kind: 'plaster', bump: 1.3, size: 3.4 }), stone = W.mat('#a89c86', { kind: 'rubble' }), pale = W.mat('#cfc3a8', { kind: 'rubble', size: 2 }), wood = W.mat('#5f432b', { kind: 'wood' }), floor = W.mat('#cdb88f', { kind: 'plaster', bump: 0.8 });
+  const B = (w, h, d, m, a, b, c, solid) => W.box(w, h, d, m, x + a, y + b, z + c, 0, solid), HW = 10.5, HD = 13, T = 4.6, H = 11, door = 1.9;
+  // walls: rough stone at the foot, mudbrick above, a plastered band and a parapet
+  const wall = (w, d, a, c, h = H) => { B(w + 0.5, 2.6, d + 0.5, stone, a, -1.3, c); B(w, h, d, brick, a, 0, c, true); B(w + 0.24, 0.5, d + 0.24, plaster, a, h - 0.9, c); B(w + 0.1, 0.35, d + 0.1, wood, a, h * 0.52, c); };
+  wall(T, HD * 2, -HW + T / 2, 0); wall(T, HD * 2, HW - T / 2, 0); wall(HW * 2 - T * 2, T, 0, -HD + T / 2);
+  for (const s of [-1, 1]) wall(HW - T - door, T, s * (door + (HW - T - door) / 2), HD - T / 2);
+  B(door * 2, H - 5, T, brick, 0, 5, HD - T / 2); B(door * 2 + 1.6, 0.5, T + 0.3, wood, 0, 4.7, HD - T / 2); // wall over the door, on a timber lintel
+  // shallow upright niches break up the long side walls
+  for (const s of [-1, 1]) for (let i = 0; i < 5; i++) B(0.35, H - 1.6, 2.2, brick, s * (HW + 0.15), 0.4, -10.4 + i * 4.5);
+  for (let i = 0; i < 4; i++) B(2.2, H - 1.6, 0.35, brick, -7.5 + i * 5, 0.4, -HD - 0.15);
+  // flat roof: beams, reeds and mud plaster, with a low parapet
+  B(HW * 2 - T * 2 + 0.4, 0.35, HD * 2 - T * 2 + 0.4, W.mat('#8a7357', { kind: 'plaster' }), 0, 8.4, 0);
+  for (let i = 0; i < 9; i++) B(HW * 2 - T * 2 + 0.3, 0.3, 0.3, wood, 0, 8.1, -7.4 + i * 1.85);
+  for (let i = 0; i < 13; i++) for (const s of [-1, 1]) B(0.9, 0.9, 1.2, brick, s * (HW - 0.45), H, -12.2 + i * 1.95); for (let i = 0; i < 10; i++) B(1.2, 0.9, 0.9, brick, -9.2 + i * 2.05, H, -HD + 0.45);
+  // the two towers, with window slits for the stairs, timber bands and stepped tops
+  for (const s of [-1, 1]) {
+    const a = s * 7, c = HD + 1.6; B(7.5, 2.8, 7.5, stone, a, -1.4, c); B(7, 15, 7, brick, a, 0, c, true);
+    for (const h of [4.6, 9.2]) B(7.12, 0.34, 7.12, wood, a, h, c); B(7.3, 0.6, 7.3, plaster, a, 13.6, c);
+    for (let i = 0; i < 4; i++) for (const e of [-1, 1]) { B(1.05, 1, 0.9, brick, a - 2.97 + i * 1.98, 15, c + e * 3.05); if (i % 3) B(0.9, 1, 1.05, brick, a + e * 3.05, 15, c - 2.97 + i * 1.98); }
+    for (const [h, o] of [[2.9, -1.2], [6.6, 1.2], [11, 0]]) { B(0.9, 1.7, 0.12, plaster, a + o, h - 0.2, c + 3.5); B(0.45, 1.3, 0.16, PAL.dark, a + o, h, c + 3.52); }
+    for (const e of [-1.9, 1.9]) B(1.1, 13.4, 0.3, brick, a + e, 0.2, c + 3.55);
+    for (let i = 0; i < 4; i++) B(0.24, 0.24, 0.9, wood, a - 2.4 + i * 1.6, 8.5, c + 3.7); // beam ends
+    B(0.7, 5.2, T + 0.5, pale, s * (door + 0.02), 0, HD - T / 2 + 0.1); // stone door posts
+    // a tall wooden door standing open against the passage wall
+    B(0.14, 4.3, 1.55, wood, s * (door - 0.42), 0.1, HD + 0.4); for (const h of [0.9, 2.3, 3.7]) B(0.2, 0.14, 1.5, W.mat('#8c6a3a', { kind: 'metal' }), s * (door - 0.42), h, HD + 0.4);
+    W.colliders.push({ x: x + s * (door - 0.1), z: z + HD - T / 2, hw: 0.4, hd: 2.6, rot: 0 });
+  }
+  // floor, threshold and court
+  B(HW * 2 - T * 2, 1.1, HD * 2 - T * 2, floor, 0, -1.02, 0); B(door * 2, 1.15, T + 0.6, pale, 0, -1.05, HD - T / 2); B(26, 1.2, 15.5, floor, 0, -1.14, HD + 12.5); B(6.4, 1.25, 7.4, pale, 0, -1.13, HD + 1.8);
+  // inside: two rows of three wooden columns on stone bases, benches, offering stands, and a stepped platform at the back
+  for (const s of [-1, 1]) for (const c of [-4.5, 0, 4.5]) { W.cyl(0.62, 0.7, 0.35, pale, x + s * 2.6, y + 0.05, z + c, 18); W.cyl(0.34, 0.4, 7.5, wood, x + s * 2.6, y + 0.4, z + c, 18); W.cyl(0.55, 0.36, 0.35, wood, x + s * 2.6, y + 7.75, z + c, 18); W.colliders.push({ x: x + s * 2.6, z: z + c, r: 0.5 }); }
+  for (const s of [-1, 1]) B(0.8, 0.5, 11, plaster, s * 5.4, 0.06, 0.6);
+  B(5.4, 0.45, 2.6, pale, 0, 0.05, -6.9, true); B(4.2, 0.45, 1.8, pale, 0, 0.5, -7.3); B(1.5, 2.5, 0.3, W.mat('#8f8674', { kind: 'plaster', bump: 2 }), 0, 0.95, -7.7);
+  const turn = (pts, col, a, c, h = 0.06, n = 24) => { const g = new THREE.LatheGeometry(pts.map(p => new THREE.Vector2(...p)), n); W.add(g, W.mat(col, { kind: 'plaster', side: THREE.DoubleSide }), x + a, y + h, z + c); };
+  const stand = [[0.24, 0], [0.2, 0.1], [0.12, 0.35], [0.1, 0.7], [0.13, 0.85], [0.3, 1.0], [0.28, 1.02], [0.08, 0.92]], jar = [[0.02, 0], [0.1, 0.02], [0.24, 0.3], [0.3, 0.58], [0.27, 0.82], [0.13, 0.95], [0.11, 1.05], [0.15, 1.1], [0.12, 1.1]];
+  for (const s of [-1, 1]) turn(stand, '#a8643f', s * 1.9, -5.1); for (const [a, c] of [[-4.5, 6.9], [-3.9, 7.4], [4.6, 7], [-4.6, -7.6], [4.5, -7.4], [3.9, -7.9]]) turn(jar, '#b5794f', a, c);
+  // lamps and a low fire so you can see inside
+  for (const [a, c, k] of [[0, -4.8, 16], [0, 4.5, 9]]) { const l = new THREE.PointLight('#ffb066', k, 15, 1.7); l.position.set(x + a, y + 3.1, z + c); W.scene.add(l); W.anim.push(t => { l.intensity = k * (0.92 + Math.sin(t * 8 + c) * 0.06 + Math.sin(t * 21) * 0.04); }); }
+  const flame = new THREE.MeshBasicMaterial({ color: '#ffc069' }); for (const s of [-1, 1]) { const f = new THREE.Mesh(new THREE.SphereGeometry(0.07, 10, 8), flame); f.scale.y = 1.9; f.position.set(x + s * 1.9, y + 1.12, z - 5.1); W.scene.add(f); W.anim.push(t => { f.scale.y = 1.8 + Math.sin(t * 11 + s) * 0.35; }); }
+  // court: the altar 6.5 m from the door, and the great standing stone to the south-east of it in its stone socket
+  W.noPlants = (a, b) => Math.abs(a - x) < 14 && b > z - 15 && b < z + 35;
+  const ac = HD + 5.4 + 6.5; B(2.9, 0.18, 2.4, pale, 0, 0.05, ac); B(2.2, 0.55, 1.65, stone, 0, 0.2, ac, true); B(1.9, 0.06, 1.35, W.mat('#4b433c', { kind: 'plaster' }), 0, 0.74, ac);
+  B(2.3, 0.6, 1.3, pale, 5, 0.03, ac + 2, true); { const sh = new THREE.Shape(); sh.moveTo(-0.74, 0); sh.lineTo(-0.72, 1.7); sh.quadraticCurveTo(-0.6, 2.35, 0.05, 2.45); sh.quadraticCurveTo(0.68, 2.3, 0.73, 1.6); sh.lineTo(0.75, 0); const g = new THREE.ExtrudeGeometry(sh, { depth: 0.3, bevelEnabled: true, bevelSize: 0.06, bevelThickness: 0.06, bevelSegments: 3, curveSegments: 10 }); g.translate(0, 0, -0.15); W.add(g, W.mat('#d6ccb6', { kind: 'plaster', bump: 2.4, size: 2 }), x + 5, y + 0.55, z + ac + 2); }
+}
+
 // tell-based walled town: used by "iron" (Israelite) and "bronze" (Canaanite)
 function tellTown(W, o, kind) {
   const R = 80, TH = kind === 'bronze' ? 16 : 10;
-  W.groundFn = (x, z) => { const r = Math.hypot(x, z); return TH * sstep(R + (kind === 'bronze' ? 38 : 26), R - 4, r) + (fbm(x * 0.02, z * 0.02) - 0.5) * 3 + (r > 200 ? (r - 200) * 0.05 : 0); };
+  W.groundFn = (x, z) => { const r = Math.hypot(x, z); return TH * sstep(R + (kind === 'bronze' ? 38 : 26), R - 4, r) + (fbm(x * 0.02, z * 0.02) - 0.5) * 3 * (kind === 'bronze' ? sstep(0, 10, Math.max(Math.abs(x) - 14, Math.abs(z + 20) - 28)) : 1) + (r > 200 ? (r - 200) * 0.05 : 0); };
   const green = townBase(W, o);
   const walls = kind === 'bronze' ? PAL.mud : PAL.limestone, roof = PAL.roofMud;
   const gateA = Math.PI / 2; // south
@@ -907,14 +993,13 @@ function tellTown(W, o, kind) {
   for (let i = 0; i < 14; i++) {
     const a = W.rand(0, Math.PI * 2), r = W.rand(22, 52), x = Math.cos(a) * r, z = Math.sin(a) * r;
     if (z > 30 && Math.abs(x) < 14) continue;
+    if (kind === 'bronze' && Math.abs(x) < 21 && z > -52 && z < 8) continue; // the temple and its court
     W.house(x, z, W.rand(7, 10), W.rand(7, 10), W.rand(2.6, 3.4), walls, roof, W.pick([0, Math.PI / 2, Math.PI, -Math.PI / 2]), { y: TH - 0.3, parapet: kind === 'iron', ladder: W.r() < 0.4 });
   }
   // central building: palace/temple
   if (kind === 'bronze') {
-    W.box(16, 9, 22, '#b8996e', 0, TH - 0.3, -24, 0, true);
-    for (const s of [-1, 1]) W.box(5, 12, 5, '#b3946a', s * 6, TH - 0.3, -12.5, 0, true);
-    W.box(3, 5, 0.3, PAL.dark, 0, TH - 0.3, -12.9, 0);
-    W.poi(0, -6, 'Temple (migdal)', 'Canaanite cities had thick-walled "tower temples" with two towers at the entrance, like those at Shechem and Megiddo. Here the gods of Canaan, El, Baal and Asherah, were worshiped.', 'Judg 9:46; 1 Kgs 18:21');
+    towerTemple(W, 0, -28, TH);
+    W.poi(0, -3, 'Tower temple (migdal)', 'Canaanite cities had thick-walled "tower temples", like those dug up at Shechem and Megiddo. Stairs climbed inside the two towers, and rows of columns held up the roof. An altar and a tall standing stone stood in the court. Here the gods of Canaan, El, Baal and Asherah, were worshiped. This one shows the type; not every city has had one found.', 'Judg 9:46; 1 Kgs 18:21');
   } else {
     W.box(20, 6, 14, '#cbbd9e', -4, TH - 0.3, -28, 0, true);
     for (let i = 0; i < 3; i++) W.house(24, -18 + i * 9, 18, 7, 3.6, '#c6b794', PAL.roofMud, 0, { y: TH - 0.3 });
@@ -936,8 +1021,8 @@ function tellTown(W, o, kind) {
   P(0, R + 30, { name: 'Farmer', behavior: 'walk', path: [[0, R + 30], [0, R - 6], [-20, 10], [0, R + 30], [40, 160]], look: look(W, cult, { carry: 'staff' }), lines: ['The early rains have come. Time to plough before the ground hardens.'], note: 'Deut 11:14: the early and the late rain.' });
   P(2, R + 30, { animal: 'donkey', behavior: 'walk', path: [[2, R + 30], [2, R - 6], [-18, 10], [2, R + 30], [42, 160]], speed: 1.1 });
   const wa = 2.2; P(Math.cos(wa) * (R + 1), Math.sin(wa) * (R + 1), { name: 'Watchman', behavior: 'stand', y: TH + 6, look: look(W, cult, { carry: 'spear', robe: '#8e3b2e' }), lines: ['Watchman, what of the night? All quiet on the road from the coast.'], note: 'Isa 21:11-12; Ezek 33:2-6.' });
-  for (let i = 0; i < 3; i++) P(W.rand(-30, 30), W.rand(-30, 30), { name: 'Child', behavior: 'wander', radius: 18, speed: 2, look: { ...look(W, cult, { head: 'bare' }), scale: 0.62 }, lines: ['Have you seen the new lambs?'], note: 'Zech 8:5: boys and girls playing in the streets.' });
-  for (let i = 0; i < 5; i++) P(W.rand(-40, 40), W.rand(-40, 40), { name: kind === 'bronze' ? 'Townsman' : 'Villager', behavior: 'wander', radius: 30, look: look(W, cult, { female: W.r() < 0.5 }), lines: kind === 'bronze' ? ['Pharaoh\'s officials want more grain this year.', 'A merchant from Byblos says cedar is dear.'] : ['Shalom!', 'My son is up on the roof drying the flax.'], note: kind === 'bronze' ? 'The Amarna letters show Canaanite cities paying tribute to Egypt.' : 'Josh 2:6: Rahab hid the spies under flax on her roof.' });
+  for (let i = 0; i < 3; i++) P(W.rand(-30, 30), kind === 'bronze' ? W.rand(8, 40) : W.rand(-30, 30), { name: 'Child', behavior: 'wander', radius: 18, speed: 2, look: { ...look(W, cult, { head: 'bare' }), scale: 0.62 }, lines: ['Have you seen the new lambs?'], note: 'Zech 8:5: boys and girls playing in the streets.' });
+  for (let i = 0; i < 5; i++) P(W.rand(-40, 40), kind === 'bronze' ? W.rand(6, 44) : W.rand(-40, 40), { name: kind === 'bronze' ? 'Townsman' : 'Villager', behavior: 'wander', radius: 30, look: look(W, cult, { female: W.r() < 0.5 }), lines: kind === 'bronze' ? ['Pharaoh\'s officials want more grain this year.', 'A merchant from Byblos says cedar is dear.'] : ['Shalom!', 'My son is up on the roof drying the flax.'], note: kind === 'bronze' ? 'The Amarna letters show Canaanite cities paying tribute to Egypt.' : 'Josh 2:6: Rahab hid the spies under flax on her roof.' });
   P(-120, 120, { name: 'Shepherd', behavior: 'wander', radius: 20, look: look(W, cult, { carry: 'staff' }), lines: ['A lion or a bear comes, I go after it. The sheep are my father\'s.'], note: '1 Sam 17:34-35.' });
   W.flock(-120, 120, 10);
   W.start = { x: 0, z: R + 40, yaw: Math.PI };
@@ -1068,35 +1153,8 @@ STYLES.mesopotamia = (W, o) => {
   W.start = { x: 0, z: 100, yaw: Math.PI }; W.center.set(0, 0, -30); W.overviewDist = 260;
 };
 
-STYLES.egypt = (W, o) => {
-  W.groundFn = (x, z) => (fbm(x * 0.01, z * 0.01) - 0.5) * 2 + (x > 100 ? -2 : 0) + (x < -250 ? (-250 - x) * 0.1 : 0);
-  W.sky('#8fbde0', '#f3ead8', '#efe6d4', 160, 1600); W.lights('#fff2d0', '#d8e6f0', '#b8a070');
-  W.water(-1, '#4d8a8a', 6000);
-  W.makeGround(W.groundColors('#8f9656', '#a9a165', '#c9b68a'));
-  W.horizon('#d6c29a', 1300, 3000, 10, 60);
-  // temple pylon and hall
-  const ty = W.gy(0, -80);
-  for (const s of [-1, 1]) { const g = new THREE.BoxGeometry(22, 20, 8); g.translate(0, 10, 0); const p = g.attributes.position; for (let i = 0; i < p.count; i++) if (p.getY(i) > 10) p.setX(i, p.getX(i) * 0.82); W.add(g, '#e2d2b0', s * 14, ty, -60); }
-  W.box(6, 9, 1, PAL.dark, 0, ty, -56, 0);
-  const cs = []; for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) cs.push([-12 + i * 8, ty, -72 - j * 8, true]);
-  W.columns(cs, 1.2, 10, '#e6d8b8');
-  W.box(32, 1.2, 34, '#d9c9a6', 0, ty + 11.5, -84, 0);
-  W.cyl(0.6, 1.2, 18, '#d8c08a', -8, ty, -50, 4); W.cyl(0.6, 1.2, 18, '#d8c08a', 8, ty, -50, 4);
-  W.poi(0, -46, 'Temple', 'Egyptian temples had great sloping gateways (pylons), columned halls and obelisks. Egypt honored many gods, which the plagues exposed as powerless.', 'Exod 12:12; Num 33:4');
-  for (let i = 0; i < 45; i++) { const x = W.rand(-160, 90), z = W.rand(-40, 160); W.house(x, z, W.rand(6, 9), W.rand(6, 9), W.rand(2.6, 3.4), PAL.white, '#cfc2a2', W.pick([0, Math.PI / 2]), { ladder: W.r() < 0.3 }); }
-  // brickyards
-  for (let i = 0; i < 8; i++) for (let j = 0; j < 3; j++) W.box(1.2, 0.5 + j * 0.5, 0.7, '#8c6e4e', -140 + i * 1.5, W.gy(-140, -40), -40 + j * 0.01, 0);
-  W.poi(-136, -34, 'Brickmaking', 'Bricks were made of Nile mud mixed with straw, shaped in wooden molds and dried in the sun. Tomb paintings show foreign workers making bricks.', 'Exod 1:14; Exod 5:6-19');
-  for (let i = 0; i < 40; i++) W.tree('palm', W.rand(80, 200), W.rand(-250, 250));
-  for (let i = 0; i < 5; i++) W.boat(W.rand(140, 240), W.rand(-150, 150), W.rand(0, 3), -1);
-  const P = (x, z, s) => W.npc(x, z, s);
-  P(-138, -30, { name: 'Brickmaker', behavior: 'work', look: look(W, 'israelite', { head: 'scarf', robe: '#c9b79a' }), lines: ['The same number of bricks as before, and now we gather our own straw!'], note: 'Exod 5:10-14.' });
-  P(-132, -26, { name: 'Taskmaster', behavior: 'stand', look: look(W, 'egypt', { carry: 'staff' }), lines: ['Faster! The king\'s store city will not build itself.'], note: 'Exod 1:11: they set taskmasters over them.' });
-  P(0, -40, { name: 'Priest', behavior: 'walk', path: [[0, -40], [0, 20]], look: look(W, 'egypt', { head: 'bare' }), lines: ['The river rises by the will of the gods. This year the flood was good.'], note: 'Egypt depended on the yearly Nile flood (Gen 41).' });
-  P(120, 10, { name: 'Fisherman', behavior: 'work', look: look(W, 'egypt'), lines: ['Fish, papyrus, reeds for baskets. The river gives everything.'], note: 'Exod 2:3: a basket of papyrus among the reeds of the Nile.' });
-  for (let i = 0; i < 8; i++) P(W.rand(-80, 60), W.rand(0, 120), { name: 'Townsperson', behavior: 'wander', radius: 30, look: look(W, 'egypt', { female: W.r() < 0.5 }), lines: ['The Asiatic herdsmen in the east graze their flocks by the delta marshes.', 'The grain in the king\'s storehouses fed the whole world in the famine.'], note: 'Gen 46:34; Gen 41:57.' });
-  W.start = { x: -40, z: 140, yaw: Math.PI }; W.center.set(-20, 0, -20); W.overviewDist = 260;
-};
+// Egypt: see egypt.js
+STYLES.memphis = (W, o) => buildMemphis(W, o, look); STYLES.goshen = (W, o) => buildGoshen(W, o, look); STYLES.rameses = (W, o) => buildRameses(W, o, look); STYLES.pithom = (W, o) => buildPithom(W, o, look);
 
 STYLES.tabernacle = (W, o) => {
   W.groundFn = (x, z) => (fbm(x * 0.006, z * 0.006) - 0.5) * 10 + (z < -250 ? (-250 - z) * 0.6 : 0);
@@ -1310,17 +1368,18 @@ export function npcVoice(n) {
 }
 
 // ---------- public API ----------
-export const STYLE_NAMES = { gethsemane: 'Garden on the Mount of Olives', golgotha: 'Outside the city wall', galilee: 'Galilean lakeside village', jerusalem: "Herod's Temple Mount", iron: 'Israelite walled town', bronze: 'Canaanite city', camp: "Herdsmen's tent camp", judean: 'Jewish hill village', roman: 'Greco-Roman city', mesopotamia: 'Mesopotamian city', egypt: 'Egyptian town on the Nile', tabernacle: 'Wilderness camp and tabernacle', desert: 'Open country', lachish: 'Lachish under Assyrian siege, 701 BC', ephesus: 'Ephesus in Paul\'s day', nazareth: 'The village of Nazareth' };
+export const STYLE_NAMES = { gethsemane: 'Garden on the Mount of Olives', golgotha: 'Outside the city wall', galilee: 'Galilean lakeside village', jerusalem: "Herod's Temple Mount", iron: 'Israelite walled town', bronze: 'Canaanite city', camp: "Herdsmen's tent camp", judean: 'Jewish hill village', roman: 'Greco-Roman city', mesopotamia: 'Mesopotamian city', memphis: 'Memphis, old capital of Egypt', goshen: 'Goshen, in the Nile delta', rameses: 'Rameses, royal city of the delta', pithom: 'Pithom, a store city', tabernacle: 'Wilderness camp and tabernacle', desert: 'Open country', lachish: 'Lachish under Assyrian siege, 701 BC', ephesus: 'Ephesus in Paul\'s day', nazareth: 'The village of Nazareth' };
 
 export function createTown(style, opt, host) {
   const W = new World(opt);
   (STYLES[style] || STYLES.desert)(W, opt);
-  if (!W.noScatter) { const g = opt.green ?? 0.5, h = W.size * 0.45; W.scatter(HIGH ? 2600 : 1400, [-h, h, -h, h], { shrub: g > 0.55 ? '#6f7d48' : g > 0.3 ? '#7f8456' : '#8f8a62', grass: g > 0.55 ? '#8e9a58' : '#a39a66' }); }
+  if (!W.noScatter) { const g = opt.green ?? 0.5, h = W.size * 0.45; W.scatter(HIGH ? 2600 : 1400, [-h, h, -h, h], { skip: W.noPlants, shrub: g > 0.55 ? '#6f7d48' : g > 0.3 ? '#7f8456' : '#8f8a62', grass: g > 0.55 ? '#8e9a58' : '#a39a66' }); }
   if (opt.jesus) addJesus(W, opt.jesus);
   W.finalize();
   return new Viewer(W, host, opt);
 }
 
+let PACE = 0; // kept while you move from town to town
 class Viewer {
   constructor(W, host, opt) {
     this.W = W; this.opt = opt; this.host = host;
@@ -1332,7 +1391,7 @@ class Viewer {
     const st = W.start; this.player.position.set(st.x, W.heightAt(st.x, st.z, 200), st.z); this.player.rotation.y = st.yaw;
     this.pyaw = st.yaw; this.vy = 0;
     this.player.userData.detail();
-    W.scene.add(this.player); this.player.visible = false;
+    W.scene.add(this.player); this.player.visible = false; this.setPace(PACE);
     this.cyaw = st.yaw + Math.PI; this.cpitch = 0.28; this.cdist = 5.5;
     this.near = null; this.tour = null;
     this.buildUI();
@@ -1342,7 +1401,7 @@ class Viewer {
     const h = this.host; h.innerHTML = '';
     h.insertAdjacentHTML('beforeend', `
       <div class="sc-top"><button class="sc-back" id="scBack">‹ <span class="lg-only">Back to map</span><span class="sm-only">Map</span></button><div class="sc-title"><b id="scName"></b><span id="scStyle"></span></div><button class="sc-tourb" id="scTour"><span class="lg-only">Guided tour</span><span class="sm-only">Tour</span></button><button class="sc-mode" id="scMode">Walk the streets</button><button class="sc-music" id="scMusic" aria-label="Music on or off"></button></div>
-      <div class="sc-note" id="scNote"></div><button class="sc-why" id="scWhy">Why it looks this way</button><button class="sc-jesus" id="scJesus" hidden>Go to Jesus</button>
+      <div class="sc-note" id="scNote"></div><button class="sc-why" id="scWhy">Why it looks this way</button><div class="sc-pace" id="scPace" role="group" aria-label="Your speed" hidden><button data-pace="0">Walk</button><button data-pace="1">Run</button><button data-pace="2">Ride a colt</button></div><button class="sc-jesus" id="scJesus" hidden>Go to Jesus</button>
       <div class="sc-src" id="scSrc" hidden><button class="sc-x" id="scSrcX" aria-label="Close">×</button><div id="scSrcB"></div></div>
       <div class="sc-card" id="scCard" hidden><b id="scCardT"></b><p id="scCardP"></p><p class="sc-ref" id="scCardR"></p><button id="scTalk">Talk</button>
         <div class="sc-nav" id="scNav" hidden><button id="scPrev" aria-label="Previous stop">‹</button><span id="scCount"></span><button id="scNext" aria-label="Next stop">›</button><button id="scListen" class="ghost" hidden>Listen</button><button id="scEnd" class="ghost">End tour</button></div></div>
@@ -1357,13 +1416,25 @@ class Viewer {
   }
   hint() {
     const touch = matchMedia('(pointer: coarse)').matches;
-    this.$('scHint').textContent = this.mode === 'fly' ? (touch ? 'Drag to turn · pinch to zoom' : 'Drag to turn · scroll to zoom') : (touch ? 'Left thumb: walk · drag elsewhere: look' : 'WASD or arrows to walk · Shift to run · drag to look · E to talk');
+    this.$('scHint').textContent = this.mode === 'fly' ? (touch ? 'Drag to turn · pinch to zoom' : 'Drag to turn · scroll to zoom') : (touch ? 'Left thumb: walk · drag elsewhere: look' : 'WASD or arrows to walk · 1 2 3 for speed · drag to look · E to talk');
     const sm = innerWidth < 760; this.$('scMode').textContent = this.mode === 'fly' ? (sm ? 'Walk' : 'Walk the streets') : (sm ? 'Fly' : 'Fly over');
     this.$('scJoy').hidden = !(this.mode === 'walk' && touch);
   }
+  // how fast you go: 0 walk, 1 run, 2 riding a colt
+  setPace(p) {
+    PACE = this.pace = p; const W = this.W;
+    if (p === 2 && !this.colt) {
+      this.colt = W.animal('colt'); this.rider = W.figure({ robe: '#3e5b7a', cloak: '#c9b79a', head: 'scarf', headColor: '#e6dcc6', beard: true, pose: 'ride' });
+      this.rider.userData.detail(); W.scene.add(this.colt, this.rider); this.ride = 0;
+    }
+    if (p === 2) this.colt.rotation.y = this.pyaw;
+    this.cdist = p === 2 ? Math.max(this.cdist, 6.5) : Math.min(this.cdist, 5.5); this.showPlayer();
+    if (this.$) this.host.querySelectorAll('[data-pace]').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.pace === p)));
+  }
+  showPlayer() { const on = this.mode === 'walk', r = this.pace === 2; this.player.visible = on && !r; if (this.colt) this.colt.visible = this.rider.visible = on && r; }
   setMode(m) {
     if (m === 'walk' && this.tour != null) this.tourEnd();
-    this.mode = m; this.player.visible = m === 'walk'; this.auto = m === 'fly';
+    this.mode = m; this.showPlayer(); this.$('scPace').hidden = m !== 'walk'; this.auto = m === 'fly';
     if (m === 'walk') { this.cyaw = this.pyaw + Math.PI; }
     this.hint();
   }
@@ -1373,6 +1444,7 @@ class Viewer {
     const L = (t, ev, fn, o) => { t.addEventListener(ev, fn, o); this.on.push([t, ev, fn, o]); };
     L(this.$('scMode'), 'click', () => this.setMode(this.mode === 'fly' ? 'walk' : 'fly'));
     L(this.$('scBack'), 'click', () => this.opt.onExit && this.opt.onExit());
+    this.host.querySelectorAll('[data-pace]').forEach(b => L(b, 'click', () => { this.setPace(+b.dataset.pace); b.blur(); }));
     L(this.$('scTalk'), 'click', () => this.talk());
     L(this.$('scJesus'), 'click', () => this.goToJesus());
     L(this.$('scTour'), 'click', () => this.tourGo(0));
@@ -1383,7 +1455,7 @@ class Viewer {
     L(this.$('scSrcX'), 'click', () => { this.$('scSrc').hidden = true; });
     L(this.$('scMusic'), 'click', () => { if (this.opt.toggleMusic) this.opt.toggleMusic().then(() => this.musicLabel()); });
     L(this.$('scListen'), 'click', () => { const q = this.W.pois[this.tour]; if (q && this.opt.speak) this.opt.speak(q.title + '. ' + q.text); });
-    L(window, 'keydown', e => { if (e.target.tagName === 'INPUT') return; this.keys[e.code] = true; if (e.code === 'KeyE') this.talk(); });
+    L(window, 'keydown', e => { if (e.target.tagName === 'INPUT') return; this.keys[e.code] = true; if (e.code === 'KeyE') this.talk(); const pace = ['Digit1', 'Digit2', 'Digit3'].indexOf(e.code); if (pace >= 0 && this.mode === 'walk') this.setPace(pace); });
     L(window, 'keyup', e => { this.keys[e.code] = false; });
     const ptrs = new Map(); let pinch0 = 0, dist0 = 0;
     L(el, 'pointerdown', e => { ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY }); el.setPointerCapture(e.pointerId); this.auto = false; if (ptrs.size === 2) { const [a, b] = [...ptrs.values()]; pinch0 = Math.hypot(a.x - b.x, a.y - b.y); dist0 = this.mode === 'fly' ? this.dist : this.cdist; } });
@@ -1427,7 +1499,7 @@ class Viewer {
   goToJesus() { // walk mode, standing a few steps in front of him
     const j = this.W.jesus; if (!j) return; const [x, z] = j.from, q = j.npc.mesh.position;
     this.setMode('walk'); this.player.position.set(x, this.W.heightAt(x, z, j.y ?? 200), z); this.vy = 0;
-    this.pyaw = Math.atan2(q.x - x, q.z - z); this.player.rotation.y = this.pyaw; const [turn, tilt] = j.view || [0.3, 0.2]; this.cyaw = this.pyaw + Math.PI + turn; this.cpitch = tilt; this.near = null;
+    this.pyaw = Math.atan2(q.x - x, q.z - z); this.player.rotation.y = this.pyaw; const [turn, tilt] = j.view || [0.3, 0.2]; this.cyaw = this.pyaw + Math.PI + turn; this.cpitch = tilt; this.near = null; if (this.colt) this.colt.rotation.y = this.pyaw;
   }
   talk() {
     const n = this.near; if (!n) return;
@@ -1460,16 +1532,19 @@ class Viewer {
       if (this.near !== poi) { this.near = poi; this.$('scCardT').textContent = poi.title; this.$('scCardP').textContent = poi.text; this.$('scCardR').textContent = poi.ref || ''; this.$('scTalk').hidden = !this.opt.speak; this.$('scTalk').textContent = 'Listen'; card.hidden = false; }
     } else if (!best && !poi && this.near) { this.near = null; card.hidden = true; }
   }
+  setQuality(ratio, ao) { this.q = [ratio, ao]; if (this.post) this.post.setQuality(ratio, ao); }
   resize(w, h) { this.camera.aspect = w / h; this.camera.updateProjectionMatrix(); this.size = [w, h]; if (this.post) this.post.setSize(w, h); }
   render(r) {
     const W = this.W;
     if (!this.envDone) {
       this.envDone = true;
       try { W.scene.environment = this.env = envFromSky(r, W.skyMesh, W.groundTint); } catch (e) { console.warn(e); }
-      makePost(r, W.scene, this.camera).then(p => { if (this.disposed) { p && p.dispose(); return; } this.post = p; if (p && this.size) p.setSize(...this.size); }).catch(e => console.warn('post', e));
+      makePost(r, W.scene, this.camera).then(p => { if (this.disposed) { p && p.dispose(); return; } this.post = p; if (p && this.size) p.setSize(...this.size); if (p && this.q) p.setQuality(...this.q); }).catch(e => console.warn('post', e));
     }
     const tm = r.toneMapping, te = r.toneMappingExposure;
     r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = W.exposure;
+    r.shadowMap.autoUpdate = false; this.frames = (this.frames || 0) + 1; // shadows are redrawn every second frame; nobody can tell
+    if (this.frames < 4 || this.frames % 2 === 0) r.shadowMap.needsUpdate = true;
     if (this.post) this.post.comp.render(); else r.render(W.scene, this.camera);
     r.toneMapping = tm; r.toneMappingExposure = te;
   }
@@ -1485,19 +1560,28 @@ class Viewer {
       const p = this.player.position;
       if (mag > 0.05) {
         const a = Math.atan2(fx, fz) + this.cyaw;
-        const spd = (k.ShiftLeft || k.ShiftRight || mag > 0.95 && this.joy.x ** 2 + this.joy.y ** 2 > 0.9 ? 4.6 : 2.2) * mag;
-        const nx = p.x + Math.sin(a) * spd * dt, nz = p.z + Math.cos(a) * spd * dt;
-        const np = { x: nx, z: nz };
-        W.collide(np, 0.35, p.y);
-        const nh = W.heightAt(np.x, np.z, p.y);
-        if (nh - p.y < 1.0) { p.x = np.x; p.z = np.z; }
+        const spd = (k.ShiftLeft || k.ShiftRight || mag > 0.95 && this.joy.x ** 2 + this.joy.y ** 2 > 0.9 ? [4.6, 8, 13] : [2.2, 5.5, 9])[this.pace] * mag, wide = this.pace === 2 ? 0.6 : 0.35;
+        // several small steps, so going fast never carries you through a wall
+        for (let n = Math.ceil(spd * dt / 0.2), i = 0, d = spd * dt / n; i < n; i++) {
+          const np = { x: p.x + Math.sin(a) * d, z: p.z + Math.cos(a) * d };
+          W.collide(np, wide, p.y);
+          const nh = W.heightAt(np.x, np.z, p.y);
+          if (nh - p.y < 1.0) { p.x = np.x; p.z = np.z; if (nh > p.y) p.y = nh; }
+        }
         const lim = W.size / 2 - 5; p.x = THREE.MathUtils.clamp(p.x, -lim, lim); p.z = THREE.MathUtils.clamp(p.z, -lim, lim);
         this.pyaw = a; this.player.rotation.y = THREE.MathUtils.lerp(this.player.rotation.y, a, 1);
-        this.animFig(this.player, this.t * spd * 2.6, 'walk');
-      } else this.animFig(this.player, 0, 'stand');
+        this.going = spd; this.stride = (this.stride || 0) + dt * (this.pace === 2 ? 4 + spd * 0.75 : Math.min(spd * 2.6, 9 + spd * 0.6)); this.animFig(this.player, this.stride, 'walk');
+      } else { this.going = 0; this.animFig(this.player, 0, 'stand'); }
       const gh = W.heightAt(p.x, p.z, p.y);
       p.y = gh > p.y ? gh : Math.max(gh, p.y - 9 * dt);
       if (W.waterLevel !== null && p.y < W.waterLevel - 0.6) p.y = W.waterLevel - 0.6;
+      if (this.pace === 2) { // the colt turns and leans with the ground; the rider sits on its back
+        const c = this.colt, want = this.pyaw; let da = ((want - c.rotation.y + Math.PI * 3) % (Math.PI * 2)) - Math.PI; if (this.going) c.rotation.y += da * Math.min(1, dt * 9);
+        const s = Math.sin(c.rotation.y), co = Math.cos(c.rotation.y), lift = W.heightAt(p.x - s * 0.45, p.z - co * 0.45, p.y) - W.heightAt(p.x + s * 0.45, p.z + co * 0.45, p.y), tilt = Math.max(-0.4, Math.min(0.4, Math.atan2(lift, 0.9)));
+        c.rotation.order = 'YXZ'; c.position.copy(p); c.rotation.x += (tilt - c.rotation.x) * Math.min(1, dt * 8); this.ride += dt;
+        moveAnimal(c.userData, this.going ? this.stride : this.ride, this.going, false);
+        const R = this.rider; R.rotation.copy(c.rotation); R.rotation.x *= 0.4; R.position.set(p.x - s * 0.06, p.y + 0.3 + (c.userData.bob || 0) * 1.15, p.z - co * 0.06); this.animFig(R, this.ride, 'ride');
+      }
       // camera
       const tgt = new THREE.Vector3(p.x, p.y + 1.6, p.z);
       const cp = new THREE.Vector3(p.x + Math.sin(this.cyaw) * Math.cos(this.cpitch) * this.cdist, p.y + 1.6 + Math.sin(this.cpitch) * this.cdist, p.z + Math.cos(this.cyaw) * Math.cos(this.cpitch) * this.cdist);
@@ -1516,12 +1600,13 @@ class Viewer {
     }
     if (this.mode === 'walk' && W.sun) { const sc = W.sun.shadow.camera; if (sc.right !== 70) { sc.left = sc.bottom = -70; sc.right = sc.top = 70; sc.updateProjectionMatrix(); } }
     if (W.skyMesh) { W.skyMesh.position.copy(this.camera.position); W.skyMesh.material.uniforms.time.value = this.t; }
+    const eye = this.camera.position; for (const s of W.small) s.mesh.visible = s.c.distanceToSquared(eye) < s.d;
     this.updateNPCs(dt);
     this.updateNear(); this.fitCard(dt);
   }
   animFig(m, ph, act) {
     const u = m.userData; if (!u) return;
-    if (u.animal) { const s = act === 'walk' ? Math.sin(ph) * 0.5 : 0; u.legs.forEach((l, i) => l.rotation.x = (i % 2 ? s : -s)); return; }
+    if (u.animal) { moveAnimal(u, ph, act === 'walk' ? 1 : 0, act === 'feed'); return; }
     movePerson(u, ph, act);
   }
   updateNPCs(dt) {
@@ -1556,7 +1641,7 @@ class Viewer {
             moving = true;
           }
         }
-        if (!far) this.animFig(m, n.phase * (n.speed || 1) * 3, moving ? 'walk' : 'stand');
+        if (!far) this.animFig(m, n.phase * (n.speed || 1) * 3, moving ? 'walk' : b === 'graze' ? 'feed' : 'stand');
       } else if (!far) this.animFig(m, n.phase * 2, b === 'work' ? 'work' : b === 'talk' || b === 'teach' ? 'talk' : b === 'sit' ? 'sit' : 'stand');
       if (b === 'sit') m.position.y = W.heightAt(m.position.x, m.position.z, m.position.y + 0.5) - 0.42;
     }

@@ -6,7 +6,7 @@ const here = p => new URL(p, import.meta.url);
 globalThis.innerWidth = 1200; globalThis.innerHeight = 800; globalThis.matchMedia = () => ({ matches: false });
 globalThis.window = { addEventListener(){}, removeEventListener(){} };
 const q = () => ({ textContent:'', hidden:false, style:{}, addEventListener(){}, removeEventListener(){}, setPointerCapture(){}, getBoundingClientRect(){return {left:0,top:0,width:100,height:100}}, setAttribute(){}, classList:{toggle(){}} });
-const host = { innerHTML:'', insertAdjacentHTML(){}, querySelector: q };
+const host = { innerHTML:'', insertAdjacentHTML(){}, querySelector: q, querySelectorAll: () => [] };
 new Function('window', fs.readFileSync(here('../src/content.js'), 'utf8'))(globalThis.window);
 const B = globalThis.window.BLE, meta = JSON.parse(fs.readFileSync(here('../public/data/meta.json'), 'utf8'));
 const COAST = new Set(['caesarea', 'joppa', 'tyre', 'zarephath', 'paphos', 'malta', 'ephesus', 'thessalonica', 'alexandria', 'patmos', 'eziongeber']);

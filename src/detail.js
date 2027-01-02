@@ -28,7 +28,7 @@ export function addDetail(t, floor, max, anisotropy) {
   async function load(id, i, j) {
     const d = { id, i, j, used: ++used, state: 'loading' }; have.set(id, d); loading++;
     try {
-      const pic = ext => new Promise((res, rej) => { const im = new Image(); im.onload = () => res(im); im.onerror = () => rej(new Error(id)); im.src = `${DIR}${key}_${id}.${ext}`; });
+      const pic = ext => new Promise((res, rej) => { const im = new Image(); im.onload = () => res(im); im.onerror = () => rej(new Error(id)); im.src = `${DIR}${key}_${id}.${ext}`; }).then(im => im.decode().then(() => im));
       const [hr, im] = await Promise.all([fetch(`${DIR}${key}_${id}.png`), pic('webp')]);
       if (!hr.ok) throw new Error(id);
       const bmp = await createImageBitmap(await hr.blob(), { colorSpaceConversion: 'none', premultiplyAlpha: 'none' });
@@ -41,23 +41,25 @@ export function addDetail(t, floor, max, anisotropy) {
     loading--;
   }
 
-  // a grid of heights with one extra row of points all round that hangs down, to hide any crack at the edges
+  // a grid of heights with two extra rows of points all round: a narrow lip that laps over the main map, then a wall that hangs down.
+  // Together they hide any crack at the edges.
   function build(d, tex) {
-    const n = m.n, M = n + 2, pos = new Float32Array(M * M * 3), uv = new Float32Array(M * M * 2), idx = new Uint32Array((M - 1) * (M - 1) * 6);
+    const n = m.n, M = n + 4, pos = new Float32Array(M * M * 3), uv = new Float32Array(M * M * 2), idx = new Uint32Array((M - 1) * (M - 1) * 6);
     const west = (m.lon0 + d.i * m.deg - t.lonc) * t.m.kmx, north = -(m.lat1 - d.j * m.deg - t.latc) * t.m.kmy, w = m.deg * t.m.kmx, l = m.deg * t.m.kmy;
     let q = 0;
     for (let b = 0; b < M; b++) for (let a = 0; a < M; a++) {
-      const k = b * M + a, u = Math.min(n - 1, Math.max(0, a - 1)) / (n - 1), v = Math.min(n - 1, Math.max(0, b - 1)) / (n - 1);
-      pos[k * 3] = west + u * w; pos[k * 3 + 2] = north + v * l; uv[k * 2] = u; uv[k * 2 + 1] = 1 - v;
+      const k = b * M + a, u = Math.min(n - 1, Math.max(0, a - 2)) / (n - 1), v = Math.min(n - 1, Math.max(0, b - 2)) / (n - 1);
+      const ox = a < 2 ? -1 : a > M - 3 ? 1 : 0, oz = b < 2 ? -1 : b > M - 3 ? 1 : 0;
+      pos[k * 3] = west + u * w + ox * w * 0.004; pos[k * 3 + 2] = north + v * l + oz * l * 0.004; uv[k * 2] = u; uv[k * 2 + 1] = 1 - v;
       if (a < M - 1 && b < M - 1) { idx[q++] = k; idx[q++] = k + M; idx[q++] = k + 1; idx[q++] = k + M; idx[q++] = k + M + 1; idx[q++] = k + 1; }
     }
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.BufferAttribute(uv, 2)); g.setIndex(new THREE.BufferAttribute(idx, 1));
     d.mesh = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ map: tex, side: THREE.DoubleSide })); raise(d);
   }
   function raise(d) {
-    const n = m.n, M = n + 2, p = d.mesh.geometry.attributes.position, k = t.ex / 1000;
+    const n = m.n, M = n + 4, p = d.mesh.geometry.attributes.position, k = t.ex / 1000;
     for (let b = 0; b < M; b++) for (let a = 0; a < M; a++) {
-      const wall = a === 0 || b === 0 || a === M - 1 || b === M - 1, h = d.h[Math.min(n - 1, Math.max(0, b - 1)) * n + Math.min(n - 1, Math.max(0, a - 1))];
+      const wall = a === 0 || b === 0 || a === M - 1 || b === M - 1, h = d.h[Math.min(n - 1, Math.max(0, b - 2)) * n + Math.min(n - 1, Math.max(0, a - 2))];
       p.array[(b * M + a) * 3 + 1] = Math.max(h, floor) * k - (wall ? DROP[key] : 0);
     }
     p.needsUpdate = true; d.mesh.geometry.computeBoundingSphere(); d.ex = t.ex;

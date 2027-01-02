@@ -278,13 +278,18 @@ export async function makePost(renderer, scene, camera) {
     import('three/addons/postprocessing/EffectComposer.js'), import('three/addons/postprocessing/RenderPass.js'), import('three/addons/postprocessing/GTAOPass.js'),
     import('three/addons/postprocessing/OutputPass.js'), import('three/addons/postprocessing/ShaderPass.js')]);
   const size = renderer.getDrawingBufferSize(new THREE.Vector2());
-  const rt = new THREE.WebGLRenderTarget(size.x, size.y, { type: THREE.HalfFloatType, samples: 4 });
+  const rt = new THREE.WebGLRenderTarget(size.x, size.y, { type: THREE.HalfFloatType, samples: 4, depthTexture: new THREE.DepthTexture(size.x, size.y) });
   const comp = new EffectComposer(renderer, rt);
   comp.addPass(new RenderPass(scene, camera));
   const ao = new GTAOPass(scene, camera, size.x, size.y);
   ao.updateGtaoMaterial({ radius: 1.6, distanceExponent: 1.5, thickness: 1.5, scale: 1.2, samples: 12 });
   ao.updatePdMaterial({ lumaPhi: 10, depthPhi: 2, normalPhi: 3, radius: 6, rings: 2, samples: 12 });
   ao.blendIntensity = 0.85;
+  // Corner shading works from the depth of the picture just drawn, at half size. Left alone it would draw the whole town a second time.
+  ao.setGBuffer(rt.depthTexture, undefined);
+  const full = ao.render.bind(ao), sized = ao.setSize.bind(ao);
+  ao.render = (r, out, pic, ...a) => { ao.gtaoMaterial.uniforms.tDepth.value = ao.pdMaterial.uniforms.tDepth.value = pic.depthTexture; full(r, out, pic, ...a); };
+  ao.setSize = (w, h) => sized(Math.ceil(w / 2), Math.ceil(h / 2));
   comp.addPass(ao);
   comp.addPass(new OutputPass());
   const grade = new ShaderPass({ uniforms: { tDiffuse: { value: null } }, vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.); }',
@@ -294,5 +299,5 @@ export async function makePost(renderer, scene, camera) {
       vec2 q = vUv - 0.5; col *= 1.0 - dot(q, q) * 0.45;
       gl_FragColor = vec4(col, c.a); }` });
   comp.addPass(grade);
-  return { comp, ao, setSize(w, h) { comp.setSize(w, h); }, dispose() { comp.dispose(); rt.dispose(); ao.dispose && ao.dispose(); } };
+  return { comp, ao, setSize(w, h) { comp.setSize(w, h); }, setQuality(ratio, on) { ao.enabled = on; comp.setPixelRatio(ratio); }, dispose() { comp.dispose(); rt.dispose(); ao.dispose && ao.dispose(); } };
 }

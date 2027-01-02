@@ -46,6 +46,8 @@ src/
   app.js          the map: terrain, markers, side panel, search, tours, narration playback
   scene.js        the street-level towns: every town style, the people, walking and flying
   people.js       builds and moves the people
+  animals.js      donkeys, horses, sheep, goats, and the colt you can ride
+  egypt.js        four places in Egypt: Memphis, Goshen, Rameses and Pithom
   jesus.js        where Jesus and the disciples stand, and the Gospel words they speak
   garden.js       Gethsemane at night
   golgotha.js     Golgotha, outside the city wall
@@ -68,6 +70,7 @@ vite.config.js    settings for Vite
 - **Text, places, periods or artifacts:** `src/content.js`. Every stop has a `scene` that names which town style it opens.
 - **Artifact photos:** saved in `public/photos/`, with a `photo` entry on the artifact in `src/content.js`. Use only photos whose license allows it, always fill in the photographer, license and link, and say if the photo shows a replica. Artifacts without a photo show just the drawing.
 - **A town:** `src/scene.js`. Look for `STYLES.jerusalem`, `STYLES.galilee` and so on. Each style builds its buildings, people and points of interest.
+- **Walking speed:** the Walk, Run and Ride a colt buttons (or keys 1, 2, 3) are `setPace` in `src/scene.js`.
 - **The look (textures, lighting, sky):** `src/gfx.js`.
 - **Music:** `src/audio.js`.
 

@@ -1,6 +1,7 @@
 {
   "howto": "Your Go Deeper reading list. Add a book, video or site by copying one item below and changing its fields. 'category' must match a category id. 'tags' says where it shows: 'all' for every place, a period id (patriarchs, exodus, monarchy, kingdoms, jesus, church), a place id from content.js (jerusalem, capernaum, lachish...), a town style (jerusalem, galilee, lachish, ephesus...) or an artifact id.",
   "categories": [
+    { "id": "watch", "name": "Watch and listen: the biblical lands" },
     { "id": "archaeology", "name": "Biblical archaeology" },
     { "id": "ot", "name": "Old Testament scholars" },
     { "id": "nt", "name": "New Testament scholars" },
@@ -45,15 +46,99 @@
     },
     {
       "id": "expedition-bible",
-      "category": "archaeology",
+      "category": "watch",
       "author": "Joel Kramer",
-      "title": "Expedition Bible",
-      "publisher": "video ministry",
+      "title": "Expedition Bible on YouTube",
+      "publisher": "YouTube channel",
       "year": null,
       "kind": "videos",
-      "url": "https://sourceflix.com/",
-      "about": "Short films shot at the biblical sites themselves, on the history and archaeology behind the text.",
+      "url": "https://www.youtube.com/channel/UC5g_Zgi8TOC6GvvnxzQCY2w",
+      "about": "Joel Kramer films at the biblical sites themselves, in Israel and the lands around it, and explains the history and archaeology behind the text.",
       "tags": ["all"]
+    },
+    {
+      "id": "turek-holy-land",
+      "category": "watch",
+      "author": "Frank Turek",
+      "title": "10 Days in the Holy Land",
+      "publisher": "CrossExamined",
+      "year": null,
+      "kind": "podcast, with links to videos",
+      "url": "https://crossexamined.org/10-days-in-the-holy-land-plus-qa/",
+      "about": "Frank Turek talks through his trip with archaeologist Eli Shukron to Jerusalem, Capernaum, Nazareth, Shechem and the Dead Sea. The page links to videos of their talks at the sites.",
+      "tags": ["all"]
+    },
+    {
+      "id": "turek-channel",
+      "category": "watch",
+      "author": "Frank Turek",
+      "title": "CrossExamined on YouTube",
+      "publisher": "YouTube channel",
+      "year": null,
+      "kind": "videos",
+      "url": "https://www.youtube.com/CrossExamined",
+      "about": "Talks and answers to questions about Christianity. Search the channel for \"Israel\" or \"Shukron\" to find the ones from the biblical lands.",
+      "tags": ["all"]
+    },
+    {
+      "id": "kennedy-v-jericho",
+      "category": "watch",
+      "author": "Titus Kennedy",
+      "title": "The Archaeological Case for Jericho",
+      "publisher": "YouTube",
+      "year": null,
+      "kind": "video",
+      "url": "https://www.youtube.com/watch?v=jngjpuHM5b4",
+      "about": "An interview with archaeologist Titus Kennedy on what has been found at Jericho and how he relates it to the book of Joshua.",
+      "tags": ["exodus", "jericho"]
+    },
+    {
+      "id": "kennedy-v-exodus",
+      "category": "watch",
+      "author": "Titus Kennedy",
+      "title": "Actual EVIDENCE for the Exodus",
+      "publisher": "YouTube",
+      "year": null,
+      "kind": "video",
+      "url": "https://www.youtube.com/watch?v=d_3Plj2e7FY",
+      "about": "Titus Kennedy discusses the evidence he finds strongest for the Exodus.",
+      "tags": ["exodus"]
+    },
+    {
+      "id": "kennedy-v-jesus",
+      "category": "watch",
+      "author": "Titus Kennedy",
+      "title": "The Archaeological Evidence for Jesus: A Conversation with Dr. Titus Kennedy",
+      "publisher": "YouTube",
+      "year": null,
+      "kind": "video",
+      "url": "https://www.youtube.com/watch?v=hXN6E3MeMbk",
+      "about": "A conversation about the archaeology connected with the life of Jesus.",
+      "tags": ["jesus"]
+    },
+    {
+      "id": "kennedy-v-twelve",
+      "category": "watch",
+      "author": "Titus Kennedy",
+      "title": "12 Biblical Archaeological Discoveries You've Never Heard Of Before with Dr. Titus Kennedy",
+      "publisher": "YouTube",
+      "year": null,
+      "kind": "video",
+      "url": "https://www.youtube.com/watch?v=kMeN5CbOmCY",
+      "about": "Titus Kennedy picks twelve lesser-known finds that bear on the Bible.",
+      "tags": ["patriarchs", "monarchy", "kingdoms", "church"]
+    },
+    {
+      "id": "kramer-v-sepulchre",
+      "category": "watch",
+      "author": "Joel Kramer",
+      "title": "Joel Kramer gives a tour of the Church of the Holy Sepulchre",
+      "publisher": "YouTube",
+      "year": null,
+      "kind": "video",
+      "url": "https://www.youtube.com/watch?v=N-6KBNpcr54",
+      "about": "A walk through the church that stands over the traditional site of Golgotha and the tomb.",
+      "tags": ["golgotha", "jerusalem"]
     }
   ]
 }

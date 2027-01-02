@@ -51,7 +51,7 @@ export function buildGolgotha(W) {
   for (const [z0, z1] of [[-150, 12], [20, 150]]) { const L = z1 - z0, z = (z0 + z1) / 2; W.box(3.5, 14, L, wall, wx, 1, z, 0, true); for (let k = 0; k < L / 2.4; k++) W.box(3.5, 1.1, 1.3, wall, wx, 15, z0 + 0.7 + k * 2.4, 0); }
   W.box(3.5, 6, 8, wall, wx, 9, 16, 0); for (const z of [9, 23]) { W.box(8, 18, 8, '#c3b698', wx, 1, z + (z < 16 ? -1 : 1), 0, true); for (const [a, b] of [[-3, -3], [3, -3], [-3, 3], [3, 3]]) W.box(1.6, 1.3, 1.6, '#c3b698', wx + a, 19, z + (z < 16 ? -1 : 1) + b, 0); }
   W.surfaces.push({ x: wx, z: 16, hw: 2, hd: 4, y: W.gy(wx, 16) });
-  for (let i = 0; i < 90; i++) { const x = 66 + r() * 130, z = -130 + r() * 260, h = 5 + r() * 6 + (x - 60) * 0.05, w = 8 + r() * 7; W.box(w, h + 3, w, ['#c9bc9d', '#bdb092', '#d3c7a9'][i % 3], x, W.gy(x, z) - 3 + 3, z, 0); }
+  for (let i = 0; i < 90; i++) { const x = 66 + r() * 130, z = -130 + r() * 260, h = 5 + r() * 6 + (x - 60) * 0.05, w = 8 + r() * 7; W.box(w, h + 3, w, ['#c9bc9d', '#bdb092', '#d3c7a9'][i % 3], x, W.gy(x, z) - 3, z, 0); }
   W.box(90, 26, 200, '#cfc4a8', 300, 0, -10, 0); W.box(9, 46, 46, '#efeade', 290, 26, -10, 0); W.box(40, 46, 30, '#e9e4d6', 268, 26, -10, 0); W.box(41, 1.6, 31, '#cfa847', 268, 71.5, -10, 0); W.box(9.6, 1.6, 47, '#cfa847', 290, 71.5, -10, 0);
   // the road from the gate: the place was near the city, and people passed by
   for (let i = 0; i < 70; i++) { const t = i / 69, x = 50 - t * 92, z = 16 + Math.sin(t * 3) * 6; for (let k = -1; k <= 1; k++) { const g = new THREE.CylinderGeometry(0.75 + r() * 0.25, 0.85, 0.16, 7); W.add(g, W.mat('#b9ad92', { kind: 'rubble' }), x + r() * 0.5, W.gy(x, z + k * 1.3) - 0.04, z + k * 1.3, r() * 6); } }
