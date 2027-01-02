@@ -8,6 +8,7 @@ import { buildAnimal, moveAnimal } from './animals.js';
 import { PROPS } from './kit.js';
 import { buildJezreel, buildShiloh, buildBethlehem, buildGibeah, buildElah, buildGath, buildEngedi } from './judges.js';
 import { buildGilboa, buildHebron, buildDavidsCity, buildGezer, buildHazor, buildTyre, buildEzion } from './kings.js';
+import { buildEphesus, buildCorinth, buildAthens, buildRome } from './paul.js';
 import { buildMemphis, buildGoshen, buildRameses, buildPithom } from './egypt.js';
 import { buildGarden } from './garden.js';
 import { buildGolgotha, cross } from './golgotha.js';
@@ -484,12 +485,17 @@ class World {
       for (let i = 0; i < 8; i++) { const lf = new THREE.SphereGeometry(r * 0.38, 4, 3); lf.scale(0.8, 1.6, 0.5); const a = i / 8 * Math.PI * 2; lf.translate(Math.cos(a) * r * 1.0, y0 + r * 0.55, Math.sin(a) * r * 1.0); P.push(lf.toNonIndexed()); }
       for (let i = 0; i < 4; i++) { const v = new THREE.SphereGeometry(r * 0.3, 4, 2); const a = i / 4 * Math.PI * 2 + Math.PI / 4; v.translate(Math.cos(a) * r * 1.4, y0 + r * 1.5, Math.sin(a) * r * 1.4); P.push(v.toNonIndexed()); }
       const ab = new THREE.BoxGeometry(r * 3.1, r * 0.25, r * 3.1); ab.translate(0, y0 + r * 1.78, 0); P.push(ab.toNonIndexed());
+    } else if (order === 'ionic') { // a pair of scrolls on each face
+      const e = new THREE.LatheGeometry([[r * 0.88, 0], [r * 1.08, r * 0.2], [r * 1.0, r * 0.34]].map(([a, b]) => new THREE.Vector2(a, b)), 16); e.translate(0, y0, 0); P.push(e.toNonIndexed());
+      const bar = new THREE.BoxGeometry(r * 2.3, r * 0.34, r * 1.86); bar.translate(0, y0 + r * 0.55, 0); P.push(bar.toNonIndexed());
+      for (const s of [-1, 1]) for (const [q, d] of [[0.46, 1.9], [0.26, 2.04]]) { const v = new THREE.CylinderGeometry(r * q, r * q, r * d, 14); v.rotateX(Math.PI / 2); v.translate(s * r * 1.16, y0 + r * 0.36, 0); P.push(v.toNonIndexed()); }
+      const ab = new THREE.BoxGeometry(r * 2.5, r * 0.18, r * 2.1); ab.translate(0, y0 + r * 0.81, 0); P.push(ab.toNonIndexed());
     } else {
       const ech = new THREE.LatheGeometry([[r * 0.88, 0], [r * 1.25, r * 0.4], [r * 1.3, r * 0.5]].map(([a, b]) => new THREE.Vector2(a, b)), 16); ech.translate(0, y0, 0); P.push(ech.toNonIndexed());
       const ab = new THREE.BoxGeometry(r * 2.8, r * 0.4, r * 2.8); ab.translate(0, y0 + r * 0.5, 0); P.push(ab.toNonIndexed());
     }
     for (const q of P) { if (q.attributes.uv) q.deleteAttribute('uv'); if (q.attributes.uv1) q.deleteAttribute('uv1'); }
-    const geo = mergeGeometries(P); geo.computeVertexNormals(); return geo;
+    return mergeGeometries(P);
   }
   columns(list, r, h, color, order = 'corinthian') {
     const geo = this.columnGeo(r, h, order);
@@ -1159,7 +1165,7 @@ STYLES.mesopotamia = (W, o) => {
 };
 
 // Egypt: see egypt.js
-for (const [k, f] of Object.entries({ jezreel: buildJezreel, shiloh: buildShiloh, ruthtown: buildBethlehem, gibeah: buildGibeah, elah: buildElah, gath: buildGath, engedi: buildEngedi, gilboa: buildGilboa, davidhebron: buildHebron, davidcity: buildDavidsCity, gezer: buildGezer, hazorgate: buildHazor, tyre: buildTyre, ezion: buildEzion })) STYLES[k] = (W, o) => f(W, o, look);
+for (const [k, f] of Object.entries({ jezreel: buildJezreel, shiloh: buildShiloh, ruthtown: buildBethlehem, gibeah: buildGibeah, elah: buildElah, gath: buildGath, engedi: buildEngedi, gilboa: buildGilboa, davidhebron: buildHebron, davidcity: buildDavidsCity, gezer: buildGezer, hazorgate: buildHazor, tyre: buildTyre, ezion: buildEzion, ephesus: buildEphesus, corinth: buildCorinth, athens: buildAthens, rome: buildRome })) STYLES[k] = (W, o) => f(W, o, look);
 STYLES.memphis = (W, o) => buildMemphis(W, o, look); STYLES.goshen = (W, o) => buildGoshen(W, o, look); STYLES.rameses = (W, o) => buildRameses(W, o, look); STYLES.pithom = (W, o) => buildPithom(W, o, look);
 
 STYLES.tabernacle = (W, o) => {
@@ -1273,59 +1279,6 @@ STYLES.lachish = (W, o) => {
   W.center.set(0, TH, 0); W.overviewDist = 330;
 };
 
-STYLES.ephesus = (W, o) => {
-  // Ephesus in Paul's day: harbor to the west, the theater in the slope of Mount Pion to the east.
-  W.size = 1000;
-  W.groundFn = (x, z) => { let h = 0; if (x > 60) h += (x - 60) * 0.35; if (z > 160) h += (z - 160) * 0.25; if (x < -230) h = Math.min(h, -3 + (x + 230) * 0.02); return h + (fbm(x * 0.015, z * 0.015) - 0.5) * 3; };
-  W.water(-1.2, '#3f7f9a');
-  W.sky('#8ab8d8', '#efe9da', '#e4e0d2', 200, 1800); W.lights();
-  W.makeGround(W.groundColors('#9c9a68', '#aea574', '#807a52'), 1000, 180);
-  W.horizon('#8d8f73', 1100, 2600, 60, 240, [[Math.PI, 0.9, 0.1]]);
-  // harbor street with colonnades
-  const cols = []; for (let i = 0; i < 30; i++) { const x = -226 + i * 8.6; cols.push([x, W.gy(x, -8), -8, true], [x, W.gy(x, 8), 8, true]); }
-  W.columns(cols, 0.4, 7, PAL.marble);
-  for (let i = 0; i < 30; i++) { const x = -226 + i * 8.6; W.box(8.6, 0.2, 14, '#e1dbcc', x, W.gy(x, 0) - 0.15, 0, 0); }
-  W.box(8, 2, 60, '#cfc6b2', -250, -2.6, -20, 0); W.box(60, 2, 8, '#cfc6b2', -280, -2.6, 30, 0);
-  W.boat(-290, -30, 1.4); W.boat(-300, 10, 1.2); W.boat(-270, 60, 0.2);
-  W.poi(-228, 14, 'The harbor', 'Ships from all over the Mediterranean docked here. The harbor later silted up, and today the sea is miles away.', 'Acts 18:19-21; Acts 20:16');
-  // the theater in the hillside
-  const tx = 80, tz = 0;
-  for (let r = 0; r < 14; r++) { const rad = 22 + r * 3.6; for (let i = 0; i <= 22; i++) { const a = -Math.PI / 2 + i / 22 * Math.PI; const x = tx + Math.cos(a) * rad, z = tz + Math.sin(a) * rad; W.box(3.4, 1 + r * 1.35, 3.8, '#ddd3bd', x, W.gy(x, z) - 1 - (W.gy(x, z) - W.gy(tx, tz)) * 0, z, -a, r > 11); } }
-  W.box(8, 12, 60, '#d6ccb4', tx - 14, W.gy(tx - 14, tz) - 0.5, tz, 0, true);
-  W.box(14, 0.3, 44, '#e6dfcf', tx - 2, W.gy(tx, tz) - 0.1, tz, 0);
-  W.poi(tx - 24, tz + 34, 'The great theater', 'Seating about 25,000, cut into the slope of Mount Pion. The silversmiths\' riot filled it with a crowd shouting "Great is Artemis of the Ephesians!" for two hours until the town clerk calmed them.', 'Acts 19:23-41');
-  // agora with stoas
-  const ax = -60, az = 80, aw = 110;
-  const ac = []; for (let i = 0; i <= 12; i++) { const f = -aw / 2 + i * aw / 12; ac.push([ax + f, W.gy(ax + f, az - aw / 2), az - aw / 2, true], [ax + f, W.gy(ax + f, az + aw / 2), az + aw / 2, true], [ax - aw / 2, W.gy(ax - aw / 2, az + f), az + f, true], [ax + aw / 2, W.gy(ax + aw / 2, az + f), az + f, true]); }
-  W.columns(ac, 0.4, 6, PAL.marble);
-  for (const [x, z, w, d] of [[ax, az - aw / 2 - 5, aw + 10, 10], [ax, az + aw / 2 + 5, aw + 10, 10], [ax - aw / 2 - 5, az, 10, aw], [ax + aw / 2 + 5, az, 10, aw]]) { W.box(w, 6.5, d, '#e8e2d4', x, W.gy(x, z) - 0.3, z, 0, true); W.box(w + 1, 0.6, d + 1, PAL.roofTile, x, W.gy(x, z) + 6.2, z, 0); }
-  W.stall(ax - 20, az, 0, '#b5462f'); W.stall(ax + 10, az - 20, 1.2, '#3d6a8a'); W.stall(ax + 25, az + 18, 2.2, '#d2a24a');
-  W.poi(ax, az - 20, 'The market square', 'The commercial agora, a great square surrounded by shops. Paul "reasoned daily in the hall of Tyrannus" somewhere in the city for two years, so that all Asia heard the word.', 'Acts 19:8-10');
-  // street up the valley and terraced houses on the slope
-  for (let i = 0; i < 20; i++) { const z = 30 + i * 9; W.box(9, 0.2, 9, '#e1dbcc', 40, W.gy(40, z) - 0.15, z, 0); }
-  for (let i = 0; i < 26; i++) { const x = W.rand(-10, 140), z = W.rand(170, 320); W.courtyardHouse(x, z, W.rand(11, 14), PAL.white, PAL.roofTile, 0, { h: 4 }); }
-  for (let i = 0; i < 24; i++) { const x = W.rand(-220, -80), z = W.rand(-140, -30); W.courtyardHouse(x, z, W.rand(11, 14), PAL.white, PAL.roofTile, W.pick([0, Math.PI / 2]), { h: 4 }); }
-  // the temple of Artemis out on the plain
-  { const ax2 = 160, az2 = -380, ay = W.gy(ax2, az2);
-    W.box(60, 3, 120, '#e6e0d2', ax2, ay - 0.5, az2, 0, true);
-    const tc = []; for (let i = 0; i < 8; i++) for (const zz of [-56, -50, 50, 56]) tc.push([ax2 - 26 + i * 7.4, ay + 2.5, az2 + zz, true]); for (let j = 1; j < 15; j++) for (const xx of [-26, 26]) tc.push([ax2 + xx, ay + 2.5, az2 - 56 + j * 7.5, true]);
-    W.columns(tc, 0.9, 18, PAL.marble);
-    W.box(40, 16, 90, '#f0ebe0', ax2, ay + 2.5, az2, 0);
-    { const g = new THREE.CylinderGeometry(0.01, 33, 7, 4, 1); g.rotateY(Math.PI / 4); g.scale(1, 1, 1.9); g.translate(0, 3.5, 0); W.add(g, PAL.roofTile, ax2, ay + 21, az2); }
-    W.poi(ax2 - 36, az2 + 60, 'The temple of Artemis', 'One of the Seven Wonders of the World: a vast marble temple with over a hundred columns, outside the city. Ephesus called itself the "temple keeper" of the great Artemis.', 'Acts 19:27, 35');
-  }
-  for (let i = 0; i < 30; i++) W.tree(W.pick(['olive', 'oak', 'palm']), W.rand(-200, 300), W.rand(-460, -180));
-  const P = (x, z, s) => W.npc(x, z, s);
-  P(ax + 10, az - 24, { name: 'Silversmith', behavior: 'work', look: look(W, 'roman', { robe: '#9a6a3a', head: 'bare' }), lines: ['Little silver shrines of Artemis! Since this Paul came, people say gods made with hands are no gods at all. It\'s ruining the trade.'], note: 'Acts 19:24-27.' });
-  P(ax - 18, az + 4, { name: 'Merchant', behavior: 'stand', look: look(W, 'roman', { robe: '#c9b27a' }), lines: ['Magic scrolls? Not any more. Some believers burned a fortune\'s worth of them in public.'], note: 'Acts 19:18-20: books worth 50,000 pieces of silver burned.' });
-  for (let i = 0; i < 8; i++) P(tx - 14 + W.rand(-3, 10), tz + W.rand(-20, 20), { name: 'Crowd in the theater', behavior: 'talk', look: look(W, 'roman', { female: W.r() < 0.3 }), lines: ['Great is Artemis of the Ephesians!', 'Why are we even here? Half of us don\'t know!'], note: 'Acts 19:32, 34.' });
-  P(tx - 8, tz, { name: 'Town clerk', behavior: 'talk', face: -Math.PI / 2, look: look(W, 'roman', { robe: '#f0ead8', cloak: '#f0ead8' }), lines: ['Men of Ephesus, if Demetrius has a complaint, the courts are open. We are in danger of being charged with rioting!'], note: 'Acts 19:35-40.' });
-  P(-120, 0, { name: 'Sailor', behavior: 'walk', path: [[-220, 0], [20, 0]], look: look(W, 'roman', { robe: '#6e6a62', carry: 'basket' }), lines: ['Grain from Egypt, wine from Chios. We sail for Corinth when the wind turns.'], note: 'Acts 18:21.' });
-  for (let i = 0; i < 8; i++) P(W.rand(-200, 30), W.rand(-10, 10), { name: 'Townsperson', behavior: 'wander', radius: 60, look: look(W, W.r() < 0.7 ? 'roman' : 'israelite', { female: W.r() < 0.4 }), lines: ['Chaire!', 'The Jews meet in their synagogue on the Sabbath.', 'They say handkerchiefs that touched that Paul heal the sick.'], note: 'Acts 19:8, 11-12.' });
-  W.start = { x: -160, z: 0, yaw: Math.PI / 2 };
-  W.center.set(-20, 10, 20); W.overviewDist = 380;
-};
-
 STYLES.nazareth = (W, o) => {
   // Nazareth: a small village on a hillside, houses partly cut into the rock, spring in the valley below.
   W.groundFn = (x, z) => -z * 0.14 + (fbm(x * 0.012, z * 0.012) - 0.5) * 10 + Math.floor(-z / 10) * 0.35;
@@ -1374,7 +1327,7 @@ export function npcVoice(n) {
 }
 
 // ---------- public API ----------
-export const STYLE_NAMES = { gethsemane: 'Garden on the Mount of Olives', golgotha: 'Outside the city wall', galilee: 'Galilean lakeside village', jerusalem: "Herod's Temple Mount", iron: 'Israelite walled town', bronze: 'Canaanite city', camp: "Herdsmen's tent camp", judean: 'Jewish hill village', roman: 'Greco-Roman city', mesopotamia: 'Mesopotamian city', memphis: 'Memphis, old capital of Egypt', goshen: 'Goshen, in the Nile delta', rameses: 'Rameses, royal city of the delta', pithom: 'Pithom, a store city', tabernacle: 'Wilderness camp and tabernacle', desert: 'Open country', lachish: 'Lachish under Assyrian siege, 701 BC', ephesus: 'Ephesus in Paul\'s day', nazareth: 'The village of Nazareth' };
+export const STYLE_NAMES = { gethsemane: 'Garden on the Mount of Olives', golgotha: 'Outside the city wall', galilee: 'Galilean lakeside village', jerusalem: "Herod's Temple Mount", iron: 'Israelite walled town', bronze: 'Canaanite city', camp: "Herdsmen's tent camp", judean: 'Jewish hill village', roman: 'Greco-Roman city', mesopotamia: 'Mesopotamian city', memphis: 'Memphis, old capital of Egypt', goshen: 'Goshen, in the Nile delta', rameses: 'Rameses, royal city of the delta', pithom: 'Pithom, a store city', tabernacle: 'Wilderness camp and tabernacle', desert: 'Open country', lachish: 'Lachish under Assyrian siege, 701 BC', ephesus: 'Ephesus in Paul\'s day', corinth: 'Corinth in Paul\'s day', athens: 'Athens in Paul\'s day', rome: 'Rome when Paul came, about AD 60', jezreel: 'The Jezreel Valley in the days of the judges', shiloh: 'The house of the LORD at Shiloh', ruthtown: 'Bethlehem at the barley harvest', gibeah: 'Saul\'s hometown', elah: 'The Valley of Elah', gath: 'Gath of the Philistines', engedi: 'The oasis of En-gedi', gilboa: 'Mount Gilboa', davidhebron: 'Hebron, David\'s first capital', davidcity: 'The City of David and Solomon\'s Temple', gezer: 'Gezer, Solomon\'s gate city', hazorgate: 'Hazor under Solomon', tyre: 'Tyre, the island city', ezion: 'Solomon\'s harbor on the Red Sea', nazareth: 'The village of Nazareth' };
 
 export function createTown(style, opt, host) {
   const W = new World(opt);
