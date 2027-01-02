@@ -1,6 +1,5 @@
 # Records narration and people's lines with Kokoro. Usage: python3 tools/render.py tools/stops.json
-# People speak with a light Middle Eastern accent: tapped r, plain o and e, and a little of a Mediterranean voice mixed in.
-# ACCENT=2 makes it stronger, ACCENT=0 turns it off. Muffled voices are brightened so that all of them sound equally close.
+# Everyone speaks with a neutral American accent, like the narrator (the owner's choice). Muffled voices are replaced and brightened so that all sound equally close.
 import json, re, sys, os, subprocess, tempfile, soundfile as sf, numpy as np
 from kokoro_onnx import Kokoro
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
@@ -20,18 +19,10 @@ def spoken(t):
     t = t.replace('–', ' to ').replace('—', ', ').replace(' ,', ',')
     t = re.sub(r'\s{2,}', ' ', t).strip()
     return t
-ACCENT = int(os.environ.get('ACCENT', '1'))
 NARRATOR = 'af_heart'
 # the name in the site's code -> the voices mixed to make it (the breathy or muffled ones are replaced)
-MIX = {'af_bella': {'af_bella': .7, 'ef_dora': .3}, 'af_nicole': {'af_nova': .65, 'ef_dora': .35}, 'af_sarah': {'af_sarah': .7, 'if_sara': .3}, 'af_aoede': {'af_alloy': .7, 'if_sara': .3}, 'af_kore': {'af_jessica': .65, 'ef_dora': .35}, 'af_sky': {'af_sky': .75, 'ef_dora': .25},
-       'am_michael': {'am_michael': .7, 'em_alex': .3}, 'am_adam': {'am_adam': .65, 'im_nicola': .35}, 'am_eric': {'am_puck': .6, 'em_alex': .4}, 'af_nova': {'af_nova': .75, 'ef_dora': .25}, 'am_puck': {'am_puck': .7, 'im_nicola': .3}, 'am_liam': {'am_liam': .65, 'em_alex': .35}, 'am_onyx': {'am_echo': .6, 'im_nicola': .4}, 'bm_george': {'bm_george': .65, 'em_alex': .35}, 'bm_lewis': {'bm_lewis': .7, 'im_nicola': .3}, 'am_fenrir': {'am_fenrir': .65, 'im_nicola': .35}}
-def accented(p):
-    p = p.replace('ɾ', 't')
-    for a, b in [('ɚ', 'əɾ'), ('ɜːɹ', 'eɾ'), ('ɜː', 'eɾ'), ('ɹ', 'ɾ'), ('oʊ', 'oː'), ('eɪ', 'eː')]: p = p.replace(a, b)
-    if ACCENT > 1:
-        for a, b in [('æ', 'a'), ('ʌ', 'a'), ('ɪ', 'i'), ('ʊ', 'u'), ('ɐ', 'a'), ('ɫ', 'l'), ('ᵻ', 'i')]: p = p.replace(a, b)
-        p = p.replace('ai', 'aɪ').replace('au', 'aʊ').replace('ɔi', 'ɔɪ')
-    return re.sub('ɾɾ+', 'ɾ', p)
+MIX = {'af_bella': {'af_bella': 1}, 'af_nicole': {'af_nova': .5, 'af_jessica': .5}, 'af_sarah': {'af_sarah': 1}, 'af_aoede': {'af_alloy': 1}, 'af_kore': {'af_jessica': .7, 'af_sarah': .3}, 'af_sky': {'af_sky': 1}, 'af_nova': {'af_nova': 1},
+       'am_michael': {'am_michael': 1}, 'am_adam': {'am_adam': .8, 'am_michael': .2}, 'am_eric': {'am_puck': .55, 'am_michael': .45}, 'am_puck': {'am_puck': 1}, 'am_liam': {'am_liam': 1}, 'am_onyx': {'am_echo': .7, 'am_adam': .3}, 'am_fenrir': {'am_fenrir': 1}, 'bm_george': {'am_fenrir': .5, 'am_michael': .5}, 'bm_lewis': {'am_echo': .55, 'am_fenrir': .45}}
 def chunks(p, n=480): # the model takes about 500 sounds at a time: cut after a sentence, else a comma
     while len(p) > n:
         i = max(p.rfind(c, 0, n) for c in '.?!')
@@ -40,9 +31,9 @@ def chunks(p, n=480): # the model takes about 500 sounds at a time: cut after a 
         yield p[:i + 1]; p = p[i + 1:].strip()
     if p: yield p
 def say(t, v, sp):
-    if v == NARRATOR or not ACCENT: return k.create(t, voice=v, speed=sp, lang='en-us')
+    if v == NARRATOR: return k.create(t, voice=v, speed=sp, lang='en-us')
     st = sum(k.get_voice_style(n) * w for n, w in MIX[v].items()).astype(np.float32); out = []
-    for c in chunks(accented(k.tokenizer.phonemize(t, 'en-us'))):
+    for c in chunks(k.tokenizer.phonemize(t, 'en-us')):
         s, sr = k.create(''.join(x for x in c if x in k.tokenizer.vocab), voice=st, speed=sp, is_phonemes=True); out += [s, np.zeros(int(sr * .18), np.float32)]
     return np.concatenate(out[:-1]), sr
 def treble(s, sr): # how much brightness this clip needs, in dB, to sound close and clear

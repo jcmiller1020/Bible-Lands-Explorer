@@ -78,13 +78,17 @@ function donkeyParts(k, kind) {
   return { body, neck, pivot: [0, 0.98, 0.46], legs: [[-0.105, 0.62, 0.34, 0], [0.105, 0.62, 0.34, 0], [-0.115, 0.62, -0.47, 1], [0.115, 0.62, -0.47, 1]], thigh: [merge(thigh(false)), merge(thigh(true))], shin: [merge(shin(false)), merge(shin(true))], knee: [-0.32, 0, -0.05] };
 }
 // woven cloth over the back; the colt carries folded cloaks (Matt 21:7), a pack donkey carries two baskets
-function load(kind) {
+function load(kind, S) {
   const p = [], drape = (z0, z1, drop, col, lift, seed) => surface(34, 10, (u, t) => {
     const a = (u - 0.5) * 2 * drop, z = mix(z0, z1, t) + Math.sin(a * 5 + seed) * 0.012, rx = 0.232 + lift, ry = 0.25 + lift, w = Math.sin(z * 30 + a * 4 + seed) * 0.005, stripe = Math.abs(((t * 6) % 1) - 0.5) < 0.12 ? 0.62 : 1;
     const A = Math.min(Math.abs(a), 1.5) * Math.sign(a), over = Math.max(0, Math.abs(a) - 1.5);
     return [Math.sin(A) * (rx + w), 0.862 + Math.cos(A) * (ry + w) - over * 0.24, z, stripe * (0.95 + w * 12)];
   }, col);
-  if (kind === 'colt') p.push(drape(-0.3, 0.26, 1.95, '#8e3b2e', 0.014, 1), drape(-0.2, 0.18, 1.6, '#d8c8a4', 0.03, 4));
+  if (S && S.cloth) { // the rider's own colt: a patterned cloth with a border, and what has been earned
+    const edge = (c, b) => (u, t) => { const e = Math.min(u, 1 - u) * 34, f = Math.min(t, 1 - t) * 10; return e < 1.5 || f < 1.2 ? b : (e < 3.5 && e > 2.4) ? b : (Math.round(u * 34) + Math.round(t * 10)) % 6 === 0 ? b : c; };
+    const D = drape(-0.34, 0.28, 2.0, edge(S.cloth, S.edge || '#e2cf9c'), 0.015, 1), E = drape(-0.13, 0.11, 1.3, S.pad || '#d8c8a4', 0.03, 4); p.push(D, E);
+    if (S.tassels) for (const s of [-1, 1]) for (let i = 0; i < 9; i++) { const z = -0.32 + i * 0.073, x = s * 0.25, y = 0.762; p.push(limb([[x, y, z, 0.007, 0.007], [x + s * 0.004, y - 0.03, z, 0.011, 0.011], [x + s * 0.006, y - 0.085, z, 0.013, 0.013], [x + s * 0.006, y - 0.09, z, 0.002, 0.002]], () => i % 2 ? '#d9a93a' : S.cloth, 7, 6)); }
+  } else if (kind === 'colt') p.push(drape(-0.3, 0.26, 1.95, '#8e3b2e', 0.014, 1), drape(-0.2, 0.18, 1.6, '#d8c8a4', 0.03, 4));
   else {
     p.push(drape(-0.3, 0.24, 1.7, '#a98a52', 0.014, 2));
     for (const s of [-1, 1]) { // woven baskets
@@ -145,11 +149,19 @@ function bigParts(k, kind) {
 const PI_2 = Math.PI / 2;
 
 // cache: shapes are made once per town and shared by the whole flock
-export function buildAnimal(kind, mat, cache) {
-  const k = KINDS[kind], big = kind === 'donkey' || kind === 'colt' || kind === 'horse'; let p = cache[kind];
+export const COATS = { grey: {}, brown: { coat: '#6b4a34', belly: '#c9b096', dark: '#2b1d15', nose: '#dccbb5' }, cream: { coat: '#cdbd9f', belly: '#ece2cf', dark: '#8a7454', nose: '#f2eadb' } };
+function collar(S) { // on the neck: a garland of leaves and flowers, or a strap with little bells
+  const p = [], at = (a, r = 1) => { const x = Math.sin(a) * 0.104 * r, k = Math.cos(a) * 0.158 * r; return [x, 0.1 + k * 0.8, 0.075 - k * 0.56]; };
+  if (S.garland) for (let i = 0; i < 34; i++) { const a = i / 34 * TAU, [x, y, z] = at(a, 1.04 + (i % 3) * 0.03); p.push(ball(0.013, 0.03, 0.02, x, y, z + (i % 2 ? 0.014 : -0.014), ['#5f7a3a', '#7c9450', '#4d6a34'][i % 3], 7, 5)); if (i % 3 === 0) { const [X, Y, Z] = at(a, 1.16); p.push(ball(0.018, 0.018, 0.018, X, Y, Z, ['#c8402f', '#f0e2c4', '#d98a3a'][(i / 3) % 3], 8, 6), ball(0.007, 0.007, 0.007, ...at(a, 1.27), '#e8c04a', 6, 4)); } }
+  if (S.bells) { p.push(surface(40, 4, (u, t) => { const [x, y, z] = at(u * TAU, 1.03), b = (t - 0.5) * 0.034; return [x, y + b * 0.56, z + b * 0.8, 1]; }, (u, t) => Math.round(u * 40) % 4 ? '#7a3226' : '#d9a93a', true)); for (let i = -4; i <= 4; i++) { const [x, y, z] = at(Math.PI + i * 0.27, 1.13); p.push(ball(0.016, 0.018, 0.016, x, y - 0.006, z, '#d9a93a', 10, 8), ball(0.006, 0.006, 0.006, x, y - 0.025, z, '#8a6420', 6, 4)); } }
+  return p;
+}
+// style: the rider's own colt ({ coat, cloth, garland, bells, tassels }); give it a cache of its own
+export function buildAnimal(kind, mat, cache, style) {
+  const k = style ? { ...KINDS[kind], ...COATS[style.coat] } : KINDS[kind], big = kind === 'donkey' || kind === 'colt' || kind === 'horse'; let p = cache[kind];
   if (!p) {
     p = cache[kind] = kind === 'ox' || kind === 'camel' ? bigParts(k, kind) : big ? donkeyParts(k, kind) : flockParts(k, kind);
-    if (k.horse) p.neck.push(...bridle().slice(0, 2)); else if (big) { p.body.push(...load(kind)); p.neck.push(...bridle().slice(0, kind === 'colt' ? 99 : 2)); }
+    if (k.horse) p.neck.push(...bridle().slice(0, 2)); else if (big) { p.body.push(...load(kind, style)); if (style) p.neck.push(...collar(style)); p.neck.push(...bridle().slice(0, kind === 'colt' ? 99 : 2)); }
     p.body = merge(p.body); p.neck = merge(p.neck);
   }
   const g = new THREE.Group(), mesh = geo => { const m = new THREE.Mesh(geo, mat); m.castShadow = true; m.receiveShadow = true; return m; };

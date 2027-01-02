@@ -7,6 +7,7 @@ import { surface } from './people.js';
 import { HIM, PETER, JOHN } from './jesus.js';
 import { TOMB as T, CROSSES } from './calvary.js';
 import { PENTECOST, PENT_WHO, PENT_LIGHT, PENT_CAST, PENT_PROPS } from './pentecost.js';
+import { COUNCIL_SCENE, AREOPAGUS, ACTS_WHO, ACTS_LIGHT, ACTS_CAST, ACTS_PROPS } from './acts.js';
 import { EPIC_SCENES, EPIC_CAST, EPIC_PROPS, EPIC_WHO, EPIC_LIGHT } from './epics.js';
 
 const mix = (a, b, t) => a + (b - a) * t, ease = t => { t = Math.min(1, Math.max(0, t)); return t * t * (3 - 2 * t); }, TAU = Math.PI * 2, toward = (x, z, a, b) => Math.atan2(a - x, b - z);
@@ -166,7 +167,7 @@ export const SCENES = [
       go: c => { c.walk('magdalene', c.away, 0, 1.9, 'run', 'run'); } },
   ] },
 ];
-SCENES.push(PENTECOST, ...EPIC_SCENES); Object.assign(CAST, EPIC_CAST, PENT_CAST); Object.assign(PROPS, EPIC_PROPS, PENT_PROPS); Object.assign(WHO, EPIC_WHO, PENT_WHO); Object.assign(LIGHT, EPIC_LIGHT, PENT_LIGHT);
+SCENES.push(PENTECOST, COUNCIL_SCENE, AREOPAGUS, ...EPIC_SCENES); Object.assign(CAST, EPIC_CAST, PENT_CAST, ACTS_CAST); Object.assign(PROPS, EPIC_PROPS, PENT_PROPS, ACTS_PROPS); Object.assign(WHO, EPIC_WHO, PENT_WHO, ACTS_WHO); Object.assign(LIGHT, EPIC_LIGHT, PENT_LIGHT, ACTS_LIGHT);
 // where a scene can play in this town: the cross-and-tomb area, or a town's own stage
 export const stageOf = (W, d) => d.site === 'golgotha' ? W.calvary : W.stage && W.stage.id === d.site ? W.stage : null;
 export const sceneById = id => SCENES.find(s => s.id === id);
@@ -272,7 +273,7 @@ export class Film {
     this.v.host.classList.add('filming');
   }
   finish() {
-    this.over = true; this.bar.style.width = '100%'; this.cap.hidden = true; this.black.style.opacity = 0.55; const own = SCENES.filter(s => s.site === this.def.site), nx = own[own.indexOf(this.def) + 1];
+    this.over = true; this.v.note && this.v.note('scene', this.def.id); this.bar.style.width = '100%'; this.cap.hidden = true; this.black.style.opacity = 0.55; const own = SCENES.filter(s => s.site === this.def.site), nx = own[own.indexOf(this.def) + 1];
     this.endEl.innerHTML = `<b>${this.def.title}</b><p>${this.def.ref}</p>${nx ? `<button data-f="play:${nx.id}">▶ Next: ${nx.title}</button>` : ''}${this.def.explore ? '<span>Explore the evidence</span>' + evidenceOrder.map(k => `<button data-f="ev:${k}">${EVIDENCE[k].button}</button>`).join('') : ''}<button class="ghost" data-f="again">Watch again</button><button class="ghost" data-f="close">Look around here</button>`; this.endEl.hidden = false; const b = this.endEl.querySelector('button'); b && b.focus && b.focus();
   }
   close(quiet) {

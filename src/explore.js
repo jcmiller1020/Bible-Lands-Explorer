@@ -25,7 +25,7 @@ export class Explore {
   // ----- the menu -----
   fill() {
     const W = this.v.W, opt = this.v.opt, row = (id, icon, t, sub) => `<button data-go="${id}"><i class="mi mi-${icon}">${ICON[icon]}</i><span>${esc(t)}${sub ? `<small>${esc(sub)}</small>` : ''}</span></button>`; let h = '';
-    if (W.pois.length) h += row('t', 'place', 'Take the guided tour');
+    if (W.pois.length) h += row('t', 'place', 'Take the guided tour'); if (opt.journey) h += row('q', 'place', 'My journey', this.v.hunt ? 'Goals, rewards and the 21 scrolls' : 'Goals, rewards and your clothes');
     if (this.scenes.length) h += '<h4>Watch a scene</h4>' + this.scenes.map((s, i) => row('s' + i, 'play', s.title, s.ref)).join('');
     if (W.pois.some(q => q.explore)) h += '<h4>Explore the evidence</h4>' + evidenceOrder.map(k => row('e' + k, 'place', EVIDENCE[k].title, 'Following ' + EVIDENCE[k].by)).join('');
     const near = (opt.nearby || []); if (near.length) h += '<h4>Close by, as its own scene</h4>' + near.map((n, i) => row('n' + i, 'play', n.title, n.sub)).join('');
@@ -40,7 +40,7 @@ export class Explore {
   bind(L) {
     if (this.off) return; L(this.btn, 'click', () => this.open()); L(this.v.opt.canvas, 'pointerdown', () => this.open(false));
     L(this.menu, 'change', e => { if (e.target.id === 'scPinsOn') { PINS = e.target.checked; try { localStorage.setItem('ble-pins', PINS ? 'on' : 'off'); } catch (x) {} } });
-    L(this.menu, 'click', e => { const b = e.target.closest('[data-go]'); if (!b) return; const g = b.dataset.go, i = +g.slice(1), W = this.v.W; this.open(false); b.blur(); if (g === 'j') this.v.goToJesus(); else if (g === 't') this.v.tourGo(0); else if (g[0] === 'e') this.v.evidence.open(g.slice(1)); else if (g[0] === 's') this.v.playScene(this.scenes[i].id); else if (g[0] === 'n') this.v.opt.goStop(this.v.opt.nearby[i].site, this.v.opt.nearby[i].play); else if (g[0] === 'p') this.visit('place', W.pois[i]); else if (g[0] === 'm') this.visit('talk', W.npcs[i]); });
+    L(this.menu, 'click', e => { const b = e.target.closest('[data-go]'); if (!b) return; const g = b.dataset.go, i = +g.slice(1), W = this.v.W; this.open(false); b.blur(); if (g === 'q') this.v.opt.journey.open(this.v.hunt ? 'scrolls' : 'goals'); else if (g === 'j') this.v.goToJesus(); else if (g === 't') this.v.tourGo(0); else if (g[0] === 'e') this.v.evidence.open(g.slice(1)); else if (g[0] === 's') this.v.playScene(this.scenes[i].id); else if (g[0] === 'n') this.v.opt.goStop(this.v.opt.nearby[i].site, this.v.opt.nearby[i].play); else if (g[0] === 'p') this.visit('place', W.pois[i]); else if (g[0] === 'm') this.visit('talk', W.npcs[i]); });
     L(this.v.$('scMore'), 'click', e => { const b = e.target.closest('[data-do]'); if (b) { b.blur(); this.press(b.dataset.do); } });
   }
   // ----- going there -----

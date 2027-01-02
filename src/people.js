@@ -19,9 +19,9 @@ function paint(geo, color, light) {
 }
 // a smooth surface from a function (u, v in 0..1) => [x, y, z, brightness]
 export function surface(nu, nv, fn, color, closed) {
-  const pos = new Float32Array((nu + 1) * (nv + 1) * 3), col = new Float32Array(pos.length), idx = [], c = C(color);
+  const each = typeof color === 'function', pos = new Float32Array((nu + 1) * (nv + 1) * 3), col = new Float32Array(pos.length), idx = []; let c = each ? null : C(color); // color can also be a function (u, v) => hex
   for (let j = 0; j <= nv; j++) for (let i = 0; i <= nu; i++) {
-    const k = (j * (nu + 1) + i) * 3, q = fn(closed && i === nu ? 0 : i / nu, j / nv), b = q[3] ?? 1;
+    const k = (j * (nu + 1) + i) * 3, q = fn(closed && i === nu ? 0 : i / nu, j / nv), b = q[3] ?? 1; if (each) c = C(color(i / nu, j / nv));
     pos[k] = q[0]; pos[k + 1] = q[1]; pos[k + 2] = q[2]; col[k] = c.r * b; col[k + 1] = c.g * b; col[k + 2] = c.b * b;
     if (i < nu && j < nv) { const a = j * (nu + 1) + i; idx.push(a, a + nu + 1, a + 1, a + nu + 1, a + nu + 2, a + 1); }
   }
@@ -29,8 +29,8 @@ export function surface(nu, nv, fn, color, closed) {
   if (closed) { const n = g.attributes.normal; for (let j = 0; j <= nv; j++) { const a = j * (nu + 1), b = a + nu, v = new THREE.Vector3(n.getX(a) + n.getX(b), n.getY(a) + n.getY(b), n.getZ(a) + n.getZ(b)).normalize(); n.setXYZ(a, v.x, v.y, v.z); n.setXYZ(b, v.x, v.y, v.z); } }
   const out = g.toNonIndexed(); return out;
 }
-const ball = (rx, ry, rz, x, y, z, color, w = 12, h = 8) => { const g = new THREE.SphereGeometry(1, w, h); g.scale(rx, ry, rz); g.translate(x, y, z); return paint(g, color); };
-const tube = (pts, r, color, seg = 10, rad = 6) => paint(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map(p => new THREE.Vector3(...p))), seg, r, rad), color);
+export const ball = (rx, ry, rz, x, y, z, color, w = 12, h = 8) => { const g = new THREE.SphereGeometry(1, w, h); g.scale(rx, ry, rz); g.translate(x, y, z); return paint(g, color); };
+export const tube = (pts, r, color, seg = 10, rad = 6) => paint(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map(p => new THREE.Vector3(...p))), seg, r, rad), color);
 
 // ---------- head: centered on the skull, looking along +z ----------
 function skull(v, f) { // v is a unit direction; returns the skin surface there, f holds the person's own proportions
@@ -68,6 +68,9 @@ function headParts(o, f, r) {
   const lip = '#' + C(skin).lerp(C('#8e3f35'), o.female ? 0.55 : 0.38).getHexString();
   put(tube([[-0.021, -0.0535, 0.0745], [-0.007, -0.0505, 0.0865], [0, -0.052, 0.087], [0.007, -0.0505, 0.0865], [0.021, -0.0535, 0.0745]], 0.0034, lip, 12, 6));
   put(tube([[-0.019, -0.0555, 0.0745], [0, -0.0592, 0.086], [0.019, -0.0555, 0.0745]], 0.0042, lip, 10, 6));
+  if (o.fine) for (const s of [-1, 1]) { // lashes and a glint in the eye
+    put(tube([[s * 0.0195, 0.0135, 0.0802], [s * 0.031, 0.0208, 0.0812], [s * 0.0425, 0.0138, 0.0752]], 0.0011, '#17100c', 10, 4)); put(ball(0.0011, 0.0011, 0.0008, s * 0.0305 - 0.0015, 0.0148, 0.0817, '#ffffff', 6, 4));
+  }
   const hc = o.head, grain = (v, p, a) => 0.78 + 0.34 * Math.abs(Math.sin(a * 23 + p[1] * 60) * Math.sin(a * 9 + 1.3));
   if (o.beard) {
     const len = o.beardLength ?? 0.03;
@@ -150,7 +153,7 @@ const tidy = g => { for (const k of Object.keys(g.attributes)) if (!['position',
 const merge = parts => mergeGeometries(parts.map(tidy));
 
 function nearBody(o, seed) {
-  const cloth = []; const S = robe(cloth, o, seed, 56, 26), skin = [];
+  const cloth = []; const S = robe(cloth, o, seed, o.fine ? 88 : 56, o.fine ? 40 : 26), skin = [];
   const neck = new THREE.CylinderGeometry(0.046, 0.056, 0.13, 12); neck.translate(0, 1.53, 0); cloth.push(paint(neck, shade(o.skin, 0.9)));
   if (o.head === 'helmet') cloth.push(surface(48, 16, (u, t) => { const a = u * Math.PI * 2, y = mix(1.5, 0.8, t), p = S(a, y, 0.014, 0.4); p[3] = 0.8 + 0.3 * ((Math.round(u * 48) + Math.round(t * 16)) % 2); return p; }, '#8b8b86', true));
   if (o.pose === 'cross') { // only a cloth round the waist
@@ -166,13 +169,14 @@ function nearBody(o, seed) {
   // mantle: wrapped under the right arm and over the left shoulder
   if (o.cloak) {
     const top = a => { const k = 0.5 + 0.5 * Math.cos(a - 1.75); return mix(1.0, 1.475, ss(0.12, 0.82, k)); }, bot = a => o.hem + (o.female ? 0.16 : 0.1) + 0.11 * (0.5 - 0.5 * Math.cos(a + 0.9));
-    cloth.push(surface(64, 20, (u, t) => {
+    cloth.push(surface(o.fine ? 96 : 64, o.fine ? 42 : 20, (u, t) => {
       const a = u * Math.PI * 2, y = mix(top(a), bot(a), t), p = S(a, y, 0.024 + 0.01 * ss(0, 0.06, t) - 0.008 * ss(0.94, 1, t), 1.1);
       const diag = Math.sin((y * 16 - Math.sin(a - 0.3) * 4.2) + seed) * ss(0.02, 0.2, t) * ss(0.75, 0.3, t); p[0] += Math.sin(a) * diag * 0.006; p[2] += Math.cos(a) * diag * 0.006; p[3] += diag * 0.09; return p;
-    }, o.cloak, true));
+    }, o.weave || o.cloak, true));
     cloth.push(surface(40, 3, (u, t) => { const a = u * Math.PI * 2, p = S(a, top(a) + 0.014 - t * 0.04, 0.03 + 0.012 * Math.sin(t * Math.PI), 0.8); p[3] = 0.8 + 0.3 * t; return p; }, o.cloak, true)); // rolled edge
     if (o.tassels) for (const a of [0.55, -0.75, 2.5, -2.4]) { const p = S(a, bot(a), 0.03); for (let k = -1; k <= 1; k++) cloth.push(tube([[p[0], p[1] + 0.01, p[2]], [p[0] + k * 0.004, p[1] - 0.05, p[2]], [p[0] + k * 0.009, p[1] - o.tassels, p[2]]], 0.0028, k ? '#efe8d6' : '#3c5a86', 4, 4)); }
   }
+  if (o.dress) o.dress(cloth, S, o, seed);
   if (o.pose === 'pray') cloth.push(surface(20, 10, (u, t) => { const a = (u - 0.5) * Math.PI * 1.1, b = (t - 0.5) * Math.PI, w = Math.sin(a * 9 + seed) * 0.006; return [Math.sin(a) * Math.cos(b) * (0.24 + w), 0.52 + Math.sin(b) * 0.13, -0.05 - Math.cos(a) * Math.cos(b) * (0.52 + w), 0.92 + w * 14]; }, o.cloak || o.robe));
   if (o.pose === 'ride') for (const s of [-1, 1]) cloth.push(surface(18, 10, (u, t) => { // robe over each thigh, astride
     const a = u * Math.PI * 2, r = mix(0.125, 0.082, t) + Math.sin(a * 5 + t * 4 + seed) * 0.005, x = mix(0.07, 0.3, Math.sin(t * 1.5)), y = mix(0.9, 0.7, t * t), z = mix(-0.02, 0.27, t); return [s * x + Math.cos(a) * r * 0.8, y + Math.sin(a) * r, z + Math.cos(a) * r * -0.5 * s * s, 0.94 + Math.sin(a * 5 + seed) * 0.06]; }, o.robe, true));

@@ -84,6 +84,10 @@ vite.config.js    settings for Vite
 - **A town:** `src/scene.js`. Look for `STYLES.jerusalem`, `STYLES.galilee` and so on. Each style builds its buildings, people and points of interest.
 - **Jerusalem's temple life:** `src/temple.js`. **The cross and garden tomb:** `src/calvary.js`. **The short scenes:** `src/cutscenes.js`.
 - **The Places menu and the markers you can click:** `src/explore.js`.
+- **The council in Jerusalem and Paul at the Areopagus** (scenes from Acts 15 and 17): `src/acts.js`.
+- **My journey** (goals, rewards, the golden book and P52): `src/journey.js`. Progress is kept in the visitor's own browser. The goals are the `GOALS` list; what can be worn is `SLOTS`.
+- **The 21 scrolls of John in Jerusalem**: the readings are in `src/scrolls.js`, the stands in `src/hunt.js`.
+- **Your traveler and colt**: drawn in `src/hero.js`; the dressing room is `src/wardrobe.js`.
 - **Explore the evidence at the empty tomb** (the Shroud of Turin and the case for the resurrection): `src/evidence.js`.
 - **Walking speed:** the Walk, Run and Ride a colt buttons (or keys 1, 2, 3) are `setPace` in `src/scene.js`.
 - **The look (textures, lighting, sky):** `src/gfx.js`.
@@ -128,9 +132,13 @@ If you change any narrated text, tour text or a person's line, that line needs r
 1. Install the tools: `pip install kokoro-onnx soundfile` and `npm install`. You also need `ffmpeg`.
 2. Download `kokoro-v1.0.onnx` and `voices-v1.0.bin` from the kokoro-onnx releases into a `models/` folder.
 3. List the lines: `node tools/stops.mjs` and `node --import ./tools/three-addons.mjs tools/towns.mjs`.
-4. Record them: `python3 tools/render.py tools/stops.json`, then the same with `tools/towns.json`. Only missing clips are recorded. People get a light Middle Eastern accent; run it with `ACCENT=2` for a stronger one or `ACCENT=0` for none.
+4. Record them: `python3 tools/render.py tools/stops.json`, then the same with `tools/towns.json`. Only missing clips are recorded. Everyone speaks plain American English; a few voices are blends of two, to keep them apart.
 
-The words of Jesus and the people around him (`src/jesus.js`) are quoted from the Christian Standard Bible and never reworded; `tools/check-words.mjs` compares them with the Bible text. It also checks every quotation by a Bible person in the other towns. The publisher allows up to 1,000 verses to be quoted with the credit line shown under "Why it looks this way". The Pharisees and Sadducees in the Temple courts are the exception: their lines are written for this page from what the New Testament and Josephus say they taught, and each line shows its source.
+The words of Jesus and the people around him (`src/jesus.js`) are quoted from the Christian Standard Bible and never reworded; `tools/check-words.mjs` compares them with the Bible text. It also checks every quotation by a Bible person in the other towns. The publisher ([CSB permissions](https://csbible.com/permissions/)) allows up to 1,000 verses to be quoted without writing to them, as long as they are not a whole book of the Bible or more than half of the work, and the notice below is shown. This site quotes about 480 verses. A product for sale needs written permission.
+
+> Scripture quotations marked CSB have been taken from the Christian Standard Bible®, Copyright © 2017 by Holman Bible Publishers. Used by permission. Christian Standard Bible® and CSB® are federally registered trademarks of Holman Bible Publishers.
+
+The notice is on the start screen and under "Why it looks this way". The Pharisees and Sadducees in the Temple courts are the exception: their lines are written for this page from what the New Testament and Josephus say they taught, and each line shows its source.
 5. Rebuild the clip list: `python3 -c "import os,json; json.dump(sorted(f[:-4] for f in os.listdir('public/audio') if f.endswith('.mp3')), open('public/audio/index.json','w'))"`
 
 ### Remaking the terrain

@@ -186,7 +186,7 @@ export function makeMaterial(color, kind = 'plaster', opt = {}) {
       #ifdef USE_INSTANCING
         wpp = instanceMatrix * wpp; wnn = mat3(instanceMatrix) * wnn;
       #endif
-      vWP = (modelMatrix * wpp).xyz; vWN = normalize(mat3(modelMatrix) * wnn);`);
+      vWP = ${opt.local ? 'wpp.xyz' : '(modelMatrix * wpp).xyz'}; vWN = normalize(mat3(modelMatrix) * wnn);`);
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
       varying vec3 vWP; varying vec3 vWN; uniform sampler2D dMap; uniform float dScale; uniform float dStr; uniform float dBump;
       vec4 triS(vec3 p, vec3 n, float s) { vec3 w = pow(abs(n), vec3(6.0)); w /= (w.x + w.y + w.z + 1e-5);
@@ -204,7 +204,7 @@ export function makeMaterial(color, kind = 'plaster', opt = {}) {
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
         { float hh = dT.g; vec2 dHdxy = vec2(dFdx(hh), dFdy(hh)) * dBump; normal = dPerturb(-vViewPosition, normal, dHdxy, faceDirection); }`);
   };
-  m.customProgramCacheKey = () => 'det' + kind + (opt.vertexColors ? 'v' : '') + (opt.flat ? 'f' : '');
+  m.customProgramCacheKey = () => 'det' + kind + (opt.vertexColors ? 'v' : '') + (opt.flat ? 'f' : '') + (opt.local ? 'l' : '');
   return m;
 }
 

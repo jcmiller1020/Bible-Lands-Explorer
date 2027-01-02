@@ -4,6 +4,8 @@ import './art.js';
 import './sources.js';
 import * as THREE from 'three';
 import { MapControls } from 'three/addons/controls/MapControls.js';
+import { journey, setCounts } from './journey.js';
+import { Wardrobe } from './wardrobe.js';
 import { createTown, STYLE_NAMES } from './scene.js';
 import { LEVELS, makeQuality } from './quality.js';
 import { addDetail } from './detail.js';
@@ -234,6 +236,7 @@ function setPeriod(id, opts = {}) {
   try { if (location.hash !== '#' + p.id) history.replaceState(null, '', '#' + p.id); } catch (e) {}
   snap();
 }
+let reading = 0; // a story counts as read after a few seconds with it
 function selectStop(st, fromSearch) {
   S.stop = st; const si = B.sites[st.site];
   const needWorld = !inside(map.terr.holy, si.lat, si.lon);
@@ -243,7 +246,7 @@ function selectStop(st, fromSearch) {
   frame([si.lat, si.lon], S.view === 'world' ? (needWorld ? 520 : 240) : 48, 0.85, S.view === 'world' ? 0 : 0.35);
   if (S.tab === 'ask') S.tab = 'place';
   renderSide(); if (isPhone() && S.sheet === 'min') setSheet('mid');
-  snap();
+  snap(); clearTimeout(reading); const id = S.period.id + ':' + st.site; reading = setTimeout(() => { if (S.stop === st) journey.note('read', id); }, 4000);
 }
 function clearStop() { S.stop = null; renderSide(); snap(); }
 
@@ -543,9 +546,9 @@ function openScene(st, mode = 'fly') {
   S.mode = 'scene'; document.body.classList.add('in-scene');
   const host = $('scene');
   try {
-    town = createTown(st.scene, { site: st.site, name: si.name, style: st.scene, seed: seedOf(st.site + P().id), green: greenAt(si), coast: COAST.has(st.site), cave: st.site === 'bethlehem' && P().id === 'jesus', jesus: P().id === 'jesus' ? st.site : '', canvas, onExit: () => closeScene(), speak: canSpeak() ? (t, o) => speak(t, o) : null, stopSpeak, narrate: () => S.narrate, toggleMusic, wind: k => music.wind(k), musicOn: () => music.on, nearby: nearbyStops(st), canGo: site => !!stopFor(site), goStop: (site, play) => goStop(site, play), look: () => quality.pick, setLook, sourcesHTML: () => (B.sources ? B.sources.html(st.scene, P().id === 'jesus' ? st.site : '') : '') + '<h3>Go deeper</h3>' + resourceList(resourcesFor(P(), st)) }, host);
+    town = createTown(st.scene, { site: st.site, name: si.name, style: st.scene, seed: seedOf(st.site + P().id), green: greenAt(si), coast: COAST.has(st.site), cave: st.site === 'bethlehem' && P().id === 'jesus', jesus: P().id === 'jesus' ? st.site : '', canvas, onExit: () => closeScene(), speak: canSpeak() ? (t, o) => speak(t, o) : null, stopSpeak, journey, narrate: () => S.narrate, toggleMusic, wind: k => music.wind(k), musicOn: () => music.on, nearby: nearbyStops(st), canGo: site => !!stopFor(site), goStop: (site, play) => goStop(site, play), look: () => quality.pick, setLook, sourcesHTML: () => (B.sources ? B.sources.html(st.scene, P().id === 'jesus' ? st.site : '') : '') + '<h3>Go deeper</h3>' + resourceList(resourcesFor(P(), st)) }, host);
   } catch (err) { console.error(err); closeScene(); return; }
-  town.resize(innerWidth, innerHeight);
+  journey.note('town', P().id + ':' + st.site); town.resize(innerWidth, innerHeight);
   quality.start(); applyQuality();
   music.setStyle(SCENE_MUSIC[st.scene] || 'israel');
   controls.enabled = false;
@@ -584,8 +587,18 @@ function mapAtRest(now) {
   if (now - movedAt > 700 && now - drawnAt < 160) return true;
   drawnAt = now; return false;
 }
+// ---------- my journey: goals, scrolls and the dressing room ----------
+let wardrobe = null;
+journey.opt = {
+  speak: () => canSpeak() ? t => speak(t) : null, stopSpeak, hold: () => { if (town) { town.keys = {}; town.joy.x = town.joy.y = 0; } stopSpeak(); },
+  inJerusalem: () => !!(town && town.hunt), nearScroll: s => town && town.hunt && town.hunt.close(s),
+  jerusalem: () => { const p = B.periods.find(x => x.id === 'jesus'), st = p.stops.find(s => s.site === 'jerusalem'); if (town) closeScene(true); setPeriod('jesus'); selectStop(st); openScene(st, 'walk'); },
+  wardrobe: tab => { if (wardrobe) return; stopSpeak(); if (town) { town.keys = {}; } const r = renderer.getPixelRatio(); renderer.setPixelRatio(FULL); wardrobe = new Wardrobe(renderer, tab, () => { wardrobe = null; renderer.setPixelRatio(town ? r : FULL); pose = ''; movedAt = performance.now(); if (town) { town.dress(); applyQuality(); } journey.toast(); }); },
+};
+setCounts(Object.fromEntries(B.periods.map(p => [p.id, new Set(p.stops.map(s => s.site)).size]))); journey.check(); journey.badge(); $('jnbtn').onclick = $('jnstart').onclick = () => journey.open();
 function loop(now) {
   const gap = now - last, dt = Math.min(0.05, gap / 1000); last = now;
+  if (wardrobe) { wardrobe.render(renderer, dt); requestAnimationFrame(loop); return; }
   if (S.mode === 'scene' && town) { if (quality.tick(gap)) applyQuality(); town.update(dt); renderer.shadowMap.enabled = true; town.render(renderer); }
   else if (map.terr[S.view]) {
     if (document.body.classList.contains('starting')) { const a = now * 0.00003; const d = 2600; controls.target.set(300, 0, 80); map.camera.position.set(300 + Math.sin(a) * d * 0.6, d * 0.55, 80 + Math.cos(a) * d * 0.6); map.camera.lookAt(controls.target); }

@@ -14,6 +14,9 @@ import { buildGarden } from './garden.js';
 import { buildGolgotha, cross } from './golgotha.js';
 import { buildTemple, kidron, kept } from './temple.js';
 import { Explore } from './explore.js';
+import { buildHero, buildColt, poseHero } from './hero.js';
+import { Hunt } from './hunt.js';
+import { WEAR } from './journey.js';
 import { Evidence } from './evidence.js';
 import { Film, sceneById, stageOf } from './cutscenes.js';
 import { buildSea } from './sea.js';
@@ -1314,15 +1317,15 @@ class Viewer {
     this.mode = 'fly'; this.yaw = 0.6; this.pitch = 0.5; this.dist = W.overviewDist; this.auto = true;
     this.keys = {}; this.joy = { x: 0, y: 0 }; this.t = 0; this.talkN = 0;
     // player
-    this.player = W.figure({ robe: '#3e5b7a', cloak: '#c9b79a', head: 'scarf', headColor: '#e6dcc6', beard: true });
+    this.player = buildHero(W, this.wear());
     const st = W.start; this.player.position.set(st.x, W.heightAt(st.x, st.z, 200), st.z); this.player.rotation.y = st.yaw;
     this.pyaw = st.yaw; this.vy = 0;
-    this.player.userData.detail();
     W.scene.add(this.player); this.player.visible = false; this.setPace(PACE);
     this.cyaw = st.yaw + Math.PI; this.cpitch = 0.28; this.cdist = 5.5;
     this.near = null; this.tour = null;
+    if (opt.site === 'jerusalem' && opt.jesus && opt.journey) this.hunt = new Hunt(this);
     this.buildUI();
-    this.bind();
+    this.bind(); this.setPace(PACE);
   }
   buildUI() {
     const h = this.host; h.innerHTML = '';
@@ -1330,7 +1333,7 @@ class Viewer {
       <div class="sc-top"><button class="sc-back" id="scBack">‹ <span class="lg-only">Back to map</span><span class="sm-only">Map</span></button><div class="sc-title"><b id="scName"></b><span id="scStyle"></span></div><button class="sc-places" id="scPlaces" aria-expanded="false" aria-haspopup="true">Places <span aria-hidden="true">▾</span></button><button class="sc-tourb" id="scTour"><span class="lg-only">Guided tour</span><span class="sm-only">Tour</span></button><button class="sc-mode" id="scMode">Walk the streets</button><button class="sc-music" id="scMusic" aria-label="Music on or off"></button><button class="sc-music" id="scLook" aria-label="Picture quality" aria-expanded="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></svg></button></div>
       <div class="sc-pins" id="scPins"></div><div class="sc-menu" id="scMenu" role="group" aria-label="Places" hidden></div>
       <div class="sc-look" id="scLookBox" role="group" aria-label="Picture quality" hidden><b>Picture quality</b><button data-look="auto"><b>Auto</b><span>Sharp, and eases off only if movement stays slow</span></button><button data-look="sharp"><b>Sharper</b><span>Always full detail; big towns may feel slower</span></button><button data-look="smooth"><b>Smoother</b><span>A little softer, easier on your device</span></button></div>
-      <div class="sc-note" id="scNote"></div><button class="sc-why" id="scWhy">Why it looks this way</button><div class="sc-pace" id="scPace" role="group" aria-label="Your speed" hidden><button data-pace="0">Walk</button><button data-pace="1">Run</button><button data-pace="2">Ride a colt</button></div><button class="sc-jesus" id="scJesus" hidden>Go to Jesus</button>
+      <div class="sc-note" id="scNote"></div><button class="sc-why" id="scWhy">Why it looks this way</button><div class="sc-pace" id="scPace" role="group" aria-label="Your speed" hidden><button data-pace="0">Walk</button><button data-pace="1">Run</button><button data-pace="2">Ride a colt</button></div><button class="sc-jesus" id="scJesus" hidden>Go to Jesus</button><button class="sc-jn" id="scJourney" aria-label="My journey: goals, scrolls and dressing room"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 2.5l2.9 6.1 6.6.9-4.8 4.6 1.2 6.6L12 17.5l-5.9 3.2 1.2-6.6L2.5 9.5l6.6-.9z" fill="currentColor"/></svg><span class="lg-only">My journey</span><b data-jn></b></button><button class="sc-scroll" id="scScroll" hidden><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M7 4h11v13a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3v-1h9v1a3 3 0 0 0 3 3M7 4a2 2 0 0 0-2 2v10"/></svg><span></span></button>
       <div class="sc-src" id="scSrc" hidden><button class="sc-x" id="scSrcX" aria-label="Close">×</button><div id="scSrcB"></div></div>
       <div class="sc-card" id="scCard" hidden><b id="scCardT"></b><div class="sc-more" id="scMore"></div><p id="scCardP"></p><p class="sc-ref" id="scCardR"></p><button id="scTalk">Talk</button>
         <div class="sc-nav" id="scNav" hidden><button id="scPrev" aria-label="Previous stop">‹</button><span id="scCount"></span><button id="scNext" aria-label="Next stop">›</button><button id="scListen" class="ghost" hidden>Listen</button><button id="scEnd" class="ghost">End tour</button></div></div>
@@ -1353,13 +1356,18 @@ class Viewer {
   setPace(p) {
     PACE = this.pace = p; const W = this.W;
     if (p === 2 && !this.colt) {
-      this.colt = W.animal('colt'); this.rider = W.figure({ robe: '#3e5b7a', cloak: '#c9b79a', head: 'scarf', headColor: '#e6dcc6', beard: true, pose: 'ride' });
-      this.rider.userData.detail(); W.scene.add(this.colt, this.rider); this.ride = 0;
+      this.colt = buildColt(W, this.wear()); this.rider = buildHero(W, this.wear(), 'ride'); W.scene.add(this.colt, this.rider); this.ride = 0;
     }
     if (p === 2) this.colt.rotation.y = this.pyaw;
     this.cdist = p === 2 ? Math.max(this.cdist, 6.5) : Math.min(this.cdist, 5.5); this.showPlayer();
     if (this.$) this.host.querySelectorAll('[data-pace]').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.pace === p)));
   }
+  wear() { return this.opt.journey ? this.opt.journey.wear : WEAR; }
+  dress() { // after the dressing room: the same traveler in new clothes
+    const W = this.W, swap = (a, b) => { b.position.copy(a.position); b.rotation.copy(a.rotation); b.visible = a.visible; W.scene.remove(a); a.traverse(o => o.geometry && o.geometry.dispose()); W.scene.add(b); return b; };
+    this.player = swap(this.player, buildHero(W, this.wear())); if (this.colt) { this.colt = swap(this.colt, buildColt(W, this.wear())); this.rider = swap(this.rider, buildHero(W, this.wear(), 'ride')); }
+  }
+  note(kind, id) { if (this.opt.journey) this.opt.journey.note(kind, id); }
   showPlayer() { const on = this.mode === 'walk', r = this.pace === 2; this.player.visible = on && !r; if (this.colt) this.colt.visible = this.rider.visible = on && r; }
   setMode(m) {
     if (m === 'walk' && this.tour != null) this.tourEnd();
@@ -1373,13 +1381,13 @@ class Viewer {
     const L = (t, ev, fn, o) => { t.addEventListener(ev, fn, o); this.on.push([t, ev, fn, o]); };
     L(this.$('scMode'), 'click', () => this.setMode(this.mode === 'fly' ? 'walk' : 'fly'));
     L(this.$('scBack'), 'click', () => this.opt.onExit && this.opt.onExit());
-    this.host.querySelectorAll('[data-pace]').forEach(b => L(b, 'click', () => { this.setPace(+b.dataset.pace); b.blur(); }));
+    this.host.querySelectorAll('[data-pace]').forEach(b => L(b, 'click', () => { this.setPace(+b.dataset.pace); if (b.dataset.pace === '2') this.note('ride'); b.blur(); }));
     { const box = this.$('scLookBox'), btn = this.$('scLook'), show = on => { box.hidden = !on; btn.setAttribute('aria-expanded', String(on)); this.host.querySelectorAll('[data-look]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.look === (this.opt.look ? this.opt.look() : 'auto')))); };
       L(btn, 'click', () => show(box.hidden)); L(el, 'pointerdown', () => { if (!box.hidden) show(false); });
       this.host.querySelectorAll('[data-look]').forEach(b => L(b, 'click', () => { if (this.opt.setLook) this.opt.setLook(b.dataset.look); show(false); })); }
     this.explore.bind(L);
     L(this.$('scTalk'), 'click', () => this.talk());
-    L(this.$('scJesus'), 'click', () => this.goToJesus());
+    L(this.$('scJesus'), 'click', () => this.goToJesus()); L(this.$('scJourney'), 'click', () => this.opt.journey && this.opt.journey.open()); L(this.$('scScroll'), 'click', () => this.hunt && this.hunt.open()); if (this.opt.journey) this.opt.journey.badge();
     L(this.$('scTour'), 'click', () => this.tourGo(0));
     L(this.$('scNext'), 'click', () => this.tourGo(this.tour + 1));
     L(this.$('scPrev'), 'click', () => this.tourGo(this.tour - 1));
@@ -1388,7 +1396,7 @@ class Viewer {
     L(this.$('scSrcX'), 'click', () => { this.$('scSrc').hidden = true; });
     L(this.$('scMusic'), 'click', () => { if (this.opt.toggleMusic) this.opt.toggleMusic().then(() => this.musicLabel()); });
     L(this.$('scListen'), 'click', () => { const q = this.W.pois[this.tour]; if (q && this.opt.speak) this.opt.speak(q.title + '. ' + q.text); });
-    L(window, 'keydown', e => { if (e.target.tagName === 'INPUT') return; if (this.evidence.on) { if (e.code === 'Escape') this.evidence.close(); return; } if (this.film) { if (e.code === 'Escape') this.film.close(); else if (e.code === 'Space') { e.preventDefault(); this.film.pause(); } return; } this.keys[e.code] = true; if (e.code === 'KeyE') this.talk(); const pace = ['Digit1', 'Digit2', 'Digit3'].indexOf(e.code); if (pace >= 0 && this.mode === 'walk') this.setPace(pace); });
+    L(window, 'keydown', e => { if (e.target.tagName === 'INPUT') return; if (this.evidence.on) { if (e.code === 'Escape') this.evidence.close(); return; } if (this.film) { if (e.code === 'Escape') this.film.close(); else if (e.code === 'Space') { e.preventDefault(); this.film.pause(); } return; } this.keys[e.code] = true; if (e.code === 'KeyE') { if (this.hunt && this.hunt.near) { this.hunt.open(); return; } this.talk(); } const pace = ['Digit1', 'Digit2', 'Digit3'].indexOf(e.code); if (pace >= 0 && this.mode === 'walk') { this.setPace(pace); if (pace === 2) this.note('ride'); } });
     L(window, 'keyup', e => { this.keys[e.code] = false; });
     const ptrs = new Map(); let pinch0 = 0, dist0 = 0, tap = null;
     L(el, 'pointerdown', e => { if (this.film) return; tap = ptrs.size ? null : { x: e.clientX, y: e.clientY, t: performance.now() }; ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY }); el.setPointerCapture(e.pointerId); this.auto = false; if (ptrs.size === 2) { const [a, b] = [...ptrs.values()]; pinch0 = Math.hypot(a.x - b.x, a.y - b.y); dist0 = this.mode === 'fly' ? this.dist : this.cdist; } });
@@ -1448,6 +1456,7 @@ class Viewer {
     const card = this.$('scCard');
     this.explore.more(n.title ? n : null);
     if (n.title) { if (this.opt.speak) this.opt.speak(n.title + '. ' + n.text); return; }
+    if (n.him) this.note('heard', this.opt.site); else this.note('met', this.opt.site + '|' + n.name);
     const lines = n.lines || ['Shalom!']; const line = lines[(n.said = (n.said ?? -1) + 1) % lines.length];
     this.$('scCardT').textContent = n.name;
     this.$('scCardP').textContent = '“' + line + '”';
@@ -1473,7 +1482,7 @@ class Viewer {
     else if (best && best !== this.near) {
       this.near = best; this.$('scCardT').textContent = best.name; this.$('scCardP').textContent = 'Say hello?'; this.$('scCardR').textContent = ''; this.$('scTalk').hidden = false; this.$('scTalk').textContent = 'Talk'; card.hidden = false;
     } else if (!best && poi) {
-      if (this.near !== poi) { this.near = poi; poi.said = undefined; this.explore.more(poi); card.scrollTop = 0; this.$('scCardT').textContent = poi.title; this.$('scCardP').textContent = poi.text; this.$('scCardR').textContent = poi.ref || ''; this.$('scTalk').hidden = !this.opt.speak; this.$('scTalk').textContent = 'Listen'; card.hidden = false; }
+      if (this.near !== poi) { this.near = poi; this.note('place', this.opt.site + '|' + poi.title); poi.said = undefined; this.explore.more(poi); card.scrollTop = 0; this.$('scCardT').textContent = poi.title; this.$('scCardP').textContent = poi.text; this.$('scCardR').textContent = poi.ref || ''; this.$('scTalk').hidden = !this.opt.speak; this.$('scTalk').textContent = 'Listen'; card.hidden = false; }
     } else if (!best && !poi && this.near) { this.near = null; card.hidden = true; }
   }
   setQuality(ratio, ao) { this.q = [ratio, ao]; if (this.post) this.post.setQuality(ratio, ao); }
@@ -1549,12 +1558,12 @@ class Viewer {
     if (W.skyMesh) { W.skyMesh.position.copy(this.camera.position); W.skyMesh.material.uniforms.time.value = this.t; }
     const eye = this.camera.position; for (const s of W.small) s.mesh.visible = s.c.distanceToSquared(eye) < s.d;
     this.updateNPCs(dt);
-    this.updateNear(); this.fitCard(dt); this.camera.updateMatrixWorld(); this.explore.update();
+    this.updateNear(); this.fitCard(dt); this.camera.updateMatrixWorld(); this.explore.update(); if (this.hunt) this.hunt.update(dt);
   }
   animFig(m, ph, act) {
     const u = m.userData; if (!u) return;
     if (u.animal) { moveAnimal(u, ph, act === 'walk' ? 1 : 0, act === 'feed'); return; }
-    movePerson(u, ph, act);
+    movePerson(u, ph, act); if (u.hero) poseHero(u, ph, act);
   }
   updateNPCs(dt) {
     const W = this.W, cam = this.camera.position;
@@ -1599,7 +1608,7 @@ class Viewer {
     this.evidence.close(); if (this.film) this.film.close(true); this.disposed = true; if (this.post) this.post.dispose(); if (this.env) this.env.dispose();
     for (const [t, ev, fn, o] of this.on) t.removeEventListener(ev, fn, o);
     this.W.scene.traverse(o => { if (o.geometry) o.geometry.dispose(); });
-    for (const m of this.W.matCache.values()) m.dispose();
+    for (const m of this.W.matCache.values()) m.dispose(); if (this.W.heroCloth) this.W.heroCloth.dispose();
     this.host.innerHTML = '';
   }
 }
