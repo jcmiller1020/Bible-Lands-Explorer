@@ -6,6 +6,41 @@
   var R = {
     neaehl: { a: 'Ephraim Stern, ed.', t: 'The New Encyclopedia of Archaeological Excavations in the Holy Land', p: 'Israel Exploration Society and Carta, Jerusalem', y: '1993', u: 'https://library.biblicalarchaeology.org/book/the-new-encyclopedia-of-archaeological-excavations-in-the-holy-land/jerusalem/' },
     josephusWar: { a: 'Josephus', t: 'The Jewish War 5.184–247 (the Temple and its courts)', p: 'trans. William Whiston', y: 'c. AD 75', u: 'https://lexundria.com/j_bj/5.184-5.247/wst', ancient: true },
+    zeichmann: {"a": "Christopher B. Zeichmann", "t": "The Roman Army and the New Testament", "p": "Lexington Books / Fortress Academic", "y": "2018"},
+    hamblin: {"a": "William J. Hamblin", "t": "The Roman Army in the First Century", "p": "BYU Studies 36:3", "y": "1996", "u": "https://byustudies.byu.edu/article/the-roman-army-in-the-first-century"},
+    speidel: {"a": "Michael P. Speidel", "t": "The Roman Army in Judaea under the Procurators", "p": "Ancient Society 13/14", "y": "1982/83"},
+    josRome: {"a": "Josephus", "t": "The Jewish War 2.169–177 (Pilate’s standards and aqueduct), 2.268 and Jewish Antiquities 20.122, 20.176 (soldiers from Caesarea and Sebaste)", "p": "", "y": "late 1st century AD", "ancient": true},
+    josHerod: {"a": "Josephus", "t": "The Jewish War 1.401–428 (Herod’s buildings, with Antioch’s street) and Jewish Antiquities 15.331–341 (Caesarea), 15.363–364 (the temple near Banias)", "p": "", "y": "late 1st century AD", "ancient": true},
+    pilAq: {"a": "Biblical Archaeology Society", "t": "Pontius Pilate and the Jerusalem Aqueduct", "p": "Bible History Daily", "y": "", "u": "https://www.biblicalarchaeology.org/daily/pontius-pilate-and-the-jerusalem-aqueduct/"},
+    denarius: {"a": "British Museum", "t": "Silver denarius of Tiberius (R.6147)", "p": "London", "y": "", "u": "https://www.britishmuseum.org/collection/object/C_R-6147"},
+    milestone: {"a": "Benjamin Isaac and Israel Roll", "t": "A Milestone of A.D. 69 from Judaea: The Elder Trajan and Vespasian", "p": "Journal of Roman Studies", "y": "1976"},
+    p904: {"a": "Papyrus London 904", "t": "Census order of Gaius Vibius Maximus, governor of Egypt", "p": "Center for Online Judaic Studies", "y": "AD 104", "u": "https://cojs.org/Papyrus_Census_Order-_104_CE/", "ancient": true},
+    ntWorld: {"a": "The Bible", "t": "Luke, Acts, Paul’s letters and Revelation", "p": "CSB", "y": "1st century AD", "u": "https://www.biblegateway.com/passage/?search=Acts+1&version=CSB", "ancient": true},
+    caesFinal: {"a": "Kenneth G. Holum, ed.", "t": "Caesarea Maritima: Excavations in the Old City 1989–2003, Final Reports, vol. 1", "p": "American Schools of Oriental Research, Archaeological Reports 27", "y": "2020"},
+    pilStone: {"a": "Israel Museum", "t": "Latin dedicatory inscription mentioning Pontius Pilate", "p": "Google Arts & Culture", "y": "", "u": "https://artsandculture.google.com/asset/latin-dedicatory-inscription-mentioning-pontius-pilate-the-procurator-of-judea/SgGV0ad7K8m3BQ"},
+    sebaste: {"a": "Biblical Archaeology Society", "t": "Sebaste: Tribute to an Emperor", "p": "Biblical Archaeology Review", "y": "", "u": "https://library.biblicalarchaeology.org/sidebar/sebaste-tribute-to-an-emperor/"},
+    sebSteps: {"a": "University of Michigan, Near Eastern Studies", "t": "The temple of Augustus at Sebaste (image database)", "p": "", "y": "", "u": "https://image-database.nes.lsa.umich.edu/items/show/162"},
+    omrit: {"a": "Biblical Archaeology Society", "t": "Discovering Herod’s Shrine to Augustus", "p": "Biblical Archaeology Review", "y": "", "u": "https://library.biblicalarchaeology.org/article/discovering-herods-shrine-to-augustus/"},
+    banias: {"a": "Biblical Archaeology Society", "t": "Excavating Banias", "p": "Bible History Daily", "y": "", "u": "https://www.biblicalarchaeology.org/daily/ancient-cultures/ancient-israel/excavating-banias/"},
+    herPool: {"a": "Biblical Archaeology Society", "t": "The Pool and Pavilion: Lower Herodium", "p": "Biblical Archaeology Review", "y": "", "u": "https://library.biblicalarchaeology.org/sidebar/the-pool-and-pavilion-lower-herodium"},
+    jerPalace: {"a": "Jewish Virtual Library, from the Israel Ministry of Foreign Affairs", "t": "Jericho: The Winter Palace of King Herod", "p": "", "y": "", "u": "https://www.jewishvirtuallibrary.org/jericho-the-winter-palace-of-king-herod"},
+    burns: {"a": "Ross Burns", "t": "Damascus: A History", "p": "Routledge, London", "y": ""},
+    umayyad: {"a": "French Ministry of Culture", "t": "The Umayyad Mosque: a place of worship in antiquity", "p": "", "y": "", "u": "https://archeologie.culture.gouv.fr/mosquee-omeyyades/en/place-worship-antiquity"},
+    antiochH: {"a": "Andrea U. De Giorgi and A. Asa Eger", "t": "Antioch: A History", "p": "Routledge, London", "y": "2021"},
+    antiochP: {"a": "Princeton University Art Museum", "t": "The Antioch collection", "p": "", "y": "", "u": "https://artmuseum.princeton.edu/art/collections/themes/antioch-collection"},
+    tarsusRd: {"a": "Hürriyet Daily News", "t": "Ancient road uncovered in Turkey’s Tarsus", "p": "", "y": "", "u": "https://hurriyetdailynews.com/ancient-road-uncovered-in-turkeys-tarsus--93321"},
+    strTarsus: {"a": "Strabo", "t": "Geography 14.5.12–15 (Tarsus and its schools)", "p": "", "y": "early 1st century AD", "ancient": true},
+    paphosG: {"a": "Getty", "t": "The beauty and history of Nea Paphos from the ground up", "p": "", "y": "", "u": "https://www.getty.edu/news/the-beauty-and-history-of-nea-paphos-from-the-ground-up"},
+    paphosL: {"a": "Livius.org", "t": "New Paphos", "p": "", "y": "", "u": "https://www.livius.org/articles/place/paphos/new-paphos/"},
+    gazdaNg: {"a": "Elaine K. Gazda and Diana Y. Ng, eds.", "t": "Building a New Rome: The Imperial Colony of Pisidian Antioch", "p": "Kelsey Museum of Archaeology, Ann Arbor", "y": "2011", "u": "https://exhibitions.kelsey.lsa.umich.edu/antioch/overview.html"},
+    ovidB: {"a": "Ovid", "t": "Metamorphoses 8 (Baucis and Philemon)", "p": "", "y": "about AD 8", "ancient": true},
+    philippi: {"a": "UNESCO World Heritage Centre", "t": "Archaeological Site of Philippi (nomination file 1517)", "p": "", "y": "2016", "u": "https://whc.unesco.org/document/152843"},
+    philippiE: {"a": "Cultural Egnatia, Greek Ministry of Culture", "t": "Philippi", "p": "", "y": "", "u": "https://culturalegnatia.culture.gov.gr/en/route-stops/philippoi/"},
+    politarch: {"a": "HolyLandPhotos", "t": "The politarch inscription from Thessalonica, now in the British Museum", "p": "", "y": "", "u": "https://holylandphotos.org/photos/GNMTTHCT22"},
+    thessBP: {"a": "BiblePlaces", "t": "Thessalonica", "p": "", "y": "", "u": "https://www.bibleplaces.com/thessalonica/"},
+    milqi: {"a": "BiblePlaces", "t": "San Pawl Milqi", "p": "", "y": "", "u": "https://www.bibleplaces.com/san-pawl-milqi/"},
+    laoWater: {"a": "Celal Şimşek and Mustafa Büyükkolancı", "t": "The water springs of Laodicea and its distribution systems", "p": "Pamukkale University", "y": "", "u": "https://gcris.pau.edu.tr/handle/11499/18738"},
+    decapolis: {"a": "Hippos-Sussita Excavations", "t": "The Decapolis", "p": "", "y": "", "u": "https://www.dighippos.com/decapolis"},
     josephusAnt: { a: 'Josephus', t: 'Jewish Antiquities 15.380–425 (Herod rebuilds the Temple; the Royal Stoa)', p: '', y: 'c. AD 94', ancient: true },
     middot: { a: 'Mishnah', t: 'Tractate Middot (the measurements of the Temple)', p: 'Sefaria', y: 'c. AD 200', u: 'https://sefaria.org.il/Mishnah_Middot', ancient: true },
     ritmeyer: { a: 'Leen Ritmeyer', t: 'The Quest: Revealing the Temple Mount in Jerusalem', p: 'Carta, Jerusalem', y: '2006', u: 'https://library.biblicalarchaeology.org/?p=132927', note: 'link is a review in Biblical Archaeology Review' },
@@ -300,8 +335,190 @@
       { c: 'What Jesus and the disciples look like', b: 'guess', n: 'The Gospels never describe his face. Joan Taylor argues from texts, art and clothing finds for a plain tunic, an undyed mantle with tassels, and fairly short hair and beard, and this figure follows her. Later art often shows long hair instead.', r: ['taylorJ', 'yadinCave'] }
     ]);
   }
-  function html(style, site) {
-    var base = S[style] || S.desert, s = { title: base.title, items: jesusItems(site).concat(base.items) }, order = [], num = {};
+  // Roman influence: each Greco-Roman city (src/cities.js) has its own list, and the villages and Jerusalem (src/rome.js) get extra entries
+  var CITIES = {
+    sepphoris: [
+      {"c": "The theater", "b": "debated", "n": "The theater is real. Some archaeologists date it to Herod Antipas’s time, others to later in the first century.", "r": ["weiss"]},
+      {"c": "The palace of Antipas", "b": "guess", "n": "Josephus and the Gospels speak of Antipas’s rule, but his palace has not been found. This one follows other palaces of Herod’s family.", "r": ["weiss", "netzer"]},
+      {"c": "The aqueduct", "b": "dug", "n": "Channels, a tunnel and a reservoir east of the city have been explored. The system was enlarged over time, and the arches here are simplified.", "r": ["weiss"]},
+      {"c": "Streets, houses and size of the city", "b": "guess", "n": "The street grid on the eastern side is known from excavation, but much of it dates from after Jesus. The layout here is a simplified picture.", "r": ["weiss"]},
+      {"c": "What people here say", "b": "text", "n": "Named people of the Bible speak only words from the CSB, with the passage shown. Everyone else speaks lines written for this site; each note says so and gives the passage or writer behind it.", "r": ["ntWorld"]}
+    ],
+    caesareaph: [
+      {"c": "The cave, the spring and the niches", "b": "dug", "n": "The cliff, the cave and carved niches with Greek inscriptions are still there. Many of the niches and shrines were made after the time of Jesus.", "r": ["banias"]},
+      {"c": "Herod’s temple to Augustus", "b": "debated", "n": "Josephus puts it near the cave. Some place it right in front of the cave, others at Omrit a few miles away.", "r": ["josHerod", "omrit", "banias"]},
+      {"c": "The size and look of the cliff and town", "b": "guess", "n": "The cliff is simplified, and little is known of the town Philip built here.", "r": ["banias"]},
+      {"c": "The soldiers and their gear", "b": "text", "n": "Judea had no legion in these years. Its soldiers were auxiliaries: local men in Roman service. Mail shirts, spears, swords and long flat shields are the usual picture. Colors are a guess.", "r": ["zeichmann", "hamblin", "speidel", "josRome"]},
+      {"c": "What people here say", "b": "text", "n": "Named people of the Bible speak only words from the CSB, with the passage shown. Everyone else speaks lines written for this site; each note says so and gives the passage or writer behind it.", "r": ["ntWorld"]}
+    ],
+    jerichont: [
+      {"c": "The winter palaces, pools and garden", "b": "dug", "n": "Ehud Netzer dug palaces on both banks of Wadi Qelt, with a sunken garden, a great pool and Roman net-pattern concrete walls. The model joins several building stages.", "r": ["netzer", "jerPalace"]},
+      {"c": "The racecourse and theater", "b": "dug", "n": "Netzer identified a racecourse with a theater at one end at Tell es-Samarat. It is shown closer than it was.", "r": ["netzer"]},
+      {"c": "The tax office and balsam farms", "b": "guess", "n": "Luke calls Zacchaeus a chief tax collector, and ancient writers praise Jericho’s dates and balsam. Where he worked is not known.", "r": ["ntWorld", "netzer"]},
+      {"c": "The soldiers and their gear", "b": "text", "n": "Judea had no legion in these years. Its soldiers were auxiliaries: local men in Roman service. Mail shirts, spears, swords and long flat shields are the usual picture. Colors are a guess.", "r": ["zeichmann", "hamblin", "speidel", "josRome"]},
+      {"c": "What people here say", "b": "text", "n": "Named people of the Bible speak only words from the CSB, with the passage shown. Everyone else speaks lines written for this site; each note says so and gives the passage or writer behind it.", "r": ["ntWorld"]}
+    ],
+    herodium: [
+      {"c": "The round palace and the artificial hill", "b": "dug", "n": "The double round wall with one great tower and three half-round ones still stands in part, with earth piled against it.", "r": ["netzer", "neaehl"]},
+      {"c": "The pool and pavilion", "b": "dug", "n": "The large pool and the base of a round building in its middle have been dug at the foot of the hill.", "r": ["herPool", "netzer"]},
+      {"c": "Herod’s tomb", "b": "debated", "n": "Netzer announced it in 2007 from pieces of a fine building and a broken sarcophagus. Most accept it; some think it too modest for Herod.", "r": ["netzer", "neaehl"]},
+      {"c": "Height of walls, roofs and colors", "b": "guess", "n": "Only the lower parts survive.", "r": ["netzer"]},
+      {"c": "What people here say", "b": "text", "n": "Named people of the Bible speak only words from the CSB, with the passage shown. Everyone else speaks lines written for this site; each note says so and gives the passage or writer behind it.", "r": ["ntWorld"]}
+    ],
+    caesarea: [
+      {"c": "The harbor and the temple on its platform", "b": "dug", "n": "Divers and diggers have traced Herod’s breakwaters, made with concrete that set under water, and the platform of the temple. The temple’s look is rebuilt from fragments and from Josephus.", "r": ["holum", "caesFinal", "josHerod"]},
+      {"c": "The stone of Pilate", "b": "dug", "n": "Found in 1961 in the theater, reused. It names Pontius Pilatus and a Tiberieum. What the Tiberieum was is debated, and the missing letters are shown in brackets.", "r": ["pilStone"]},
+      {"c": "The palace by the sea", "b": "debated", "n": "A palace with a pool has been dug on a small cape. Most call it Herod’s and the governors’ palace. Where Paul was heard is not known exactly.", "r": ["netzer", "holum"]},
+      {"c": "The racecourse, theater and aqueduct", "b": "dug", "n": "All three survive in part. The aqueduct’s first channel is usually dated to Herod or to soon after him.", "r": ["holum", "caesFinal"]},
+      {"c": "The house of Cornelius", "b": "guess", "n": "Acts does not say where it stood.", "r": ["ntWorld"]},
+      {"c": "Streets, houses and size of the city", "b": "guess", "n": "The city was laid out on a grid. Distances are shortened and houses are typical ones.", "r": ["holum"]},
+      {"c": "The soldiers and their gear", "b": "text", "n": "Judea had no legion in these years. Its soldiers were auxiliaries: local men in Roman service. Mail shirts, spears, swords and long flat shields are the usual picture. Colors are a guess.", "r": ["zeichmann", "hamblin", "speidel", "josRome"]},
+      {"c": "What people here say", "b": "text", "n": "Named people of the Bible speak only words from the CSB, with the passage shown. Everyone else speaks lines written for this site; each note says so and gives the passage or writer behind it.", "r": ["ntWorld"]}
+    ],
+    samaria: [
+      {"c": "The temple of Augustus", "b": "dug", "n": "Its platform has been dug on the top of the hill. The steps and altar you can visit are from a later rebuilding, about AD 200. The upper parts are a guess.", "r": ["sebaste", "sebSteps", "josHerod"]},
+      {"c": "The gate towers and the street", "b": "debated", "n": "The round towers stand on older bases. Most of the columns along the street belong to later Roman times.", "r": ["sebaste"]},
+      {"c": "Streets, houses and size of the city", "b": "guess", "n": "Houses are typical ones, and the town is much smaller than it was.", "r": ["sebaste"]},
+      {"c": "The soldiers and their gear", "b": "text", "n": "Judea had no legion in these years. Its soldiers were auxiliaries: local men in Roman service. Mail shirts, spears, swords and long flat shields are the usual picture. Colors are a guess.", "r": ["zeichmann", "hamblin", "speidel", "josRome"]},
+      {"c": "What people here say", "b": "text", "n": "Named people of the Bible speak only words from the CSB, with the passage shown. Everyone else speaks lines written for this site; each note says so and gives the passage or writer behind it.", "r": ["ntWorld"]}
+    ],
+    damascus: [
+      {"c": "Straight Street", "b": "dug", "n": "The long main street survives under today’s streets. Its columns and arches may be later than Paul.", "r": ["burns"]},
+      {"c": "The temple of Jupiter", "b": "dug", "n": "Walls and gates of its great court can still be seen around the Umayyad Mosque. Much of the work is from the first centuries AD, and the temple inside is a guess.", "r": ["umayyad", "burns"]},
+      {"c": "The wall, the window and the house of Judas", "b": "guess", "n": "Acts and Paul tell the stories but do not give the places. Traditional spots are later.", "r": ["ntWorld"]},
+      {"c": "The soldiers and their gear", "b": "text", "n": "Judea had no legion in these years. Its soldiers were auxiliaries: local men in Roman service. Mail shirts, spears, swords and long flat shields are the usual picture. Colors are a guess.", "r": ["zeichmann", "hamblin", "speidel", "josRome"]},
+      {"c": "What people here say", "b": "text", "n": "Named people of the Bible speak only words from the CSB, with the passage shown. Everyone else speaks lines written for this site; each note says so and gives the passage or writer behind it.", "r": ["ntWorld"]}
+    ],
+    joppa: [
+      {"c": "The harbor and the headland", "b": "text", "n": "Jaffa’s old town still stands on the hill above the harbor. Josephus tells how dangerous the rocky shore was for ships.", "r": ["neaehl"]},
+      {"c": "Simon the tanner’s house", "b": "guess", "n": "Acts says it was by the sea and had a roof to pray on. The house shown to visitors today is a later tradition.", "r": ["ntWorld"]},
+      {"c": "Houses and streets", "b": "guess", "n": "Little of the town of this age can be seen. These are typical houses.", "r": ["neaehl"]},
+      {"c": "The soldiers and their gear", "b": "text", "n": "Judea had no legion in these years. Its soldiers were auxiliaries: local men in Roman service. Mail shirts, spears, swords and long flat shields are the usual picture. Colors are a guess.", "r": ["zeichmann", "hamblin", "speidel", "josRome"]},
+      {"c": "What people here say", "b": "text", "n": "Named people of the Bible speak only words from the CSB, with the passage shown. Everyone else speaks lines written for this site; each note says so and gives the passage or writer behind it.", "r": ["ntWorld"]}
+    ],
+    antioch: [
+      {"c": "The great street", "b": "text", "n": "Josephus says Herod paved it. Later Roman levels of the street were dug in the 1930s, deep below the modern city.", "r": ["josHerod", "antiochH", "antiochP"]},
+      {"c": "The Fortune of Antioch", "b": "dug", "n": "The statue by Eutychides is known from Roman copies and coins. Its place and this canopy are a guess.", "r": ["antiochH"]},
+      {"c": "The island, the bridges and the racecourse", "b": "dug", "n": "The racecourse was found on the former island in the Orontes. The palace is known only from writers.", "r": ["antiochH", "antiochP"]},
+      {"c": "Where the first church met", "b": "guess", "n": "Nobody knows. The house is a typical one.", "r": ["ntWorld"]},
+      {"c": "The soldiers and their gear", "b": "text", "n": "Judea had no legion in these years. Its soldiers were auxiliaries: local men in Roman service. Mail shirts, spears, swords and long flat shields are the usual picture. Colors are a guess.", "r": ["zeichmann", "hamblin", "speidel", "josRome"]},
+      {"c": "What people here say", "b": "text", "n": "Named people of the Bible speak only words from the CSB, with the passage shown. Everyone else speaks lines written for this site; each note says so and gives the passage or writer behind it.", "r": ["ntWorld"]}
+    ],
+    tarsus: [
+      {"c": "The paved street", "b": "dug", "n": "A street of basalt slabs with a drain beneath has been uncovered in the city. The columns and shops along it are partly a guess.", "r": ["tarsusRd"]},
+      {"c": "A city of learning", "b": "text", "n": "Strabo praises its schools. The hall here is a guess.", "r": ["strTarsus"]},
+      {"c": "Streets, houses and size of the city", "b": "guess", "n": "Most of old Tarsus lies under the modern city, so nearly everything else is a guess from similar towns.", "r": ["tarsusRd"]},
+      {"c": "The soldiers and their gear", "b": "text", "n": "Judea had no legion in these years. Its soldiers were auxiliaries: local men in Roman service. Mail shirts, spears, swords and long flat shields are the usual picture. Colors are a guess.", "r": ["zeichmann", "hamblin", "speidel", "josRome"]},
+      {"c": "What people here say", "b": "text", "n": "Named people of the Bible speak only words from the CSB, with the passage shown. Everyone else speaks lines written for this site; each note says so and gives the passage or writer behind it.", "r": ["ntWorld"]}
+    ],
+    paphos: [
+      {"c": "The governor’s palace", "b": "debated", "n": "A very large house with mosaics is often called the governor’s palace, but it was built after Paul’s visit. This one borrows its style.", "r": ["paphosG", "paphosL"]},
+      {"c": "The harbor", "b": "dug", "n": "Parts of the ancient breakwaters can still be seen. Their shape here is simplified.", "r": ["paphosL"]},
+      {"c": "The shrine of Aphrodite", "b": "guess", "n": "Her famous temple was at Old Paphos. A shrine at the harbor is only a guess.", "r": ["paphosL"]},
+      {"c": "The soldiers and their gear", "b": "text", "n": "Judea had no legion in these years. Its soldiers were auxiliaries: local men in Roman service. Mail shirts, spears, swords and long flat shields are the usual picture. Colors are a guess.", "r": ["zeichmann", "hamblin", "speidel", "josRome"]},
+      {"c": "What people here say", "b": "text", "n": "Named people of the Bible speak only words from the CSB, with the passage shown. Everyone else speaks lines written for this site; each note says so and gives the passage or writer behind it.", "r": ["ntWorld"]}
+    ],
+    pisantioch: [
+      {"c": "The temple, the half-round court and the arch", "b": "dug", "n": "The temple was cut partly from the rock inside a half circle of columns. The triple gate and pieces of Augustus’s own record of his deeds were found here.", "r": ["gazdaNg"]},
+      {"c": "The aqueduct", "b": "dug", "n": "Long stretches of its arches still stand north of the town. Its route here is shortened.", "r": ["gazdaNg"]},
+      {"c": "The synagogue", "b": "guess", "n": "A church in the city may stand over it, but this is not proved.", "r": ["gazdaNg", "ntWorld"]},
+      {"c": "The soldiers and their gear", "b": "text", "n": "Judea had no legion in these years. Its soldiers were auxiliaries: local men in Roman service. Mail shirts, spears, swords and long flat shields are the usual picture. Colors are a guess.", "r": ["zeichmann", "hamblin", "speidel", "josRome"]},
+      {"c": "What people here say", "b": "text", "n": "Named people of the Bible speak only words from the CSB, with the passage shown. Everyone else speaks lines written for this site; each note says so and gives the passage or writer behind it.", "r": ["ntWorld"]}
+    ],
+    lystra: [
+      {"c": "The town", "b": "guess", "n": "The mound of Lystra is known from an inscription but has hardly been dug. The wall, houses and gate are typical ones.", "r": ["ntWorld"]},
+      {"c": "The temple of Zeus", "b": "text", "n": "Acts says it stood just outside the town. It has not been found. Ovid tells the old story of two gods who came as guests.", "r": ["ntWorld", "ovidB"]},
+      {"c": "The Roman road", "b": "dug", "n": "Milestones of Augustus’s road, the Via Sebaste, have been found. The stone and its number here are a guess.", "r": ["gazdaNg"]},
+      {"c": "The soldiers and their gear", "b": "text", "n": "Judea had no legion in these years. Its soldiers were auxiliaries: local men in Roman service. Mail shirts, spears, swords and long flat shields are the usual picture. Colors are a guess.", "r": ["zeichmann", "hamblin", "speidel", "josRome"]},
+      {"c": "What people here say", "b": "text", "n": "Named people of the Bible speak only words from the CSB, with the passage shown. Everyone else speaks lines written for this site; each note says so and gives the passage or writer behind it.", "r": ["ntWorld"]}
+    ],
+    philippi: [
+      {"c": "The Via Egnatia, the square and the theater", "b": "dug", "n": "The road ran through the town and still shows wheel marks. The square seen today was mostly rebuilt in the second century, and the theater was changed by the Romans.", "r": ["philippi", "philippiE"]},
+      {"c": "The prison", "b": "guess", "n": "A place shown to visitors is a later tradition. This building is a guess from Acts.", "r": ["ntWorld"]},
+      {"c": "The place of prayer", "b": "debated", "n": "Acts puts it outside the gate by a river. Several spots have been suggested.", "r": ["ntWorld", "philippiE"]},
+      {"c": "The soldiers and their gear", "b": "text", "n": "Judea had no legion in these years. Its soldiers were auxiliaries: local men in Roman service. Mail shirts, spears, swords and long flat shields are the usual picture. Colors are a guess.", "r": ["zeichmann", "hamblin", "speidel", "josRome"]},
+      {"c": "What people here say", "b": "text", "n": "Named people of the Bible speak only words from the CSB, with the passage shown. Everyone else speaks lines written for this site; each note says so and gives the passage or writer behind it.", "r": ["ntWorld"]}
+    ],
+    thessalonica: [
+      {"c": "The politarch inscription", "b": "dug", "n": "The stone came from the Vardar Gate, pulled down in the 1800s. It is later than Paul, but it uses Luke’s word for the city officials. Only part of the text is copied here.", "r": ["politarch"]},
+      {"c": "The square", "b": "dug", "n": "The square you can visit is from the century after Paul. The open place here follows that later one in a simple way.", "r": ["thessBP"]},
+      {"c": "Streets, houses and size of the city", "b": "guess", "n": "Ancient Thessalonica lies under the modern city. The harbor, houses and walls are simplified.", "r": ["thessBP"]},
+      {"c": "The soldiers and their gear", "b": "text", "n": "Judea had no legion in these years. Its soldiers were auxiliaries: local men in Roman service. Mail shirts, spears, swords and long flat shields are the usual picture. Colors are a guess.", "r": ["zeichmann", "hamblin", "speidel", "josRome"]},
+      {"c": "What people here say", "b": "text", "n": "Named people of the Bible speak only words from the CSB, with the passage shown. Everyone else speaks lines written for this site; each note says so and gives the passage or writer behind it.", "r": ["ntWorld"]}
+    ],
+    malta: [
+      {"c": "The bay of the shipwreck", "b": "debated", "n": "Saint Paul’s Bay is the old tradition. Other bays have been argued for. This shore is not a copy of any of them.", "r": ["ntWorld", "milqi"]},
+      {"c": "The villa of Publius", "b": "debated", "n": "A Roman farm villa with oil presses was dug at San Pawl Milqi. Nothing found there proves a link with Publius.", "r": ["milqi"]},
+      {"c": "The ship", "b": "guess", "n": "A large sailing ship of the time, drawn from ancient pictures and wrecks. Acts says it broke apart at the stern.", "r": ["ntWorld"]},
+      {"c": "The soldiers and their gear", "b": "text", "n": "Judea had no legion in these years. Its soldiers were auxiliaries: local men in Roman service. Mail shirts, spears, swords and long flat shields are the usual picture. Colors are a guess.", "r": ["zeichmann", "hamblin", "speidel", "josRome"]},
+      {"c": "What people here say", "b": "text", "n": "Named people of the Bible speak only words from the CSB, with the passage shown. Everyone else speaks lines written for this site; each note says so and gives the passage or writer behind it.", "r": ["ntWorld"]}
+    ],
+    laodicea: [
+      {"c": "The water pipes", "b": "dug", "n": "Double lines of stone pipes, blocked with lime, and a water tower have been studied at the site. The angle and distance here are shortened.", "r": ["laoWater"]},
+      {"c": "What “lukewarm” means", "b": "debated", "n": "Many link it with the city’s water, between hot Hierapolis and cold Colossae. Others think of warm and cold drinks at a meal.", "r": ["laoWater", "ntWorld"]},
+      {"c": "Theaters, streets and square", "b": "guess", "n": "The city had two theaters, a stadium and columned streets, but much of what stands is later than Revelation. The layout is simplified.", "r": ["laoWater"]},
+      {"c": "The soldiers and their gear", "b": "text", "n": "Judea had no legion in these years. Its soldiers were auxiliaries: local men in Roman service. Mail shirts, spears, swords and long flat shields are the usual picture. Colors are a guess.", "r": ["zeichmann", "hamblin", "speidel", "josRome"]},
+      {"c": "What people here say", "b": "text", "n": "Named people of the Bible speak only words from the CSB, with the passage shown. Everyone else speaks lines written for this site; each note says so and gives the passage or writer behind it.", "r": ["ntWorld"]}
+    ]
+  };
+  var ROMAN = {
+    jerusalem: [
+      {"c": "The soldiers and their gear", "b": "text", "n": "Judea had no legion in these years. Its soldiers were auxiliaries: local men in Roman service. Mail shirts, spears, swords and long flat shields are the usual picture. Colors are a guess.", "r": ["zeichmann", "hamblin", "speidel", "josRome"]},
+      {"c": "The patrol and the standards", "b": "text", "n": "Josephus says Pilate brought in standards with Caesar’s image and had to remove them. The ones here have no image. Their places are a guess.", "r": ["josRome", "zeichmann"]},
+      {"c": "Pilate’s aqueduct", "b": "debated", "n": "Josephus tells of it. The Bier aqueduct has been dated to about Pilate’s time; whether it is his is debated. The channel here is a picture, not its real route.", "r": ["josRome", "pilAq"]},
+      {"c": "The coin with Caesar’s image", "b": "debated", "n": "Many name the silver denarius of Tiberius. The British Museum notes that this is uncertain, and few were used in Judea then.", "r": ["denarius", "gospels"]},
+      {"c": "The tax table at the gate", "b": "guess", "n": "The Gospels show toll collectors at work. This table and its place are a guess.", "r": ["gospels"]},
+      {"c": "Paul’s arrest on the steps", "b": "text", "n": "Acts tells of the steps to the barracks. Where they stood and how they looked is a guess.", "r": ["ntWorld", "josephusWar"]}
+    ],
+    bethlehem: [
+      {"c": "The registration", "b": "debated", "n": "Luke links the birth of Jesus with a registration under Augustus and with Quirinius. Josephus dates a census of Quirinius to AD 6, after Herod’s death. Scholars explain this in different ways. An order from Egypt shows people being sent home for a census. The table and the soldier are a guess.", "r": ["gospels", "p904"]},
+      {"c": "What people here say", "b": "text", "n": "Named people of the Bible speak only words from the CSB, with the passage shown. Everyone else speaks lines written for this site; each note says so and gives the passage or writer behind it.", "r": ["ntWorld"]}
+    ],
+    nazareth: [
+      {"c": "The tax collector", "b": "guess", "n": "Herod Antipas taxed Galilee under Rome. A collector sitting in Nazareth is imagined.", "r": ["gospels", "zeichmann"]},
+      {"c": "What people here say", "b": "text", "n": "Named people of the Bible speak only words from the CSB, with the passage shown. Everyone else speaks lines written for this site; each note says so and gives the passage or writer behind it.", "r": ["ntWorld"]}
+    ],
+    sychar: [
+      {"c": "The soldiers and their gear", "b": "text", "n": "Judea had no legion in these years. Its soldiers were auxiliaries: local men in Roman service. Mail shirts, spears, swords and long flat shields are the usual picture. Colors are a guess.", "r": ["zeichmann", "hamblin", "speidel", "josRome"]},
+      {"c": "What people here say", "b": "text", "n": "Named people of the Bible speak only words from the CSB, with the passage shown. Everyone else speaks lines written for this site; each note says so and gives the passage or writer behind it.", "r": ["ntWorld"]}
+    ],
+    bethany: [
+      {"c": "Carrying a soldier’s pack", "b": "text", "n": "Jesus speaks of being forced to go a mile, and soldiers forced Simon to carry the cross. The road and the patrol here are a guess.", "r": ["gospels", "zeichmann"]},
+      {"c": "What people here say", "b": "text", "n": "Named people of the Bible speak only words from the CSB, with the passage shown. Everyone else speaks lines written for this site; each note says so and gives the passage or writer behind it.", "r": ["ntWorld"]}
+    ],
+    emmaus: [
+      {"c": "Carrying a soldier’s pack", "b": "text", "n": "Jesus speaks of being forced to go a mile, and soldiers forced Simon to carry the cross. The road and the patrol here are a guess.", "r": ["gospels", "zeichmann"]},
+      {"c": "The milestone", "b": "dug", "n": "The oldest dated Roman milestone from Judea is of AD 69. This one stands here to show what came later. Its words are simplified.", "r": ["milestone"]},
+      {"c": "What people here say", "b": "text", "n": "Named people of the Bible speak only words from the CSB, with the passage shown. Everyone else speaks lines written for this site; each note says so and gives the passage or writer behind it.", "r": ["ntWorld"]}
+    ],
+    magdala: [
+      {"c": "The fish-tax table", "b": "guess", "n": "Levi sat at a toll office by this lake. Fishing fees are known from other parts of the empire, and this table is a guess.", "r": ["gospels"]},
+      {"c": "What people here say", "b": "text", "n": "Named people of the Bible speak only words from the CSB, with the passage shown. Everyone else speaks lines written for this site; each note says so and gives the passage or writer behind it.", "r": ["ntWorld"]}
+    ],
+    bethsaida: [
+      {"c": "The name Julias", "b": "text", "n": "Josephus says Philip made Bethsaida a city and named it Julias. Whether that was et-Tell or el-Araj is debated.", "r": ["josephusAnt"]},
+      {"c": "What people here say", "b": "text", "n": "Named people of the Bible speak only words from the CSB, with the passage shown. Everyone else speaks lines written for this site; each note says so and gives the passage or writer behind it.", "r": ["ntWorld"]}
+    ],
+    gadara: [
+      {"c": "The Greek city", "b": "guess", "n": "The Decapolis cities had theaters, temples and columned streets, and many remains have been dug. This small city is a picture of the type, set closer to the lake than Gadara was.", "r": ["decapolis"]},
+      {"c": "What people here say", "b": "text", "n": "Named people of the Bible speak only words from the CSB, with the passage shown. Everyone else speaks lines written for this site; each note says so and gives the passage or writer behind it.", "r": ["ntWorld"]}
+    ],
+    bethanyjd: [
+      {"c": "The soldiers and tax collectors", "b": "debated", "n": "Luke says they came to John. Many think these were Herod Antipas’s men and not Romans.", "r": ["gospels", "zeichmann"]},
+      {"c": "What people here say", "b": "text", "n": "Named people of the Bible speak only words from the CSB, with the passage shown. Everyone else speaks lines written for this site; each note says so and gives the passage or writer behind it.", "r": ["ntWorld"]}
+    ],
+    gaza: [
+      {"c": "The road and the milestone", "b": "guess", "n": "The coast road is well known. Roman milestones in this land begin a little later, so this stone is a guess.", "r": ["milestone"]},
+      {"c": "What people here say", "b": "text", "n": "Named people of the Bible speak only words from the CSB, with the passage shown. Everyone else speaks lines written for this site; each note says so and gives the passage or writer behind it.", "r": ["ntWorld"]}
+    ],
+    patmos: [
+      {"c": "John’s exile", "b": "debated", "n": "Revelation says John was on Patmos because of the word of God. Many scholars take that as exile. The guards and their camp are imagined.", "r": ["ntWorld"]},
+      {"c": "What people here say", "b": "text", "n": "Named people of the Bible speak only words from the CSB, with the passage shown. Everyone else speaks lines written for this site; each note says so and gives the passage or writer behind it.", "r": ["ntWorld"]}
+    ]
+  };
+  function html(style, site, era) {
+    var nt = era === 'jesus' || era === 'church', city = style === 'roman' && CITIES[site];
+    var base = S[style] || S.desert, s = { title: base.title, items: (era === 'jesus' ? jesusItems(site) : []).concat(city || base.items, nt && ROMAN[site] || []) }, order = [], num = {};
     s.items.forEach(function (it) { it.r.forEach(function (id) { if (!(id in num)) { order.push(id); num[id] = order.length; } }); });
     var h = '<div class="srcs"><h3>Why it looks this way</h3><p class="srch">' + esc(s.title) + '</p><ul class="srcl">';
     s.items.forEach(function (it) {
@@ -309,7 +526,7 @@
     });
     h += '</ul>';
     if (order.length) { h += '<h4>Sources</h4><ol class="srcref">'; order.forEach(function (id) { h += cite(id, num[id]); }); h += '</ol>'; }
-    if (WHERE[site]) h += '<p class="fine">Scripture quotations marked CSB have been taken from the Christian Standard Bible®, Copyright © 2017 by Holman Bible Publishers. Used by permission. Christian Standard Bible® and CSB® are federally registered trademarks of Holman Bible Publishers.</p>';
+    if (nt) h += '<p class="fine">Scripture quotations marked CSB have been taken from the Christian Standard Bible®, Copyright © 2017 by Holman Bible Publishers. Used by permission. Christian Standard Bible® and CSB® are federally registered trademarks of Holman Bible Publishers.</p>';
     h += '<p class="fine">Found by excavation: remains have been dug up and published. From ancient texts: described by writers of the time but not found. Debated: scholars disagree, and the scene follows one view. Informed guess: no direct evidence, built from similar sites.</p></div>';
     return h;
   }

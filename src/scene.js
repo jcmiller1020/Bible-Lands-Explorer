@@ -16,6 +16,8 @@ import { buildTemple, kidron, kept } from './temple.js';
 import { Explore } from './explore.js';
 import { Film, sceneById, stageOf } from './cutscenes.js';
 import { buildSea } from './sea.js';
+import { romanJerusalem, romanVillage } from './rome.js';
+import { buildCity } from './cities.js';
 import { CROSSES, rise, near, makeGroundAround, buildCalvary } from './calvary.js';
 
 // ---------- small helpers ----------
@@ -654,7 +656,7 @@ STYLES.galilee = (W, o) => {
   P(-18, -20, { name: 'Woman at the millstone', behavior: 'work', look: look(W, 'israelite', { female: true }), lines: ['Every day begins at the millstone. Barley for us, wheat when we can afford it.', 'These basalt querns come from right here. The stone is hard and grinds well.'], note: 'Matt 24:41: two women grinding at the mill.' });
   P(-30, 30, { name: 'Water carrier', behavior: 'walk', path: [[-30, 30], [-30, -40], [-2, -40], [-2, 38]], look: look(W, 'israelite', { female: true, carry: 'jar' }), lines: ['First job of the day: fill the jars for the household.'], note: 'Women carried water jars on the head or shoulder (Gen 24:15; John 4:7).' });
   P(112, -20, { name: 'Toll collector', behavior: 'stand', face: -Math.PI / 2, look: look(W, 'israelite', { robe: '#5a4a7a', cloak: '#c9b79a' }), lines: ['Fish to Tiberias, oil from the hills, goods from Damascus: everything pays here. Herod gets his share, and so do I.'], note: 'Toll collectors were despised as collaborators and often as cheats (Luke 19:8).' });
-  P(104, -10, { name: 'Soldier', behavior: 'walk', path: [[104, -10], [104, -60], [60, -60], [60, -10]], look: look(W, 'roman', { robe: '#b23a2a', head: 'helmet', carry: 'spear' }), lines: ['The centurion? A strange one for a Roman. He loves this nation, and he paid for their synagogue.'], note: 'Luke 7:4-5. Antipas\'s troops were not Roman legionaries, but a centurion commanded a local garrison.' });
+  P(104, -10, { name: 'Soldier', behavior: 'walk', path: [[104, -10], [104, -60], [60, -60], [60, -10]], look: look(W, 'roman', { robe: '#a8433a', head: 'helmet', carry: 'aux', stripes: null }), lines: ['The centurion? A strange one for a Roman. He loves this nation, and he paid for their synagogue.'], note: 'Luke 7:4-5. Antipas\'s troops were not Roman legionaries, but a centurion commanded a local garrison.' });
   P(-2, -30, { name: 'Elder', behavior: 'talk', face: 0, look: look(W, 'israelite', { robe: '#d9ccb2', cloak: '#3e5b7a', head: 'turban' }), lines: ['On the Sabbath we hear the Law and the Prophets read here. A visiting teacher may be invited to speak.'], note: 'Luke 4:16-21; Acts 13:15: after the reading, anyone with a word of exhortation could speak.' });
   P(0, -28.5, { name: 'Elder', behavior: 'talk', face: Math.PI, look: look(W, 'israelite', { head: 'turban' }), lines: ['They say the teacher from Nazareth healed a man with an unclean spirit right here, in the middle of the reading.'], note: 'Mark 1:23-28.' });
   for (let i = 0; i < 4; i++) P(W.rand(-30, 30), W.rand(-10, 20), { name: 'Child', behavior: 'wander', radius: 14, speed: 2.2, look: { ...look(W, 'israelite', { head: 'bare' }), scale: 0.62 }, lines: ['We played the flute for you, and you didn\'t dance! Want to play weddings?', 'My father says the big fish hide in the deep water by the hot springs.'], note: 'Matt 11:16-17: children in the marketplace calling to their playmates.' });
@@ -870,7 +872,7 @@ STYLES.jerusalem = (W, o) => {
   for (let i = 0; i < 12; i++) P(W.rand(-110, 110), W.rand(-440, -60), { name: 'Worshiper', behavior: 'wander', radius: 40, y: TOP, look: look(W, 'israelite', { female: W.r() < 0.35 }), lines: ['The Levites sing at the evening sacrifice. Stay and listen.', 'My son is bringing a lamb for the Passover.'], note: 'Luke 1:10: the people praying outside at the hour of incense.' });
   for (let i = 0; i < 5; i++) P(4 + i * 3, icm + 12 + (i % 2) * 3, { name: 'Priest', behavior: 'wander', radius: 6, y: Y2, look: look(W, 'priest', { barefoot: true, long: true, head: 'turban', robe: '#f7f5ee', belt: '#3e5b7a', beard: true }), lines: ['My division serves this week. The lot may fall on me to burn the incense.', 'We serve barefoot on the stones, even in winter.'], note: 'Luke 1:8-9: Zechariah chosen by lot to burn incense.' });
   P(sx1 + 6, icm - 14, { name: 'Greek visitor', behavior: 'stand', y: TOP, face: -Math.PI / 2, look: look(W, 'roman', { robe: '#f0ead8' }), lines: ['This is as far as I may go. The sign warns us Gentiles, yet I came to worship the God of Israel.'], note: 'John 12:20-21: some Greeks who had gone up to worship.' });
-  P(Wx + 24, N + 8, { name: 'Roman soldier', behavior: 'walk', y: TOP, path: [[Wx + 24, N + 8], [Wx + 24, -120]], look: look(W, 'roman', { robe: '#b23a2a', head: 'helmet', carry: 'spear' }), lines: ['At the feasts we watch from the porticoes. Crowds like this turn into riots.'], note: 'Josephus describes soldiers posted on the portico roofs at festivals; compare Acts 21:31-32.' });
+  P(Wx + 24, N + 8, { name: 'Roman soldier', behavior: 'walk', y: TOP, path: [[Wx + 24, N + 8], [Wx + 24, -120]], look: look(W, 'roman', { robe: '#a8433a', head: 'helmet', carry: 'aux', stripes: null }), lines: ['At the feasts we watch from the porticoes. Crowds like this turn into riots.'], note: 'Josephus describes soldiers posted on the portico roofs at festivals; compare Acts 21:31-32.' });
   P(icx1 + 12, icm - 9, { name: 'Lame beggar', behavior: 'sit', y: TOP, face: Math.PI / 2, look: look(W, 'israelite', { robe: '#7b6a57' }), lines: ['Alms! Have pity! I\'ve been carried to this gate every day since I was a boy.'], note: 'Acts 3:1-10: the man lame from birth at the Beautiful Gate.' });
 
   // ---- the wider city ----
@@ -899,8 +901,8 @@ STYLES.jerusalem = (W, o) => {
     W.box(22, 0.4, 32, '#e3dccb', hx + 40, hy + 3, hz, 0); W.box(20, 0.06, 30, '#4f8694', hx + 40, hy + 3.4, hz, 0);
     for (const [tx, h] of [[-40, 46], [0, 38], [40, 32]]) W.box(18, h, 18, '#dccfae', hx + tx, hy - 1, hz - 160, 0, true);
     W.poi(hx + 75, hz + 40, "Herod's palace", "Herod's great palace on the western hill, with gardens, pools and banquet halls, guarded by three towers named Phasael, Hippicus and Mariamne. Many scholars think Pilate stayed here at the feasts and judged Jesus at this praetorium; others prefer the Antonia Fortress.", 'Mark 15:16; John 18:28; John 19:13');
-    W.npc(hx + 72, hz + 32, { name: 'Roman guard', behavior: 'stand', face: Math.PI / 2, look: look(W, 'roman', { robe: '#b23a2a', head: 'helmet', carry: 'spear' }), lines: ['The governor comes up from Caesarea for the Jewish feasts. More soldiers, more trouble.'], note: 'Pilate normally lived at Caesarea and came to Jerusalem at festivals.' });
-    W.npc(hx + 74, hz + 48, { name: 'Roman guard', behavior: 'walk', path: [[hx + 74, hz + 48], [hx + 74, hz - 40]], look: look(W, 'roman', { robe: '#b23a2a', head: 'helmet', carry: 'spear' }), lines: ['Keep away from the gate, Jew.'], note: 'Matt 27:27: the governor\'s soldiers in the praetorium.' });
+    W.npc(hx + 72, hz + 32, { name: 'Roman guard', behavior: 'stand', face: Math.PI / 2, look: look(W, 'roman', { robe: '#a8433a', head: 'helmet', carry: 'aux', stripes: null }), lines: ['The governor comes up from Caesarea for the Jewish feasts. More soldiers, more trouble.'], note: 'Pilate normally lived at Caesarea and came to Jerusalem at festivals.' });
+    W.npc(hx + 74, hz + 48, { name: 'Roman guard', behavior: 'walk', path: [[hx + 74, hz + 48], [hx + 74, hz - 40]], look: look(W, 'roman', { robe: '#a8433a', head: 'helmet', carry: 'aux', stripes: null }), lines: ['Keep away from the gate, Jew.'], note: 'Matt 27:27: the governor\'s soldiers in the praetorium.' });
   }
   // the First Wall, from the towers to the Temple Mount, with a gate
   { const x0 = -551, z0 = -325, x1 = -150, z1 = -300, n = 26;
@@ -1100,53 +1102,7 @@ STYLES.judean = (W, o) => {
   W.start = { x: 0, z: 70, yaw: Math.PI }; W.overviewDist = 180;
 };
 
-STYLES.roman = (W, o) => {
-  const coast = !!o.coast;
-  W.groundFn = (x, z) => (coast ? Math.min(6, (120 - z) * 0.05) : 0) + (fbm(x * 0.01, z * 0.01) - 0.5) * (coast ? 2 : 6) + (z < -150 ? (-150 - z) * 0.08 : 0);
-  if (coast) W.water(0, '#3f7f9a');
-  const green = townBase(W, o);
-  // colonnaded cardo (N-S) and decumanus (E-W)
-  const cols = [];
-  for (let i = 0; i < 28; i++) { const z = -140 + i * 8; cols.push([-6, W.gy(-6, z), z, true], [6, W.gy(6, z), z, true]); }
-  for (let i = 0; i < 18; i++) { const x = -140 + i * 8; if (Math.abs(x) < 10) continue; cols.push([x, W.gy(x, -40), -46, true], [x, W.gy(x, -34), -34, true]); }
-  W.columns(cols, 0.35, 6, PAL.marble);
-  W.box(8, 0.1, 230, '#d4ccba', 0, W.gy(0, -30) - 0.2, -25, 0);
-  // shops along the cardo
-  for (let i = 0; i < 12; i++) for (const s of [-1, 1]) { const z = -130 + i * 17; W.house(s * 14, z, 9, 14, 4.5, PAL.white, PAL.roofTile, s > 0 ? -Math.PI / 2 : Math.PI / 2, {}); }
-  // forum & temple on podium
-  W.box(60, 0.2, 40, '#ddd5c2', 40, W.gy(40, -100) - 0.1, -100, 0);
-  const ty = W.gy(40, -130);
-  W.box(18, 3, 30, '#e8e2d4', 40, ty - 0.5, -132, 0, true);
-  const tc = []; for (let i = 0; i < 6; i++) tc.push([33 + i * 2.8, ty + 2.5, -118.5, true]); for (let i = 0; i < 8; i++) { tc.push([33, ty + 2.5, -122 - i * 3, true], [47, ty + 2.5, -122 - i * 3, true]); }
-  W.columns(tc, 0.5, 9, PAL.marble);
-  W.box(15, 7, 18, '#f0ebe0', 40, ty + 2.5, -134, 0);
-  { const g = new THREE.CylinderGeometry(0.01, 11, 4, 4, 1); g.rotateY(Math.PI / 4); g.scale(1, 1, 2.1); g.translate(0, 2, 0); W.add(g, PAL.roofTile, 40, ty + 11.5, -132); }
-  W.poi(40, -112, 'Temple', 'Roman cities centered on temples to the gods and, increasingly, to the emperor. Paul preached among "temples made by hands".', 'Acts 17:22-25; Acts 19:26-27');
-  // theater
-  const thx = -60, thz = -120, thy = W.gy(thx, thz);
-  for (let r = 0; r < 10; r++) { const rad = 14 + r * 2.2; for (let i = 0; i <= 14; i++) { const a = Math.PI + i / 14 * Math.PI; W.box(2.2, 0.6 + r * 0.6, 2.6, '#ddd3bd', thx + Math.cos(a) * rad, thy - 0.3, thz + Math.sin(a) * rad, -a, r > 7); } }
-  W.box(30, 7, 4, '#d6ccb4', thx, thy - 0.3, thz + 4, 0, true);
-  W.poi(thx, thz + 10, 'Theater', 'Every Roman city had its theater. The riot at Ephesus filled a theater of about 25,000 seats; the Pilate Stone was found in Caesarea\'s theater.', 'Acts 19:29-31');
-  // houses (insulae)
-  for (let i = 0; i < 30; i++) { const x = W.rand(-160, 160), z = W.rand(-160, 90); if (Math.abs(x) < 22 || (x > 10 && x < 75 && z < -80 && z > -150) || (x < -30 && x > -90 && z < -95 && z > -145)) continue; W.courtyardHouse(x, z, W.rand(11, 15), PAL.white, PAL.roofTile, W.pick([0, Math.PI / 2]), { h: 4 }); }
-  if (coast) {
-    W.box(6, 2, 90, '#cfc6b2', 60, -1.2, 190, 0.2); W.box(6, 2, 70, '#cfc6b2', -30, -1.2, 180, -0.3);
-    W.cyl(4, 5, 18, '#e8e2d4', 66, 0, 238, 8, true);
-    W.boat(20, 180, 0.3); W.boat(-5, 200, 1.2);
-    W.poi(20, 140, 'Harbor', 'Roman harbors linked the Mediterranean. Paul sailed from Caesarea, Troas and Corinth\'s ports on merchant ships.', 'Acts 27:1-2');
-  }
-  for (let i = 0; i < 24; i++) { const a = W.rand(0, 6.28), r = W.rand(180, 330); W.tree(W.pick(['olive', 'olive', 'palm', 'oak']), Math.cos(a) * r, Math.sin(a) * r); }
-  const P = (x, z, s) => W.npc(x, z, s);
-  P(0, -60, { name: 'Shopkeeper', behavior: 'stand', look: look(W, 'roman', { robe: '#c9b27a' }), lines: ['Garum from Spain, Egyptian linen, wine from Chios! Prices fixed by the market inspector.'], note: 'Rev 18:11-13 lists the cargoes of Roman trade.' });
-  P(-4, -20, { name: 'Tentmaker', behavior: 'work', look: look(W, 'israelite', { head: 'cap' }), lines: ['Leather and goat-hair cloth for tents and awnings. Honest work; I pay my own way.'], note: 'Acts 18:3; 1 Thess 2:9.' });
-  P(36, -104, { name: 'Philosopher', behavior: 'talk', face: 0, look: look(W, 'roman', { robe: '#e9e2d0', beard: true, cloak: '#e9e2d0' }), lines: ['Pleasure is the goal, says the Epicurean. Virtue, says the Stoic. And you?', 'A man talked in the marketplace about Jesus and the resurrection. Strange teaching!'], note: 'Acts 17:18-21.' });
-  P(44, -104, { name: 'Philosopher', behavior: 'talk', face: Math.PI, look: look(W, 'roman', { robe: '#d7cfb6', beard: true }), lines: ['The Athenians spend their time doing nothing but telling or hearing something new.'], note: 'Acts 17:21.' });
-  P(8, 20, { name: 'Soldier', behavior: 'walk', path: [[8, 20], [8, -140]], look: look(W, 'roman', { robe: '#b23a2a', head: 'helmet', carry: 'spear' }), lines: ['Keep moving. The governor doesn\'t like crowds.'], note: 'Acts 16:20-24: magistrates and the Roman peace.' });
-  P(-8, 0, { name: 'Porter', behavior: 'walk', path: [[-8, 0], [-8, -130], [-100, -40]], look: look(W, 'roman', { robe: '#6e6a62', carry: 'basket' }), lines: ['My master owns me, but I hear in the house church we are brothers.'], note: '1 Cor 7:21-23; Philem 15-16.' });
-  P(50, -90, { name: 'Silversmith', behavior: 'work', look: look(W, 'roman', { robe: '#9a6a3a', head: 'bare' }), lines: ['Little silver shrines of the goddess, the best in the city. Business has been slow since those preachers came.'], note: 'Acts 19:23-27.' });
-  for (let i = 0; i < 10; i++) P(W.rand(-30, 30), W.rand(-120, 30), { name: 'Townsperson', behavior: 'wander', radius: 40, look: look(W, W.r() < 0.6 ? 'roman' : 'israelite', { female: W.r() < 0.4 }), lines: ['Chaire! (Greetings!)', 'The synagogue meets near the river on the Sabbath.', 'Did you hear the Jews were expelled from Rome under Claudius?'], note: 'Acts 16:13; Acts 18:2.' });
-  W.start = { x: 0, z: 40, yaw: Math.PI }; W.center.set(0, 0, -60); W.overviewDist = 260;
-};
+STYLES.roman = (W, o) => buildCity(W, o, look); // see cities.js
 
 STYLES.mesopotamia = (W, o) => {
   W.groundFn = (x, z) => (fbm(x * 0.01, z * 0.01) - 0.5) * 3 + (x > 120 ? -1.5 : 0);
@@ -1342,6 +1298,7 @@ export function createTown(style, opt, host) {
   const W = new World(opt);
   (STYLES[style] || STYLES.desert)(W, opt);
   if (!W.noScatter) { const g = opt.green ?? 0.5, h = W.size * 0.45; W.scatter(HIGH ? 2600 : 1400, [-h, h, -h, h], { skip: W.noPlants, shrub: g > 0.55 ? '#6f7d48' : g > 0.3 ? '#7f8456' : '#8f8a62', grass: g > 0.55 ? '#8e9a58' : '#a39a66' }); }
+  if (style === 'jerusalem') romanJerusalem(W, opt, look); else romanVillage(W, opt, look);
   if (opt.jesus) addJesus(W, opt.jesus);
   W.finalize();
   for (const n of W.npcs) if (n.behavior === 'wander') for (let i = 0; i < 4; i++) W.collide(n.mesh.position, 0.5, n.mesh.position.y); // nobody starts inside a wall

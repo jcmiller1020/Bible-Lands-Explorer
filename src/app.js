@@ -257,7 +257,7 @@ let RES = { categories: [], items: [] };
 fetch('data/resources.json').then(r => r.ok ? r.json() : null).then(j => { if (j) { RES = j; if (S.tab === 'deeper') renderSide(); } }).catch(() => {});
 function sourcesTab(p, st) {
   const SRC = B.sources; if (!SRC) return '<p class="hint">Sources are not loaded.</p>';
-  if (st) return `<p class="hint">The evidence behind the 3D reconstruction of ${esc(B.sites[st.site].name)}. For reading of your own, see Go deeper.</p>` + SRC.html(st.scene);
+  if (st) return `<p class="hint">The evidence behind the 3D reconstruction of ${esc(B.sites[st.site].name)}. For reading of your own, see Go deeper.</p>` + SRC.html(st.scene, st.site, P().id);
   const styles = [...new Set(p.stops.map(s => s.scene))];
   return `<p class="hint">Each town in this period is built from excavation reports, ancient writers and scholarly studies. Open one to see what each choice rests on.</p>` +
     styles.map(k => `<details class="srcbox"><summary>${esc((SRC.styles[k] || {}).title || STYLE_NAMES[k] || k)}</summary>${SRC.html(k)}</details>`).join('');
@@ -543,7 +543,7 @@ function openScene(st, mode = 'fly') {
   S.mode = 'scene'; document.body.classList.add('in-scene');
   const host = $('scene');
   try {
-    town = createTown(st.scene, { name: si.name, style: st.scene, seed: seedOf(st.site + P().id), green: greenAt(si), coast: COAST.has(st.site), cave: st.site === 'bethlehem' && P().id === 'jesus', jesus: P().id === 'jesus' ? st.site : '', canvas, onExit: () => closeScene(), speak: canSpeak() ? (t, o) => speak(t, o) : null, stopSpeak, narrate: () => S.narrate, toggleMusic, wind: k => music.wind(k), musicOn: () => music.on, nearby: nearbyStops(st), canGo: site => !!stopFor(site), goStop: (site, play) => goStop(site, play), look: () => quality.pick, setLook, sourcesHTML: () => (B.sources ? B.sources.html(st.scene, P().id === 'jesus' ? st.site : '') : '') + '<h3>Go deeper</h3>' + resourceList(resourcesFor(P(), st)) }, host);
+    town = createTown(st.scene, { site: st.site, name: si.name, style: st.scene, seed: seedOf(st.site + P().id), green: greenAt(si), coast: COAST.has(st.site), cave: st.site === 'bethlehem' && P().id === 'jesus', jesus: P().id === 'jesus' ? st.site : '', canvas, onExit: () => closeScene(), speak: canSpeak() ? (t, o) => speak(t, o) : null, stopSpeak, narrate: () => S.narrate, toggleMusic, wind: k => music.wind(k), musicOn: () => music.on, nearby: nearbyStops(st), canGo: site => !!stopFor(site), goStop: (site, play) => goStop(site, play), look: () => quality.pick, setLook, sourcesHTML: () => (B.sources ? B.sources.html(st.scene, P().id === 'jesus' ? st.site : '') : '') + '<h3>Go deeper</h3>' + resourceList(resourcesFor(P(), st)) }, host);
   } catch (err) { console.error(err); closeScene(); return; }
   town.resize(innerWidth, innerHeight);
   quality.start(); applyQuality();

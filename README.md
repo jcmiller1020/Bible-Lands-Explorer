@@ -52,7 +52,9 @@ src/
   kings.js        places of David and Solomon: Gilboa, Hebron, Jerusalem, Gezer, Hazor, Tyre, Ezion-geber
   paul.js         great cities of Paul: Ephesus, Corinth, Athens, Rome
   kit.js          building pieces shared by judges.js and kings.js
-  classic.js      Greek and Roman pieces (temples, theaters, statues) used by paul.js
+  classic.js      Greek and Roman pieces (temples, theaters, statues) used by paul.js, cities.js and rome.js
+  cities.js       the other New Testament cities, each with its own plan: Caesarea, Samaria, Antioch, Philippi and more
+  rome.js         the Roman presence in Jerusalem and the villages: soldiers, tax tables, aqueduct, milestones
   jesus.js        where Jesus and the disciples stand, and the Gospel words they speak
   garden.js       Gethsemane at night
   golgotha.js     Golgotha, outside the city wall

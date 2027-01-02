@@ -17,7 +17,7 @@ function seedOf(s) { let h = 2166136261; for (const c of s) h = Math.imul(h ^ c.
 const quotes = [], out = new Map(), add = (v, t, s) => out.set(v + '|' + t, { v, t, s: s || (v === 'af_sky' ? 1.08 : 0.96) });
 for (const p of B.periods) for (const st of p.stops) {
   if (!st.scene) continue; const si = B.sites[st.site];
-  const v = createTown(st.scene, { name: si.name, style: st.scene, seed: seedOf(st.site + p.id), green: greenAt(si), coast: COAST.has(st.site), cave: st.site === 'bethlehem' && p.id === 'jesus', jesus: p.id === 'jesus' ? st.site : '', canvas: q() }, host);
+  const v = createTown(st.scene, { site: st.site, name: si.name, style: st.scene, seed: seedOf(st.site + p.id), green: greenAt(si), coast: COAST.has(st.site), cave: st.site === 'bethlehem' && p.id === 'jesus', jesus: p.id === 'jesus' ? st.site : '', canvas: q() }, host);
   for (const poi of v.W.pois) {
     add('af_heart', poi.title + '. ' + poi.text); if (poi.tryit) add('af_heart', poi.tryit[1]);
     for (const [t, ref, who] of poi.say || []) { quotes.push([st.site + ', ' + poi.title, t, ref]); add(who ? who[1] : 'am_michael', t, 0.88); }
