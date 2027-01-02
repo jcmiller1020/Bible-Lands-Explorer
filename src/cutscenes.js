@@ -55,7 +55,7 @@ function wrapped(W, empty) {
 // a linen sheet: flat on the ground, or drawn up over someone
 function sheet(W, over) {
   const m = W.mat('#ffffff', { kind: 'cloth', vertexColors: true, side: THREE.DoubleSide });
-  const g = surface(26, 40, (u, t) => { const x = (u - 0.5) * (over ? 1.25 : 1.5), z = -1.02 + t * (over ? 1.5 : 2.2), f = 0.012 * Math.sin(x * 13 + z * 3) + 0.01 * Math.sin(z * 9 - x * 4); if (!over) return [x, 0.015 + f, z, 0.95 + f * 5]; const b = Math.exp(-((x / 0.27) ** 4)), h = (0.16 + 0.05 * Math.exp(-((z + 0.9) ** 2) / 0.01) + 0.05 * ease((z + 0.3) / 0.6)) * b; return [x, 0.02 + h + f, z, 0.93 + f * 5]; }, LINEN);
+  const g = surface(26, 40, (u, t) => { const x = (u - 0.5) * (over ? 1.25 : 1.5), z = -1.02 + t * (over ? 1.5 : 2.2), f = 0.012 * Math.sin(x * 13 + z * 3) + 0.01 * Math.sin(z * 9 - x * 4); if (!over) return [x, 0.015 + f, z, 0.95 + f * 5]; const b = Math.exp(-((x / 0.31) ** 4)), h = (0.18 + 0.12 * Math.exp(-((z + 0.88) ** 2) / 0.02) + 0.11 * Math.exp(-((z + 0.02) ** 2) / 0.07) + 0.05 * ease((z + 0.3) / 0.6)) * b; return [x, 0.02 + h + f, z, 0.93 + f * 5]; }, LINEN);
   const o = new THREE.Mesh(g, m); o.castShadow = o.receiveShadow = true; return o;
 }
 const stick = (W, a, b, r, col = '#6b4a2f') => { const A = new THREE.Vector3(...a), B = new THREE.Vector3(...b), m = new THREE.Mesh(new THREE.CylinderGeometry(r, r, A.distanceTo(B), 8), W.mat(col, { kind: 'wood' })); m.position.copy(A).lerp(B, 0.5); m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), B.sub(A).normalize()); m.castShadow = true; return m; };
