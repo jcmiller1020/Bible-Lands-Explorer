@@ -47,6 +47,7 @@ src/
   scene.js        the street-level towns: every town style, the people, walking and flying
   people.js       builds and moves the people
   animals.js      donkeys, horses, sheep, goats, and the colt you can ride
+  sound.js        keeps sound working on phones and tablets
   trades.js       ordinary people at work: market stalls, potters, bakers, weavers and more
   trade-list.js   which work each town has, and what the people say
   trade-spots.js  where they stand (written by tools/trades.mjs)
