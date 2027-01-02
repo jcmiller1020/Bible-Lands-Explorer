@@ -51,6 +51,11 @@ src/
   judges.js       places of the judges and young David: Jezreel Valley, Shiloh, Bethlehem, Gibeah, Elah, Gath, En-gedi
   kings.js        places of David and Solomon: Gilboa, Hebron, Jerusalem, Gezer, Hazor, Tyre, Ezion-geber
   paul.js         great cities of Paul: Ephesus, Corinth, Athens, Rome
+  east.js         Ur, Harran, Nineveh, Babylon and Susa
+  divided.js      places of the divided kingdom, from Samaria to Arad
+  canaan.js       places in Canaan and the wilderness, from Abraham to Joshua
+  gospel.js       places of the Gospels, with Gaza and Patmos
+  places.js       helpers shared by those four files
   kit.js          building pieces shared by judges.js and kings.js
   classic.js      Greek and Roman pieces (temples, theaters, statues) used by paul.js, cities.js and rome.js
   cities.js       the other New Testament cities, each with its own plan: Caesarea, Samaria, Antioch, Philippi and more
@@ -68,6 +73,7 @@ src/
   audio.js        the background music, made in the browser as it plays
   content.js      all the text: periods, stops, places, languages, artifacts
   sources.js      the evidence behind each reconstruction (shown under Sources)
+  place-sources.js  the same, for the places in east.js, divided.js, canaan.js and gospel.js
   art.js          drawings of the artifacts
 public/           files used exactly as they are
   data/           terrain heights and colors for the two maps, and resources.json (the Go deeper reading list)
