@@ -23,6 +23,7 @@ import { buildSea } from './sea.js';
 import { romanJerusalem, romanVillage } from './rome.js';
 import { buildCity } from './cities.js';
 import { CROSSES, rise, near, makeGroundAround, buildCalvary } from './calvary.js';
+import { Intro } from './intro.js';
 
 // ---------- small helpers ----------
 function hash2(x, z) { const s = Math.sin(x * 127.1 + z * 311.7) * 43758.5453; return s - Math.floor(s); }
@@ -1109,7 +1110,7 @@ STYLES.judean = (W, o) => {
 STYLES.roman = (W, o) => buildCity(W, o, look); // see cities.js
 
 STYLES.mesopotamia = (W, o) => {
-  W.groundFn = (x, z) => (fbm(x * 0.01, z * 0.01) - 0.5) * 3 + (x > 120 ? -1.5 : 0);
+  W.groundFn = (x, z) => { const h = (fbm(x * 0.01, z * 0.01) - 0.5) * 3, c = Math.max(0, Math.min(1, (x - 112) / 14)); return Math.max(h, -0.15 + h * 0.12) * (1 - c) + (h - 1.5) * c; }; // the town stays dry; the canal runs along its east side
   W.sky('#9cc0d8', '#f0e6d2', '#ebe1cc', 160, 1500); W.lights('#fff0cc', '#d8e4ee', '#b09868');
   W.water(-0.8, '#5d8a8e', 6000);
   W.makeGround(W.groundColors('#c7b38a', '#b9a57a', '#9a9a62'));
@@ -1126,7 +1127,7 @@ STYLES.mesopotamia = (W, o) => {
   const P = (x, z, s) => W.npc(x, z, s);
   P(10, 20, { name: 'Scribe', behavior: 'work', look: look(W, 'meso', { head: 'bare', robe: '#e0cfa8' }), lines: ['I learned the wedge-signs in the tablet house. Contracts, letters, omens: nothing is done without a scribe.'], note: 'Cuneiform writing began in Sumer around 3200 BC.' });
   P(-20, -10, { name: 'Temple servant', behavior: 'walk', path: [[-20, -10], [0, -25], [20, -10]], look: look(W, 'meso', { head: 'bare', robe: '#f0e6d2' }), lines: ['We bring the god his meals each day, as the priests command.'], note: 'Josh 24:2: "Your fathers lived beyond the River... and they served other gods."' });
-  P(140, 0, { name: 'Farmer by the canal', behavior: 'work', look: look(W, 'meso', { head: 'scarf' }), lines: ['No rain to speak of here. Everything grows from the river and the canals.'], note: 'Mesopotamia means "between the rivers" (Tigris and Euphrates).' });
+  P(109, 0, { name: 'Farmer by the canal', behavior: 'work', look: look(W, 'meso', { head: 'scarf' }), lines: ['No rain to speak of here. Everything grows from the river and the canals.'], note: 'Mesopotamia means "between the rivers" (Tigris and Euphrates).' });
   P(40, 60, { name: 'Merchant', behavior: 'wander', radius: 30, look: look(W, 'meso', { cloak: '#5a6e8a' }), lines: ['Copper from Magan, lapis from the eastern mountains, cloth from our own looms.'], note: 'The Standard of Ur shows goods and animals being brought in procession.' });
   for (let i = 0; i < 8; i++) P(W.rand(-60, 60), W.rand(-10, 100), { name: 'Townsperson', behavior: 'wander', radius: 30, look: look(W, 'meso', { female: W.r() < 0.5 }), lines: ['The moon festival is coming.', 'My brother went north to Harran with a caravan.'], note: 'Ur and Harran were both centers of moon-god worship.' });
   W.start = { x: 0, z: 100, yaw: Math.PI }; W.center.set(0, 0, -30); W.overviewDist = 260;
@@ -1309,6 +1310,8 @@ export function createTown(style, opt, host) {
   return new Viewer(W, host, opt);
 }
 
+const NOTE = 'A reconstruction: buildings follow excavated plans and ancient descriptions, but the people, the layout and many details are informed guesses.';
+let NOTE_SMALL = false; try { NOTE_SMALL = localStorage.getItem('ble-note') === 'small'; } catch (e) {}
 let PACE = 0; // kept while you move from town to town
 class Viewer {
   constructor(W, host, opt) {
@@ -1333,9 +1336,9 @@ class Viewer {
       <div class="sc-top"><button class="sc-back" id="scBack">‹ <span class="lg-only">Back to map</span><span class="sm-only">Map</span></button><div class="sc-title"><b id="scName"></b><span id="scStyle"></span></div><button class="sc-places" id="scPlaces" aria-expanded="false" aria-haspopup="true">Places <span aria-hidden="true">▾</span></button><button class="sc-tourb" id="scTour"><span class="lg-only">Guided tour</span><span class="sm-only">Tour</span></button><button class="sc-mode" id="scMode">Walk the streets</button><button class="sc-music" id="scMusic" aria-label="Music on or off"></button><button class="sc-music" id="scLook" aria-label="Picture quality" aria-expanded="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></svg></button></div>
       <div class="sc-pins" id="scPins"></div><div class="sc-menu" id="scMenu" role="group" aria-label="Places" hidden></div>
       <div class="sc-look" id="scLookBox" role="group" aria-label="Picture quality" hidden><b>Picture quality</b><button data-look="auto"><b>Auto</b><span>Sharp, and eases off only if movement stays slow</span></button><button data-look="sharp"><b>Sharper</b><span>Always full detail; big towns may feel slower</span></button><button data-look="smooth"><b>Smoother</b><span>A little softer, easier on your device</span></button></div>
-      <div class="sc-note" id="scNote"></div><button class="sc-why" id="scWhy">Why it looks this way</button><div class="sc-pace" id="scPace" role="group" aria-label="Your speed" hidden><button data-pace="0">Walk</button><button data-pace="1">Run</button><button data-pace="2">Ride a colt</button></div><button class="sc-jesus" id="scJesus" hidden>Go to Jesus</button><button class="sc-jn" id="scJourney" aria-label="My journey: goals, scrolls and dressing room"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 2.5l2.9 6.1 6.6.9-4.8 4.6 1.2 6.6L12 17.5l-5.9 3.2 1.2-6.6L2.5 9.5l6.6-.9z" fill="currentColor"/></svg><span class="lg-only">My journey</span><b data-jn></b></button><button class="sc-scroll" id="scScroll" hidden><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M7 4h11v13a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3v-1h9v1a3 3 0 0 0 3 3M7 4a2 2 0 0 0-2 2v10"/></svg><span></span></button>
+      <div class="sc-note" id="scNote"><span></span><button id="scNoteMin" aria-label="Make this note small">–</button></div><button class="sc-why" id="scWhy" aria-label="Why it looks this way"><span>Why it looks this way</span><i aria-hidden="true">i</i></button><div class="sc-pace" id="scPace" role="group" aria-label="Your speed" hidden><button data-pace="0">Walk</button><button data-pace="1">Run</button><button data-pace="2">Ride a colt</button></div><button class="sc-jesus" id="scJesus" hidden>Go to Jesus</button><button class="sc-jn" id="scJourney" aria-label="My journey: goals, scrolls and dressing room"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 2.5l2.9 6.1 6.6.9-4.8 4.6 1.2 6.6L12 17.5l-5.9 3.2 1.2-6.6L2.5 9.5l6.6-.9z" fill="currentColor"/></svg><span class="lg-only">My journey</span><b data-jn></b></button><button class="sc-scroll" id="scScroll" hidden><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M7 4h11v13a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3v-1h9v1a3 3 0 0 0 3 3M7 4a2 2 0 0 0-2 2v10"/></svg><span></span></button>
       <div class="sc-src" id="scSrc" hidden><button class="sc-x" id="scSrcX" aria-label="Close">×</button><div id="scSrcB"></div></div>
-      <div class="sc-card" id="scCard" hidden><b id="scCardT"></b><div class="sc-more" id="scMore"></div><p id="scCardP"></p><p class="sc-ref" id="scCardR"></p><button id="scTalk">Talk</button>
+      <div class="sc-card" id="scCard" hidden><button class="sc-min" id="scMin"></button><b id="scCardT"></b><div class="sc-more" id="scMore"></div><p id="scCardP"></p><p class="sc-ref" id="scCardR"></p><button id="scTalk">Talk</button>
         <div class="sc-nav" id="scNav" hidden><button id="scPrev" aria-label="Previous stop">‹</button><span id="scCount"></span><button id="scNext" aria-label="Next stop">›</button><button id="scListen" class="ghost" hidden>Listen</button><button id="scEnd" class="ghost">End tour</button></div></div>
       <div class="sc-joy" id="scJoy" hidden><div id="scKnob"></div></div>
       <div class="sc-hint" id="scHint"></div>`);
@@ -1343,9 +1346,12 @@ class Viewer {
     this.$('scName').textContent = this.opt.name || '';
     this.$('scStyle').textContent = STYLE_NAMES[this.opt.style] || '';
     this.musicLabel();
-    this.$('scNote').textContent = 'A reconstruction: buildings follow excavated plans and ancient descriptions, but the people, the layout and many details are informed guesses.';
+    this.noteSmall(NOTE_SMALL); this.cardSmall(false);
+    this.$('scNote').firstChild && (this.$('scNote').firstChild.textContent = NOTE);
     this.evidence = new Evidence(this); this.explore = new Explore(this); this.hint();
   }
+  noteSmall(on) { NOTE_SMALL = on; this.host.classList.toggle('note-small', on); try { localStorage.setItem('ble-note', on ? 'small' : 'full'); } catch (e) {} }
+  cardSmall(on) { this.small = on; const c = this.$('scCard'), b = this.$('scMin'); c.classList.toggle('small', on); b.textContent = on ? '+' : '–'; b.setAttribute('aria-label', on ? 'Open this again' : 'Make this small'); b.setAttribute('aria-expanded', String(!on)); }
   hint() {
     const touch = matchMedia('(pointer: coarse)').matches;
     this.$('scHint').textContent = this.mode === 'fly' ? (touch ? 'Drag to turn · pinch to zoom' : 'Drag to turn · scroll to zoom') : (touch ? 'Left thumb: walk · drag elsewhere: look' : 'WASD or arrows to walk · 1 2 3 for speed · drag to look · E to talk');
@@ -1392,7 +1398,10 @@ class Viewer {
     L(this.$('scNext'), 'click', () => this.tourGo(this.tour + 1));
     L(this.$('scPrev'), 'click', () => this.tourGo(this.tour - 1));
     L(this.$('scEnd'), 'click', () => this.tourEnd());
-    L(this.$('scWhy'), 'click', () => { this.$('scSrcB').innerHTML = this.opt.sourcesHTML ? this.opt.sourcesHTML() : ''; this.$('scSrc').hidden = false; });
+    L(this.$('scWhy'), 'click', () => { this.$('scSrcB').innerHTML = `<p class="sc-n2">${NOTE}</p><button class="sc-n3" data-note>${NOTE_SMALL ? 'Show the full note on screen' : 'Keep this as a small button'}</button>` + (this.opt.sourcesHTML ? this.opt.sourcesHTML() : ''); this.$('scSrc').hidden = false; this.$('scSrc').scrollTop = 0; });
+    L(this.$('scSrcB'), 'click', e => { if (e.target.closest('[data-note]')) { this.noteSmall(!NOTE_SMALL); this.$('scSrc').hidden = true; } });
+    L(this.$('scNoteMin'), 'click', () => this.noteSmall(true));
+    L(this.$('scMin'), 'click', () => this.cardSmall(!this.small));
     L(this.$('scSrcX'), 'click', () => { this.$('scSrc').hidden = true; });
     L(this.$('scMusic'), 'click', () => { if (this.opt.toggleMusic) this.opt.toggleMusic().then(() => this.musicLabel()); });
     L(this.$('scListen'), 'click', () => { const q = this.W.pois[this.tour]; if (q && this.opt.speak) this.opt.speak(q.title + '. ' + q.text); });
@@ -1424,7 +1433,7 @@ class Viewer {
     this.auto = false;
     this.flyC = { a: this.W.center.clone(), b: new THREE.Vector3(q.x, this.W.heightAt(q.x, q.z, 200) + 3, q.z), d0: this.dist, d1: 75, t: 0 };
     this.$('scCardT').textContent = q.title; this.$('scCardP').textContent = q.text; this.$('scCardR').textContent = q.ref || '';
-    this.$('scTalk').hidden = true; this.explore.more(q); this.$('scNav').hidden = false; this.$('scCount').textContent = `${this.tour + 1} of ${P.length}`;
+    this.cardSmall(false); this.$('scTalk').hidden = true; this.explore.more(q); this.$('scNav').hidden = false; this.$('scCount').textContent = `${this.tour + 1} of ${P.length}`;
     this.$('scListen').hidden = !this.opt.speak; this.$('scCard').hidden = false; this.near = null;
     if (this.opt.speak && this.opt.narrate && this.opt.narrate()) this.opt.speak(q.title + '. ' + q.text);
   }
@@ -1445,6 +1454,10 @@ class Viewer {
     const d = sceneById(id); const K = d && stageOf(this.W, d); if (!d || this.film) return; if (!K) { if (this.opt.goStop) this.opt.goStop(d.site, id); return; }
     if (this.tour != null) this.tourEnd(); if (this.opt.stopSpeak) this.opt.stopSpeak(); this.keys = {}; this.joy.x = this.joy.y = 0; this.$('scCard').hidden = true; this.near = null; if (this.camera.view) this.camera.clearViewOffset(); this.lift = 0;
     this.film = new Film(this, d, () => { this.film = null; const at = ([x, z]) => [x + K.ox, z + K.oz]; this.stand(...at(d.stand), ...at(d.look)); });
+  }
+  playIntro() { // the short film that opens a town (intro.js)
+    const o = this.opt.intro; if (!o || this.film) return; this.evidence.close(); if (this.tour != null) this.tourEnd(); if (this.opt.stopSpeak) this.opt.stopSpeak(); this.keys = {}; this.joy.x = this.joy.y = 0; this.$('scCard').hidden = true; this.near = null; if (this.camera.view) this.camera.clearViewOffset(); this.lift = 0;
+    const m = this.mode; this.film = new Intro(this, o.key, o, () => { this.film = null; this.showPlayer(); if (m === 'walk') this.camera.position.set(this.player.position.x + Math.sin(this.cyaw) * this.cdist, this.player.position.y + 3, this.player.position.z + Math.cos(this.cyaw) * this.cdist); });
   }
   goToJesus() { // walk mode, standing a few steps in front of him
     const j = this.W.jesus; if (!j) return; const [x, z] = j.from, q = j.npc.mesh.position;
@@ -1476,7 +1489,7 @@ class Viewer {
     if (him) { this.$('scJesus').hidden = hd < 12; if (hd < 6.5 && !(best && bd < 2.2 && bd < hd)) best = him.npc; }
     let poi = null, pd = 9;
     for (const q of this.W.pois) { const d = Math.hypot(q.x - p.x, q.z - p.z); if (d < pd) { pd = d; poi = q; } }
-    const card = this.$('scCard');
+    const card = this.$('scCard'), was = this.near; if (this.small && (best || poi) && (best || poi) !== was) this.cardSmall(false); // something new opens in full
     if (best && best !== this.near) this.explore.more(null);
     if (best && best.him && best !== this.near) { const first = !best.heard; best.heard = true; this.near = best; if (first) { this.talk(); return; } this.$('scCardT').textContent = best.name; this.$('scCardP').textContent = 'Stay and listen.'; this.$('scCardR').textContent = best.note; this.$('scTalk').hidden = false; this.$('scTalk').textContent = 'Listen'; card.hidden = false; }
     else if (best && best !== this.near) {
@@ -1571,7 +1584,7 @@ class Viewer {
       const m = n.mesh; const d2 = m.position.distanceToSquared(cam), far = d2 > 250 * 250;
       if (m.userData.lod) m.userData.lod(d2 < (m.userData.near && m.userData.near.visible ? 44 * 44 : 36 * 36)); // detailed body only when close
       if (n.film) continue; // moved by the scene that is playing
-      if (!this.film) m.visible = d2 < 240 * 240; // too small to see beyond this
+      if (!this.film || this.film.free) m.visible = d2 < 240 * 240; // too small to see beyond this
       n.phase += dt;
       if (n.talking > 0) { n.talking -= dt; this.animFig(m, n.him ? n.phase * 1.4 : n.phase * 3, 'talk'); continue; } // praying and sleeping people keep their pose (people.js)
       const b = n.behavior;

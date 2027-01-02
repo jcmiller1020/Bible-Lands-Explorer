@@ -9,6 +9,7 @@ import { Wardrobe } from './wardrobe.js';
 import { createTown, STYLE_NAMES } from './scene.js';
 import { LEVELS, makeQuality } from './quality.js';
 import { addDetail } from './detail.js';
+import { hasIntro } from './intro.js';
 import { Music, PERIOD_MUSIC, SCENE_MUSIC } from './audio.js';
 
 const B = window.BLE;
@@ -539,20 +540,23 @@ function seedOf(s) { let h = 2166136261; for (const c of s) h = Math.imul(h ^ c.
 const NEARBY = { jerusalem: [['gethsemane', 'The garden of Gethsemane', 'The night Jesus was arrested'], ['golgotha', 'Golgotha on that Friday', 'Hear what was said at the cross'], ['bethany', 'Bethany', 'Two miles away, over the Mount of Olives']], gethsemane: [['jerusalem', 'Back to Jerusalem', 'The Temple and the city'], ['golgotha', 'Golgotha on that Friday', 'Hear what was said at the cross']], golgotha: [['jerusalem', 'Back to Jerusalem', 'The Temple and the city'], ['gethsemane', 'The garden of Gethsemane', 'The night Jesus was arrested']], bethany: [['jerusalem', 'Jerusalem', 'The Temple and the city'], ['gethsemane', 'The garden of Gethsemane', 'The night Jesus was arrested']] };
 const stopFor = site => P()?.stops.find(s => s.site === site && s.scene);
 const nearbyStops = st => P()?.id === 'jesus' ? (NEARBY[st.site] || []).filter(([s]) => stopFor(s)).map(([site, title, sub]) => ({ site, title, sub })) : [];
-function goStop(site, play) { const st = stopFor(site); if (!st) return; stopSpeak(); selectStop(st); openScene(st, 'walk'); if (play && town) town.playScene(play); }
-function openScene(st, mode = 'fly') {
+function goStop(site, play) { const st = stopFor(site); if (!st) return; stopSpeak(); selectStop(st); openScene(st, 'walk', play); if (play && town) town.playScene(play); }
+function openScene(st, mode = 'fly', play) {
   const si = B.sites[st.site];
-  closeScene(true);
+  const key = P().id + ':' + st.site, opening = hasIntro(key) ? { key, name: si.name, when: P().name + ' · ' + P().dates, refs: st.refs.slice(0, 3).map(r => r[0]).join(' · ') } : null;
+  closeScene(true); stopSpeak();
   S.mode = 'scene'; document.body.classList.add('in-scene');
   const host = $('scene');
   try {
-    town = createTown(st.scene, { site: st.site, name: si.name, style: st.scene, seed: seedOf(st.site + P().id), green: greenAt(si), coast: COAST.has(st.site), cave: st.site === 'bethlehem' && P().id === 'jesus', jesus: P().id === 'jesus' ? st.site : '', canvas, onExit: () => closeScene(), speak: canSpeak() ? (t, o) => speak(t, o) : null, stopSpeak, journey, narrate: () => S.narrate, toggleMusic, wind: k => music.wind(k), musicOn: () => music.on, nearby: nearbyStops(st), canGo: site => !!stopFor(site), goStop: (site, play) => goStop(site, play), look: () => quality.pick, setLook, sourcesHTML: () => (B.sources ? B.sources.html(st.scene, P().id === 'jesus' ? st.site : '') : '') + '<h3>Go deeper</h3>' + resourceList(resourcesFor(P(), st)) }, host);
+    town = createTown(st.scene, { site: st.site, name: si.name, style: st.scene, seed: seedOf(st.site + P().id), green: greenAt(si), coast: COAST.has(st.site), cave: st.site === 'bethlehem' && P().id === 'jesus', jesus: P().id === 'jesus' ? st.site : '', canvas, onExit: () => closeScene(), speak: canSpeak() ? (t, o) => speak(t, o) : null, stopSpeak, journey, intro: opening, narrate: () => S.narrate, toggleMusic, wind: k => music.wind(k), musicOn: () => music.on, nearby: nearbyStops(st), canGo: site => !!stopFor(site), goStop: (site, play) => goStop(site, play), look: () => quality.pick, setLook, sourcesHTML: () => (B.sources ? B.sources.html(st.scene, P().id === 'jesus' ? st.site : '') : '') + '<h3>Go deeper</h3>' + resourceList(resourcesFor(P(), st)) }, host);
   } catch (err) { console.error(err); closeScene(); return; }
   journey.note('town', P().id + ':' + st.site); town.resize(innerWidth, innerHeight);
   quality.start(); applyQuality();
   music.setStyle(SCENE_MUSIC[st.scene] || 'israel');
   controls.enabled = false;
   if (mode === 'walk') town.setMode('walk');
+  // the first visit opens with a short film, unless a scene was asked for or films are turned off
+  if (opening && !play && !journey.has('intro', key) && pref('intro', true)) { journey.note('intro', key); town.playIntro(); }
 }
 function closeScene(quiet) {
   if (town) { stopSpeak(); town.dispose(); town = null; renderer.setPixelRatio(FULL); pose = ''; }
