@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Bible Lands Explorer</title>
+<title>Wandering the Word</title>
 <meta name="claude:search" content="An interactive 3D map of the Bible lands by time period, from the patriarchs to the early church. Drag, rotate and zoom real terrain, tap places for their history, Scripture passages, original-language names and archaeological finds, and step into low-poly reconstructions of towns like Capernaum and Herod's Temple to walk the streets among people of the time. Like a Google Earth for biblical geography with a game-like street view.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya:wght@500;700&family=Alegreya+Sans:wght@400;500;700&family=Noto+Serif+Hebrew:wght@500&display=swap">
@@ -134,8 +134,8 @@ details.art .btn{margin:6px 0 12px}
 .askf{display:flex;gap:8px;margin-top:10px;position:sticky;bottom:0;background:var(--panel);padding-top:6px}
 .askf input{flex:1;font:16px "Alegreya Sans",sans-serif;border:1px solid var(--line);border-radius:10px;padding:0 12px;min-height:44px;background:var(--panel);color:var(--ink)}
 /* start */
-#start{position:fixed;inset:0;z-index:10;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:calc(24px + env(safe-area-inset-top)) 18px calc(24px + env(safe-area-inset-bottom));background:linear-gradient(180deg,rgba(20,28,30,.15),rgba(20,28,30,.55) 60%,rgba(20,28,30,.75));overflow-y:auto}
-#start h1{font:700 clamp(36px,6vw,58px)/1.02 Alegreya,serif;color:#fff;text-align:center;margin:0 0 8px;text-shadow:0 2px 16px rgba(0,0,0,.4)}
+#start{position:fixed;inset:0;z-index:10;display:flex;flex-direction:column;justify-content:flex-start;align-items:center;padding:calc(24px + env(safe-area-inset-top)) 18px calc(24px + env(safe-area-inset-bottom));background:linear-gradient(180deg,rgba(20,28,30,.15),rgba(20,28,30,.55) 60%,rgba(20,28,30,.75));overflow-y:auto}
+#start h1{font:700 clamp(36px,6vw,58px)/1.02 Alegreya,serif;color:#fff;text-align:center;margin:auto 0 8px;text-shadow:0 2px 16px rgba(0,0,0,.4)}
 #start .tag{color:#eef2ee;text-align:center;font-size:18px;margin:0 0 22px;max-width:560px;text-shadow:0 1px 8px rgba(0,0,0,.5)}
 #pgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;width:100%;max-width:980px}
 #pgrid button{border:0;text-align:left;background:rgba(251,250,246,.95);color:#1d211e;border-radius:14px;padding:14px 16px;border-top:6px solid var(--c);display:flex;flex-direction:column;gap:2px;min-height:118px;box-shadow:0 6px 24px rgba(0,0,0,.25);transition:transform .15s}
@@ -143,7 +143,7 @@ details.art .btn{margin:6px 0 12px}
 #pgrid b{font:700 22px/1.1 Alegreya,serif}
 #pgrid .d{color:var(--c);font-weight:700;font-size:14px;filter:brightness(.8)}
 #pgrid span:last-child{color:#555b55;font-size:15px}
-#start .fine{color:#dfe6df;font-size:13px;margin-top:18px;text-align:center;max-width:640px}
+#start .fine{color:#dfe6df;font-size:13px;margin:18px 0 auto;text-align:center;max-width:640px}
 body.starting #top,body.starting #side,body.starting #ctrl,body.starting #legend,body.starting #labels{display:none}
 /* loading */
 #loading{position:fixed;inset:0;z-index:20;display:grid;place-items:center;background:#1f2a2c;color:#eef}
@@ -246,7 +246,7 @@ details.srcbox{border:1px solid var(--line);border-radius:10px;padding:8px 10px;
 </style>
 </head>
 <body class="starting">
-<div id="loading"><div><h1>Bible Lands Explorer</h1><div id="loadtrack"><div id="loadbar"></div></div><div id="loadmsg">Loading the map</div></div></div>
+<div id="loading"><div><h1>Wandering the Word</h1><div id="loadtrack"><div id="loadbar"></div></div><div id="loadmsg">Loading the map</div></div></div>
 <canvas id="gl"></canvas>
 <div id="labels"></div>
 <div id="top">
@@ -261,7 +261,7 @@ details.srcbox{border:1px solid var(--line);border-radius:10px;padding:8px 10px;
 <div id="legend" hidden></div>
 <div id="scene"></div>
 <div id="start" hidden>
-  <h1>Bible Lands Explorer</h1>
+  <h1>Wandering the Word</h1>
   <p class="tag">Choose a time period, then fly over the real terrain, open the places of Scripture, and step into the streets as they may have looked.</p>
   <div id="pgrid"></div>
   <p class="fine">Music is original and made in your browser, in the spirit of lyres, reed pipes and frame drums of the region; no one knows exactly how ancient music sounded. Elevation from public terrain data (AWS Terrain Tiles, from SRTM and other sources). Land colors, coastlines and lakes are drawn to suggest the ancient landscape, including Lake Huleh, which was drained in the 1950s. Town reconstructions are original low-poly models and are informed guesses.</p>

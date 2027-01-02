@@ -1,4 +1,4 @@
-# Bible Lands Explorer
+# Wandering the Word
 
 A 3D map of the lands of the Bible that runs in a web browser, on a phone or a computer.
 

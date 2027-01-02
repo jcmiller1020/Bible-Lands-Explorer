@@ -1,4 +1,4 @@
-// Content for Bible Lands Explorer. Coordinates are decimal degrees (lat, lon).
+// Content for Wandering the Word. Coordinates are decimal degrees (lat, lon).
 // conf: how sure the identification of the ancient place is: "sure", "likely" or "debated".
 var BLE = window.BLE = {};
 
