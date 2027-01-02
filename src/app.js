@@ -14,6 +14,7 @@ import { createTown, STYLE_NAMES, placeName } from './scene.js';
 import { LEVELS, makeQuality } from './quality.js';
 import { addDetail } from './detail.js';
 import { hasIntro } from './intro.js';
+import { newContext, wake, ready, loud } from './sound.js';
 import { Music, PERIOD_MUSIC, SCENE_MUSIC } from './audio.js';
 
 const B = window.BLE;
@@ -388,18 +389,30 @@ function schedule() { clearTimeout(S.timer); S.timer = setTimeout(() => { if (S.
 function stopText(st) { const p = P(), si = B.sites[st.site]; return `Stop ${p.stops.indexOf(st) + 1}: ${si.name}. ${st.txt} ${st.see}`; }
 let sayId = 0;
 // recorded voices: narration and people's lines made ahead of time, played through Web Audio
-const VOICE = { keys: null, ctx: null, src: null, cache: {} };
-fetch('audio/index.json').then(r => r.ok ? r.json() : []).then(k => { VOICE.keys = new Set(k); }).catch(() => {});
+const VOICE = { keys: null, ctx: null, src: null, cache: new Map() };
+const voiceList = fetch('audio/index.json').then(r => r.ok ? r.json() : []).then(k => { VOICE.keys = new Set(k); }).catch(() => {});
 function fnv(s) { let h = 0x811c9dc5; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; } return h.toString(16).padStart(8, '0'); }
-function vctx() { if (!VOICE.ctx) { const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return null; VOICE.ctx = new AC(); } if (VOICE.ctx.state === 'suspended') VOICE.ctx.resume().catch(() => {}); return VOICE.ctx; }
-document.addEventListener('pointerdown', () => { vctx(); }, true);
-function clipBuf(key) { const ctx = vctx(); return VOICE.cache[key] || (VOICE.cache[key] = fetch(`audio/${key}.mp3`).then(r => { if (!r.ok) throw new Error('no clip'); return r.arrayBuffer(); }).then(b => new Promise((res, rej) => ctx.decodeAudioData(b, res, rej)))); }
+function vctx() { if (!VOICE.ctx || VOICE.ctx.state === 'closed') VOICE.ctx = newContext(); wake(VOICE.ctx); return VOICE.ctx; }
+for (const e of ['pointerup', 'touchend', 'click', 'keydown']) document.addEventListener(e, () => { if (!VOICE.ctx || VOICE.ctx.state === 'closed') vctx(); }, { capture: true, passive: true });
+// the last clips are kept ready; older ones are let go, so that a long visit does not fill the memory
+function clipBuf(key) {
+  const c = VOICE.cache, had = c.get(key); if (had) { c.delete(key); c.set(key, had); return had; } const ctx = vctx();
+  const p = fetch(`audio/${key}.mp3`).then(r => { if (!r.ok) throw new Error('no clip'); return r.arrayBuffer(); }).then(b => new Promise((res, rej) => ctx.decodeAudioData(b, res, rej)));
+  c.set(key, p); p.catch(() => { if (c.get(key) === p) c.delete(key); }); while (c.size > 14) c.delete(c.keys().next().value); return p;
+}
+const voiceKey = (text, o) => fnv(((o && o.kv) || 'af_heart') + '|' + text);
+// gets a line ready before it is needed, so that it starts at once
+function warm(text, o) { const key = voiceKey(text, o); if (VOICE.ctx && VOICE.keys && VOICE.keys.has(key)) clipBuf(key).catch(() => {}); }
+// true: played (or replaced by something newer), null: there is a recording but sound is blocked, false: no recording
 async function playClip(key, id) {
-  const ctx = vctx(); if (!ctx) return false;
-  let buf; try { buf = await clipBuf(key); } catch (e) { delete VOICE.cache[key]; return false; }
+  let ctx = vctx(); if (!ctx) return false;
+  let buf; try { buf = await clipBuf(key); } catch (e) { return false; }
+  if (id !== sayId) return true;
+  if (!await ready(ctx)) { return id === sayId ? null : true; }
   if (id !== sayId) return true;
   const src = ctx.createBufferSource(); src.buffer = buf; const g = ctx.createGain(); g.gain.value = 1; src.connect(g).connect(ctx.destination); VOICE.src = src;
-  await new Promise(res => { src.onended = res; src.start(); });
+  // if the sound is cut off halfway, do not wait for ever and do not let it play later at the wrong moment
+  await new Promise(res => { let left = buf.duration + 1.5; const t = setInterval(() => { if (!document.hidden) { left -= 0.5; wake(ctx); } if (left <= 0) { try { src.stop(); } catch (e) {} end(); } }, 500), end = () => { clearInterval(t); res(); }; src.onended = end; src.start(); });
   if (VOICE.src === src) VOICE.src = null;
   return true;
 }
@@ -411,10 +424,11 @@ function bestSystemVoice() {
 }
 async function speak(text, o = {}) {
   stopSpeak(); const id = ++sayId;
-  speaking = true; music.duck(true); if (S.tour) renderSideKeep();
+  speaking = true; loud(); music.duck(true); if (S.tour) renderSideKeep();
   try {
-    const key = fnv((o.kv || 'af_heart') + '|' + text);
-    if (VOICE.keys && VOICE.keys.has(key) && await playClip(key, id)) return true;
+    if (!VOICE.keys) { await Promise.race([voiceList, new Promise(r => setTimeout(r, 2500))]); if (id !== sayId) return true; }
+    const key = voiceKey(text, o);
+    if (VOICE.keys && VOICE.keys.has(key)) { const r = await playClip(key, id); if (r) return true; if (r === null) return false; }
     if (id !== sayId) return true;
     if (tts) { await tts.speak(text, { voice: o.voice || 'airy', ...(o.rate ? { rate: o.rate } : {}), language: 'en' }); return true; }
     if ('speechSynthesis' in window) {
@@ -425,7 +439,7 @@ async function speak(text, o = {}) {
   } catch (e) { if (e && e.code === 'not_granted') tts = null; return false; }
   finally { if (id === sayId) { speaking = false; music.duck(false); if (S.tour) renderSideKeep(); } }
 }
-async function speakStop(advance) { if (!S.stop) return; const st = S.stop; const ok = await speak(stopText(st)); if (advance && S.tour && S.play && S.stop === st) { if (ok) setTimeout(() => { if (S.tour && S.play && S.stop === st) tourStep(1); }, 1500); else schedule(); } }
+async function speakStop(advance) { if (!S.stop) return; const st = S.stop, all = P().stops, nx = S.tour && all[all.indexOf(st) + 1]; if (nx) setTimeout(() => { if (S.tour && S.stop === st) warm(stopText(nx)); }, 2500); const ok = await speak(stopText(st)); if (advance && S.tour && S.play && S.stop === st) { if (ok) setTimeout(() => { if (S.tour && S.play && S.stop === st) tourStep(1); }, 1500); else schedule(); } }
 function stopSpeak() { sayId++; if (VOICE.src) { try { VOICE.src.stop(); } catch (e) {} VOICE.src = null; } if (tts) { try { tts.stop(); } catch (e) {} } if ('speechSynthesis' in window) { try { speechSynthesis.cancel(); } catch (e) {} } if (speaking) { speaking = false; music.duck(false); } }
 function renderSideKeep() { const y = $('sbody').scrollTop; renderSide(); $('sbody').scrollTop = y; }
 async function toggleMusic() {
@@ -433,7 +447,7 @@ async function toggleMusic() {
   setPref('music', musicWanted); musicIcon();
 }
 function musicIcon() { const b = $('musicbtn'); if (b) { b.classList.toggle('off', !music.on); b.setAttribute('aria-pressed', music.on ? 'true' : 'false'); b.title = music.on ? 'Music on' : 'Music off'; } }
-document.addEventListener('pointerdown', () => { if (musicWanted && !music.on && P()) music.start(town ? SCENE_MUSIC[town.opt.style] : PERIOD_MUSIC[P()?.id] || 'desert').then(musicIcon); }, true);
+for (const e of ['pointerup', 'touchend', 'click', 'keydown']) document.addEventListener(e, () => { music.check(); if (musicWanted && !music.on && P()) music.start(town ? SCENE_MUSIC[town.opt.style] : PERIOD_MUSIC[P()?.id] || 'desert').then(musicIcon); }, { capture: true, passive: true });
 
 // ---------- ask ----------
 let sample = null, sampleTried = false;
@@ -557,7 +571,7 @@ function openScene(st, mode = 'fly', play) {
   S.mode = 'scene'; document.body.classList.add('in-scene');
   const host = $('scene');
   try {
-    town = createTown(st.scene, { site: st.site, name: si.name, style: st.scene, era: P().id, seed: seedOf(st.site + P().id), green: greenAt(si), coast: COAST.has(st.site), cave: st.site === 'bethlehem' && P().id === 'jesus', jesus: P().id === 'jesus' ? st.site : '', canvas, onExit: () => closeScene(), speak: canSpeak() ? (t, o) => speak(t, o) : null, stopSpeak, journey, intro: opening, key, narrate: () => S.narrate, toggleMusic, wind: k => music.wind(k), musicOn: () => music.on, nearby: nearbyStops(st), canGo: site => !!stopFor(site), goStop: (site, play) => goStop(site, play), look: () => quality.pick, setLook, sourcesHTML: () => (B.sources ? B.sources.html(st.scene, st.site, P().id) : '') + '<h3>Go deeper</h3>' + resourceList(resourcesFor(P(), st)) }, host);
+    town = createTown(st.scene, { site: st.site, name: si.name, style: st.scene, era: P().id, seed: seedOf(st.site + P().id), green: greenAt(si), coast: COAST.has(st.site), cave: st.site === 'bethlehem' && P().id === 'jesus', jesus: P().id === 'jesus' ? st.site : '', canvas, onExit: () => closeScene(), speak: canSpeak() ? (t, o) => speak(t, o) : null, warm, stopSpeak, journey, intro: opening, key, narrate: () => S.narrate, toggleMusic, wind: k => music.wind(k), musicOn: () => music.on, nearby: nearbyStops(st), canGo: site => !!stopFor(site), goStop: (site, play) => goStop(site, play), look: () => quality.pick, setLook, sourcesHTML: () => (B.sources ? B.sources.html(st.scene, st.site, P().id) : '') + '<h3>Go deeper</h3>' + resourceList(resourcesFor(P(), st)) }, host);
   } catch (err) { console.error(err); closeScene(); return; }
   journey.note('town', P().id + ':' + st.site); town.resize(innerWidth, innerHeight);
   quality.start(); applyQuality();

@@ -4,6 +4,7 @@ import { Panel, esc } from './panel.js';
 import { VERSES } from './verses.js';
 import { bar, levelOf } from './skills.js';
 import { journey } from './journey.js';
+import { listening } from './sound.js';
 const plain = w => w.toLowerCase().replace(/[^a-z0-9]/g, '');
 // the passage as words, each with the marks around it
 export const wordsOf = t => t.replace(/—/g, '— ').split(/\s+/).filter(Boolean).map(s => { const m = s.match(/^([^A-Za-z]*)(.*?)([^A-Za-z]*)$/); return { a: m[1], w: m[2], z: m[3], k: plain(m[2]) }; });
@@ -53,9 +54,9 @@ export class Recite extends Panel {
     R.onresult = e => { let t = ''; for (const r of e.results) t += r[0].transcript + ' '; this.heard = (this.kept + ' ' + t).trim(); const p = this.$('.rc-h p'); if (p) p.textContent = this.heard; };
     R.onerror = e => { if (this.ears !== R || e.error === 'aborted') return; const m = this.$('.gm-m'), t = e.error === 'no-speech' ? 'I did not hear anything. Go back and try again.' : 'This device could not listen. You can type the verse instead.'; this.failed = true; if (m) { m.textContent = t; m.className = 'gm-m no'; } };
     R.onend = () => { if (this.ears !== R || this.failed) return; this.kept = this.heard; try { R.start(); } catch (e) {} }; // some phones stop after each pause
-    this.failed = false; try { R.start(); } catch (e) { R.onerror({ error: 'start' }); }
+    this.failed = false; listening(true); try { R.start(); } catch (e) { R.onerror({ error: 'start' }); }
   }
-  deaf() { const R = this.ears; this.ears = null; if (R) try { R.stop(); } catch (e) {} }
+  deaf() { const R = this.ears; this.ears = null; if (R) try { R.stop(); } catch (e) {} listening(false); }
   async hear() { const b = this.$('[data-p=hear]'), sp = journey.opt.speak(); if (this.playing) { this.hush(); b.textContent = 'Listen'; return; } const me = this.playing = {}; b.textContent = 'Stop'; await sp(this.text); if (this.playing === me) { this.playing = null; if (b.isConnected) b.textContent = 'Listen'; } }
   press(a) {
     if (a === 'x') return this.close(); if (a === 'hear') return this.hear(); this.hush(); if (a.startsWith('w:')) return this.pick(+a.slice(2)); if (a === 'gap') return this.gaps(); if (a === 'say') return this.listen();
