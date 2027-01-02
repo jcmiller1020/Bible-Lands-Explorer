@@ -47,6 +47,9 @@ src/
   scene.js        the street-level towns: every town style, the people, walking and flying
   people.js       builds and moves the people
   animals.js      donkeys, horses, sheep, goats, and the colt you can ride
+  trades.js       ordinary people at work: market stalls, potters, bakers, weavers and more
+  trade-list.js   which work each town has, and what the people say
+  trade-spots.js  where they stand (written by tools/trades.mjs)
   egypt.js        four places in Egypt: Memphis, Goshen, Rameses and Pithom
   judges.js       places of the judges and young David: Jezreel Valley, Shiloh, Bethlehem, Gibeah, Elah, Gath, En-gedi
   kings.js        places of David and Solomon: Gilboa, Hebron, Jerusalem, Gezer, Hazor, Tyre, Ezion-geber
@@ -94,6 +97,7 @@ vite.config.js    settings for Vite
 - **The council in Jerusalem and Paul at the Areopagus** (scenes from Acts 15 and 17): `src/acts.js`.
 - **The writing game** (Hebrew and Greek): letter shapes and the judge are in `src/glyphs.js`, the words and the game in `src/writing.js`.
 - **The verse game**: one passage for each place in `src/verses.js`, the game in `src/recite.js`. After changing a passage, run `tools/towns.mjs` and `tools/check-words.mjs`, and record it.
+- **People at work**: change a town's list or a line in `src/trade-list.js`, run `node --import ./tools/three-addons.mjs tools/trades.mjs` to find places for them, then list and record the new lines.
 - **The stands** for both games: `src/stands.js` (`WRITE` lists the towns with a Hebrew or Greek stand). **Levels**: `src/skills.js`.
 - **Profile** (character, levels, goals, collection) and the clothes: `src/wardrobe.js`.
 - **Goals and collection** (goals, rewards, the golden book and P52): `src/journey.js`. Progress is kept in the visitor's own browser. The goals are the `GOALS` list; what can be worn is `SLOTS`.

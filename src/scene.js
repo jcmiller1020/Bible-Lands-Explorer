@@ -29,6 +29,7 @@ import { buildShechemAbram, buildSodom, buildSalem, buildJerichoJoshua, buildAi,
 import { buildCapernaum, buildMagdala, buildBethsaida, buildChorazin, buildGadara, buildCana, buildSychar, buildBethanyVillage, buildEmmausRoad, buildJordanBaptism, buildQumran, buildGazaRoad, buildPatmosIsle } from './gospel.js';
 import { buildBethlehem as buildBethlehemNight } from './bethlehem.js';
 import { CROSSES, rise, near, makeGroundAround, buildCalvary } from './calvary.js';
+import { addTrades, clearFor } from './trades.js';
 import { Intro } from './intro.js';
 
 // ---------- small helpers ----------
@@ -170,7 +171,7 @@ class World {
     g.setAttribute('color', new THREE.BufferAttribute(col, 3)); g.computeVertexNormals();
     const m = new THREE.Mesh(g, makeMaterial('#ffffff', 'ground', { vertexColors: true, env: 0.6 }));
     m.receiveShadow = true; this.scene.add(m);
-    this.ground = { size, colorFn };
+    this.ground = { size, colorFn, seg };
   }
   groundColors(base, alt, dry) {
     const a = C(base), b = C(alt), d = C(dry);
@@ -194,6 +195,12 @@ class World {
     const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: C(color), roughness: 1, flatShading: true, side: THREE.DoubleSide, envMapIntensity: 0.5 }));
     this.scene.add(m);
     this.farGround(rMax);
+  }
+  // the height of the ground as it is drawn: flat triangles between points a few steps apart
+  drawnGround(x, z) {
+    const { size, seg } = this.ground || {}; if (!size || Math.max(Math.abs(x), Math.abs(z)) > size / 2 - 1) return this.gy(x, z);
+    const s = size / seg, i = Math.floor((x + size / 2) / s), j = Math.floor((z + size / 2) / s), u = (x + size / 2) / s - i, v = (z + size / 2) / s - j, g = (a, b) => this.groundFn(a * s - size / 2, b * s - size / 2), b = g(i, j + 1), d = g(i + 1, j);
+    if (u + v < 1) { const a = g(i, j); return a + (d - a) * u + (b - a) * v; } const c = g(i + 1, j + 1); return c + (b - c) * (1 - u) + (d - c) * (1 - v);
   }
   // Carries the ground on from its square edge to the distant hills, so no sky shows between them.
   farGround(rOut) {
@@ -405,7 +412,7 @@ class World {
       if (this.waterLevel !== null && g < this.waterLevel + 0.4) continue;
       let blocked = false; for (const c of this.colliders) { if (c.ring) continue; if (c.r !== undefined ? Math.hypot(x - c.x, z - c.z) < c.r + 1 : Math.abs(x - c.x) < c.hw + 1 && Math.abs(z - c.z) < c.hd + 1 && !c.rot) { blocked = true; break; } } if (blocked) continue;
       const k = r() < kinds[0][2] ? 0 : r() < 0.75 ? 1 : 2; const s = 0.6 + r() * 1.1;
-      q.setFromAxisAngle(v.set(0, 1, 0), r() * 6.28); sc.set(s, s * (0.8 + r() * 0.5), s);
+      q.setFromAxisAngle(v.set(0, 1, 0), r() * 6.28); sc.set(s, s * (0.8 + r() * 0.5), s); if (this.clear && this.clear(x, z)) continue;
       m4.compose(v.set(x, g - 0.05, z), q, sc); mats[k].push(m4.clone());
     }
     kinds.forEach(([geo, mat], k) => { if (!mats[k].length) return; const im = new THREE.InstancedMesh(geo, mat, mats[k].length); mats[k].forEach((m, i) => im.setMatrixAt(i, m)); im.castShadow = k === 0; im.receiveShadow = true; this.scene.add(im); });
@@ -1340,11 +1347,12 @@ const PLACE = {
 export const placeName = (style, era, site) => (PLACE[era + ':' + site] || [])[1] || STYLE_NAMES[style] || '';
 
 export function createTown(style, opt, host) {
-  const W = new World(opt), own = PLACE[opt.era + ':' + opt.site];
+  const W = new World(opt), own = PLACE[opt.era + ':' + opt.site]; if (!opt.noTrades) W.clear = clearFor(opt.era + ':' + opt.site);
   if (own) own[0](W, opt, look); else (STYLES[style] || STYLES.desert)(W, opt);
   if (!W.noScatter) { const g = opt.green ?? 0.5, h = W.size * 0.45; W.scatter(HIGH ? 2600 : 1400, [-h, h, -h, h], { skip: W.noPlants, shrub: g > 0.55 ? '#6f7d48' : g > 0.3 ? '#7f8456' : '#8f8a62', grass: g > 0.55 ? '#8e9a58' : '#a39a66' }); }
   if (style === 'jerusalem') romanJerusalem(W, opt, look); else romanVillage(W, opt, look);
   if (opt.jesus) addJesus(W, opt.jesus);
+  if (!opt.noTrades) addTrades(W, opt.era + ':' + opt.site, look);
   W.finalize();
   for (const n of W.npcs) if (n.behavior === 'wander') for (let i = 0; i < 4; i++) W.collide(n.mesh.position, 0.5, n.mesh.position.y); // nobody starts inside a wall
   return new Viewer(W, host, opt);
@@ -1621,7 +1629,7 @@ class Viewer {
       if (n.film) continue; // moved by the scene that is playing
       if (!this.film || this.film.free) m.visible = d2 < 240 * 240; // too small to see beyond this
       n.phase += dt;
-      if (n.talking > 0) { n.talking -= dt; this.animFig(m, n.him ? n.phase * 1.4 : n.phase * 3, 'talk'); continue; } // praying and sleeping people keep their pose (people.js)
+      if (n.talking > 0) { n.talking -= dt; if (n.talking <= 0 && n.act && n.face !== undefined) m.rotation.set(0, n.face, 0); this.animFig(m, n.him ? n.phase * 1.4 : n.phase * 3, 'talk'); continue; } // praying and sleeping people keep their pose (people.js)
       const b = n.behavior;
       let moving = false;
       if (b === 'walk' || b === 'wander' || b === 'graze') {
@@ -1648,7 +1656,7 @@ class Viewer {
           }
         }
         if (!far) this.animFig(m, n.phase * (n.speed || 1) * 3, moving ? 'walk' : b === 'graze' ? 'feed' : 'stand');
-      } else if (!far) this.animFig(m, n.phase * 2, b === 'work' ? 'work' : b === 'talk' || b === 'teach' ? 'talk' : b === 'sit' ? 'sit' : b === 'dance' ? 'dance' : 'stand');
+      } else if (!far) this.animFig(m, n.phase * 2, n.act ? n.act : b === 'work' ? 'work' : b === 'talk' || b === 'teach' ? 'talk' : b === 'sit' ? 'sit' : b === 'dance' ? 'dance' : 'stand');
       if (b === 'sit') m.position.y = W.heightAt(m.position.x, m.position.z, m.position.y + 0.5 - (n.seat || 0)) - 0.42 + (n.seat || 0);
     }
   }

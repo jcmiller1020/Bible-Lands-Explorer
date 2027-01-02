@@ -105,6 +105,11 @@
     wachsmann: { a: 'Shelley Wachsmann', t: 'The Galilee Boat: 2,000-Year-Old Hull Recovered Intact', p: 'Biblical Archaeology Review 14:5, September/October', y: '1988', u: 'https://library.biblicalarchaeology.org/article/the-galilee-boat-2000-year-old-hull-recovered-intact/' },
     dark: { a: 'Ken Dark', t: 'Roman-Period and Byzantine Nazareth and its Hinterland', p: 'Routledge, London', y: '2020', u: 'https://www.routledge.com/Roman-Period-and-Byzantine-Nazareth-and-its-Hinterland/Dark/p/book/9780367408237' },
     nazarethHouse: { a: 'Israel Ministry of Foreign Affairs', t: 'Residential building from the time of Jesus exposed in Nazareth (excavation by Yardenna Alexandre, Israel Antiquities Authority)', p: '', y: '2009', u: 'https://embassies.gov.il/MFA/IsraelExperience/history/Pages/Residential_building_time_Jesus_Nazareth_21-Dec-2009.aspx' },
+    borowski: { a: 'Oded Borowski', t: 'Daily Life in Biblical Times', p: 'Society of Biblical Literature, Atlanta', y: '2003', u: 'https://cart.sbl-site.org/books/061705P' },
+    nemetNejat: { a: 'Karen Rhea Nemet-Nejat', t: 'Daily Life in Ancient Mesopotamia', p: 'Greenwood Press, Westport', y: '1998', u: 'https://zenon.dainst.org/Record/000045945/Access' },
+    egyptTech: { a: 'Paul T. Nicholson and Ian Shaw (eds.)', t: 'Ancient Egyptian Materials and Technology', p: 'Cambridge University Press', y: '2000', u: 'https://orca.cardiff.ac.uk/id/eprint/27946/' },
+    aldrete: { a: 'Gregory S. Aldrete', t: 'Daily Life in the Roman City: Rome, Pompeii, and Ostia', p: 'University of Oklahoma Press, Norman', y: '2009', u: 'https://www.oupress.com/9780806140278/daily-life-in-the-roman-city' },
+    grTech: { a: 'Andrew N. Sherwood, Milorad Nikolic, John W. Humphrey and John P. Oleson', t: 'Greek and Roman Technology: A Sourcebook of Translated Greek and Roman Texts', p: 'Routledge', y: '2nd ed.', u: 'https://www.routledge.com/Greek-and-Roman-Technology-A-Sourcebook-of-Translated-Greek-and-Roman-Texts/Sherwood-Nikolic-Humphrey-Oleson/p/book/9781138927896' },
     kingStager: { a: 'Philip J. King and Lawrence E. Stager', t: 'Life in Biblical Israel', p: 'Westminster John Knox, Louisville', y: '2001', u: 'https://denverjournal.denverseminary.edu/the-denver-journal-article/life-in-biblical-israel-library-of-ancient-israel/', note: 'link is a review in the Denver Journal' },
     mazar: { a: 'Amihai Mazar', t: 'Archaeology of the Land of the Bible, 10,000–586 B.C.E.', p: 'Doubleday (Anchor Bible Reference Library), New York', y: '1990', u: 'https://cris.huji.ac.il/en/publications/archaeology-of-the-land-of-the-bible-10-000-586-bce/' },
     yadin: { a: 'Yigael Yadin', t: "Solomon's City Wall and Gate at Gezer", p: 'Israel Exploration Journal', y: '1958' },
@@ -550,9 +555,14 @@
   // the stands for the writing game and the verse game, the same in every town
   var STANDS = [{ c: 'The stands for writing and learning verses', b: 'guess', n: 'They are for you to use and are imagined. Many scholars think ancient scribes sat and wrote on their knees and had no desks; others say desks may have been used and not survived. The Hebrew letters you practice are the later square ones. In the time of the kings Hebrew was written in an older script, as on the Gezer calendar. Greek scribes in Paul’s day wrote in capital letters, while today’s printed New Testaments mostly use small ones.', r: ['metzgerDesk', 'nongbriDesk', 'hebScript', 'gezerCal', 'csntm'] }];
   var PLACES = {}; // filled by place-sources.js: places with a look of their own
+  // the ordinary people from trades.js; each people has its own books
+  function workItem(key, nt) {
+    var g = window.BLE.workOf && window.BLE.workOf(key); if (!g) return [];
+    return [{ c: 'People at their daily work', b: 'guess', n: 'The potters, bakers, weavers, market sellers and others at work here are imagined, and so are their words. Work like this is well known from the time, and each person’s note names a passage that mentions it. Who worked at this exact spot is not known, and the tools and workshops are simplified.', r: { mes: ['nemetNejat'], egy: ['egyptTech'], rom: ['aldrete', 'grTech'] }[g] || (nt ? ['kingStager', 'grTech'] : ['borowski', 'kingStager']) }];
+  }
   function html(style, site, era) {
     var nt = era === 'jesus' || era === 'church', city = style === 'roman' && CITIES[site];
-    var base = PLACES[era + ':' + site] || S[style] || S.desert, s = { title: base.title, items: (era === 'jesus' ? jesusItems(site) : []).concat(city || base.items, nt && ROMAN[site] || [], STANDS) }, order = [], num = {};
+    var base = PLACES[era + ':' + site] || S[style] || S.desert, s = { title: base.title, items: (era === 'jesus' ? jesusItems(site) : []).concat(city || base.items, nt && ROMAN[site] || [], workItem(era + ':' + site, nt), STANDS) }, order = [], num = {};
     s.items.forEach(function (it) { it.r.forEach(function (id) { if (!(id in num)) { order.push(id); num[id] = order.length; } }); });
     var h = '<div class="srcs"><h3>Why it looks this way</h3><p class="srch">' + esc(s.title) + '</p><ul class="srcl">';
     s.items.forEach(function (it) {
