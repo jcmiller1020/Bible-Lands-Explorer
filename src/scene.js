@@ -144,6 +144,8 @@ class World {
         let lx = dx * co - dz * si, lz = dx * si + dz * co;
         const ex = c.hw + rad, ez = c.hd + rad;
         if (Math.abs(lx) < ex && Math.abs(lz) < ez) {
+          // a platform whose floor is one step up does not block: the top of its stairs leads onto it
+          if (c.top !== undefined && c.top - y < 0.95) { const ix = Math.max(0.1 - c.hw, Math.min(c.hw - 0.1, lx)), iz = Math.max(0.1 - c.hd, Math.min(c.hd - 0.1, lz)), k = Math.cos(c.rot), j = Math.sin(-c.rot); if (this.heightAt(c.x + ix * k - iz * j, c.z + ix * j + iz * k, y) > c.top - 0.35) continue; }
           const px = ex - Math.abs(lx), pz = ez - Math.abs(lz);
           if (px < pz) lx = Math.sign(lx || 1) * ex; else lz = Math.sign(lz || 1) * ez;
           const c2 = Math.cos(c.rot), s2 = Math.sin(-c.rot);
@@ -280,6 +282,7 @@ class World {
   }
   // a lookup of walls and floors by 16 m square, so each walking person checks only what is next to them
   index() {
+    for (const u of this.under || []) for (const c of this.colliders) if (!c.deep && c.top > u.y + 0.1 && c.z < u.z + u.hd + 2 && c.z > u.z - u.hd - 2 && Math.abs(c.x - u.x) < u.hw + (c.hw || c.r || 0) + 1) c.bottom = u.y - 0.3; // things standing above a passage do not block it
     const put = (list, reach) => {
       const grid = new Map();
       list.forEach((o, n) => { const e = reach(o); for (let a = Math.floor((o.x - e) / 16); a <= Math.floor((o.x + e) / 16); a++) for (let b = Math.floor((o.z - e) / 16); b <= Math.floor((o.z + e) / 16); b++) { const k = a * 4096 + b; grid.has(k) ? grid.get(k).push(o) : grid.set(k, [o]); } });
@@ -693,6 +696,7 @@ STYLES.jerusalem = (W, o) => {
     h += (fbm(x * 0.02, z * 0.02) - 0.5) * 2;
     const px = Math.abs(x + 30), pz = Math.abs(z - 600);
     { const bx = Math.abs(x - 60), bz = Math.abs(z + 650), k = Math.max(0, Math.min(1, (80 - bx) / 12, (72 - bz) / 12)); if (k > 0) { h += (13 - h) * k; if (bx < 50 && bz > 4 && bz < 46) h -= Math.min(3.2, Math.min(50 - bx, bz - 4, 46 - bz) * 0.8); } } // the two pools of Bethesda
+    if (Math.abs(x) < 58 && z > -100 && z < 24) h = Math.min(h, -1.4); // under the passages of the Huldah Gates
     if (px < 36 && pz < 28) { const e = Math.min(36 - px, 28 - pz); h -= Math.min(2.6, e * 0.2); }
     { const k = Math.max(0, Math.min(1, (80 - Math.abs(x + 10)) / 10, (20 - Math.abs(z - 60)) / 10)); if (k > 0) h += (-7.5 - h) * k; } // dug out under the pavement with the ritual baths
     const k = near(x - GX, z - GZ); if (k > 0) h += (GY + rise(x - GX, z - GZ) - h) * k; // the quarry with the cross and the tomb
@@ -708,10 +712,22 @@ STYLES.jerusalem = (W, o) => {
   // ---- the platform: retaining walls of huge drafted ashlars, filled solid down to bedrock ----
   const ash = '#e0d4b8';
   Object.assign(W.kinds, { '#e0d4b8': 'ashlar', '#e3dccb': 'ashlar', '#eae3d2': 'ashlar', '#d8cdb4': 'ashlar', '#d2c5a6': 'ashlar', '#cbbd9d': 'ashlar', '#e1d6bc': 'paving', '#d9cdb0': 'paving', '#e7e0cf': 'paving', '#ded2b6': 'paving', '#ebe5d6': 'ashlar', '#eee8da': 'ashlar', '#dcd3bf': 'paving', '#cfc6b2': 'rubble', '#d7cbad': 'ashlar', '#dccfae': 'ashlar', '#ece5d4': 'plaster', '#cfc2a4': 'ashlar', '#d8ccb0': 'ashlar', '#b5a68a': 'rubble' });
-  W.box(Ex - Wx, TOP + 22, S - N, ash, 0, -22, (S + N) / 2, 0, true);
-  W.colliders[W.colliders.length - 1].top = TOP - 0.5;
-  W.surfaces.push({ x: 0, z: (S + N) / 2, hw: (Ex - Wx) / 2, hd: (S - N) / 2, y: TOP });
-  W.box(Ex - Wx - 2, 0.06, S - N - 2, '#dcd3bf', 0, TOP, (S + N) / 2);
+  // two passages climb through it from the Huldah Gates and come up in the open court
+  W.under = [-40, 40].map(x => ({ x, z: -42, hw: 11, hd: 43, y: TOP }));
+  const TUN = [[-46, -34, [-43.5, -36.5]], [30.5, 49.5, [33, 40, 47]]], tz0 = -8, tz1 = -84, fy = z => z > tz0 ? -0.2 : lerp(-0.2, TOP, (tz0 - z) / (tz0 - tz1)), open = -66;
+  { const strips = [[Wx, TUN[0][0]], [TUN[0][1], TUN[1][0]], [TUN[1][1], Ex]], all = [[Wx, Ex]];
+    const each = (xs, a, b, f) => xs.forEach(([p, q]) => f((p + q) / 2, (a + b) / 2, q - p, a - b));
+    const rock = (x, z, w, d) => { W.box(w, TOP + 22, d, ash, x, -22, z, 0, true); W.colliders[W.colliders.length - 1].top = TOP - 0.5; };
+    const floor = (x, z, w, d) => { W.surfaces.push({ x, z, hw: w / 2, hd: d / 2, y: TOP }); W.box(w, 0.06, d, '#dcd3bf', x, TOP, z); };
+    each(strips, S, tz1, rock); each(all, tz1, N, rock); each(all, S, open, floor); each(strips, open, tz1, floor); each(all, tz1, N, floor);
+    for (const [a, b, arches] of TUN) { const x = (a + b) / 2, w = b - a, n = 84, run = (tz0 - tz1) / n;
+      W.box(w, 1, -tz0, '#d9cdb0', x, -1.2, tz0 / 2); for (let i = 0; i < n; i++) W.box(w, 1.2, run + 0.02, '#e1d6bc', x, fy(tz0 - run * (i + 1)) - 1.2, tz0 - run * (i + 0.5));
+      W.surfaces.push({ x, z: tz0 / 2 + 1, hw: w / 2, hd: -tz0 / 2 + 1, y: -0.2 }, { x, z: (tz0 + tz1) / 2, hw: w / 2, hd: (tz0 - tz1) / 2, ramp: true, y0: TOP, y1: -0.2 });
+      for (let z = 0; z > open + 0.1;) { const d = z ? Math.min(4, z - open) : 8, y = z ? fy(z) + 6 : 8.6; W.box(w, TOP - y - 0.03, d, '#d8ccb0', x, y, z - d / 2); z -= d; } // the ceiling rises with the steps
+      for (const g of arches) W.archWall(7, 9, 1.7, 5, 4.9, W.mat('#cdbf9e', { kind: 'ashlar' }), g, -0.2, -0.75, 0, true);
+      for (let z = -12; z > open; z -= 9) for (const sd of [-1, 1]) { const X = x + sd * (w / 2 - 0.2), y = fy(z) + 2.5; W.box(0.4, 0.12, 0.5, '#a88a3a', X, y, z); W.add(new THREE.SphereGeometry(0.13, 8, 6).scale(1, 1.6, 1), W.mat('#ffb95e', { kind: 'plain', emissive: '#ff9a3a' }), X - sd * 0.05, y + 0.3, z); } // oil lamps on brackets
+    }
+  }
   // pilasters and string courses on the upper outer walls, as on Herod's enclosure at Hebron
   { const pil = '#d8cdb4';
     const face = (axis, c0, c1, at, out, skip = []) => { for (let c = c0 + 2; c < c1 - 1; c += 3.2) { if (skip.some(([a, b]) => c > a && c < b)) continue; if (axis === 'x') W.box(1.3, 17, 0.5, pil, c, TOP - 6.5, at + out * 0.25); else W.box(0.5, 17, 1.3, pil, at + out * 0.25, TOP - 6.5, c); } };
@@ -747,6 +763,7 @@ STYLES.jerusalem = (W, o) => {
   W.box(1.2, 11, S - N - 40, ash, Wx + 0.6, TOP, (stoaZ0 - 8 + N) / 2, 0, true);
   W.box(1.2, 11, S - N - 40, ash, Ex - 0.6, TOP, (stoaZ0 - 8 + N) / 2, 0, true);
   W.box(Ex - Wx, 11, 1.2, ash, 0, TOP, N + 0.6, 0, true);
+  for (const [x, a, b] of [[Ex - 0.6, -42, -13], [Wx + 0.6, -42, -37.4], [Wx + 0.6, -22.6, 0]]) W.box(1.2, 11, b - a, ash, x, TOP, (a + b) / 2, 0, true); // the ends of the Royal Stoa, open only to the stair over the street
   W.poi(Ex - 18, -220, "Solomon's Portico", 'The colonnade along the east side, where Jesus walked at the Feast of Dedication and where the first believers gathered after Pentecost.', 'John 10:22-23; Acts 3:11; Acts 5:12');
 
   // ---- the inner courts, raised on a terrace and enclosed by high walls and gatehouses ----
@@ -773,6 +790,8 @@ STYLES.jerusalem = (W, o) => {
   for (const z of [icz0 + 1.25, icz1 - 1.25]) { W.box(6, 8, 0.4, '#a88a3a', -20, Y1, z); W.archShape(6, 11, '#a88a3a', -20, Y1, z, 0, 0.5); W.colliders.push({ x: -20, z, hw: 3, hd: 3.5, rot: 0, top: Y1 + 11 }); }
   // the Beautiful Gate: bronze doors folded back
   for (const sd of [-1, 1]) W.box(3, 8, 0.25, '#a88a3a', icx1 - 2.2, Y1, icm + sd * 2.8, 0);
+  // the floor inside the two open gateways, from the top step to the court beyond
+  W.surfaces.push({ x: icx1 + 0.5, z: icm, hw: 1, hd: 7, y: Y1 }, { x: 30.2, z: icm, hw: 2, hd: 9, y: Y2 });
   // steps up to the open gates
   W.stairs('x', icx1 + 13, icx1 + 1, icm, 14, TOP, Y1, 12, '#e1d6bc');
   for (const [zs, ze] of [[icz1 + 12, icz1], [icz0 - 12, icz0]]) W.stairs('z', zs, ze, 57.5, 12, TOP, Y1, 12, '#e1d6bc');
@@ -794,7 +813,7 @@ STYLES.jerusalem = (W, o) => {
   W.box(64, 3, 34, '#e3dccb', -45, Y2, icm, 0, true); W.colliders[W.colliders.length - 1].top = Y3;
   // the same base carried out under the porch, which was wider than the building behind it (Middot 4:6-7)
   W.box(16, 3, 54, '#e3dccb', -21, Y2, icm, 0, true); W.colliders[W.colliders.length - 1].top = Y3;
-  W.stairs('x', -5, -13, icm, 24, Y2, Y3, 12, '#e7e0cf', false);
+  W.stairs('x', -5, -13, icm, 24, Y2, Y3, 12, '#e7e0cf'); W.surfaces.push({ x: -15, z: icm, hw: 2.1, hd: 26.5, y: Y3 });
   W.box(46, 40, 30, white, -51, Y3, icm, 0, true);
   W.box(10, 50, 50, '#eee8da', sx, Y3, icm, 0, true);
   for (const [y, h] of [[Y3 + 17, 0.8], [Y3 + 34, 0.8], [Y3 + 49, 1.2]]) W.box(10.8, h, 50.8, y > Y3 + 48 ? PAL.gold : '#e9e2cf', sx, y, icm);
@@ -807,9 +826,11 @@ STYLES.jerusalem = (W, o) => {
   for (const z of [icz0 + 6, icz1 - 6]) W.box(100, 7, 6, '#e9e2cf', -30, Y2, z, 0, true);
   // the soreg: a low stone lattice around the terrace, with gaps at the stairs
   const sx0 = icx0 - 14, sx1 = icx1 + 20, sz0 = icz0 - 14, sz1 = icz1 + 14, lattice = '#d9cfb8';
-  W.fence(sx0, sz0, 50, sz0, lattice, 1.4); W.fence(65, sz0, sx1, sz0, lattice, 1.4);
-  W.fence(sx0, sz1, 50, sz1, lattice, 1.4); W.fence(65, sz1, sx1, sz1, lattice, 1.4);
-  W.fence(sx0, sz0, sx0, sz1, lattice, 1.4); W.fence(sx1, sz0, sx1, icm - 9, lattice, 1.4); W.fence(sx1, icm + 9, sx1, sz1, lattice, 1.4);
+  const rail = (x0, z0, x1, z1, col, h) => { const ax = x1 !== x0, L = Math.abs(ax ? x1 - x0 : z1 - z0); W.box(ax ? L : 0.3, h, ax ? 0.3 : L, col, (x0 + x1) / 2, TOP, (z0 + z1) / 2, 0, true); };
+  rail(sx0, sz0, 50, sz0, lattice, 1.4); rail(65, sz0, sx1, sz0, lattice, 1.4);
+  rail(sx0, sz1, 50, sz1, lattice, 1.4); rail(65, sz1, sx1, sz1, lattice, 1.4);
+  rail(sx0, sz0, sx0, sz1, lattice, 1.4); rail(sx1, sz0, sx1, icm - 9, lattice, 1.4); rail(sx1, icm + 9, sx1, sz1, lattice, 1.4);
+  for (const [a, b] of TUN) for (const [x0, z0, x1, z1] of [[a - 0.3, open + 0.3, b + 0.3, open + 0.3], [a - 0.3, open, a - 0.3, tz1 + 1], [b + 0.3, open, b + 0.3, tz1 + 1]]) rail(x0, z0, x1, z1, lattice, 1.2); // railings where the passages come up
   W.box(0.6, 2.2, 1.4, '#efe8d6', sx1 + 1.2, TOP, icm - 12, 0);
   W.poi(sx1 + 4, icm - 12, 'The warning on the barrier', 'Stone notices in Greek and Latin on this low barrier warned non-Jews not to go further, on pain of death. One complete notice and one fragment have been found. Jewish worshipers went on up the steps.', 'Acts 21:27-30; Eph 2:14');
   W.poi(icx1 + 16, icm + 8, 'The Temple', 'The sanctuary faced east. Its porch was about 100 cubits (150 feet) wide and high, and Josephus says its gold plates flashed like the sun. Inside were the Holy Place and the Most Holy Place, behind the veil.', 'Mark 13:1; Matt 27:51');
@@ -822,11 +843,10 @@ STYLES.jerusalem = (W, o) => {
   }
   // south: southern steps, Huldah gates, plaza, ritual baths
   W.box(120, 3.5, 30, '#d9cdb0', 0, -3.7, 24, 0);
-  W.surfaces.push({ x: 0, z: 24, hw: 60, hd: 15, y: -0.2 });
+  W.surfaces.push({ x: 0, z: 24, hw: 60, hd: 15, y: -0.2 }); for (const sd of [-1, 1]) W.stairs('x', sd * 68, sd * 60, 24, 30, Math.min(W.gy(sd * 68, 39), W.gy(sd * 68, 9)) - 0.2, -0.2, 9, '#e1d6bc'); // and steps at both ends of the terrace
   for (let i = 0; i < 10; i++) { const top = -3.6 + i * (3.1 / 9); W.box(110, top + 6, 1.25, '#e1d6bc', 0, -6, 48.6 - i * 1.2, 0); }
   W.surfaces.push({ x: 0, z: 43, hw: 55, hd: 6, ramp: true, y0: -0.2, y1: -3.8 });
-  for (const [gx, n] of [[-40, 2], [40, 3]]) for (let k = 0; k < n; k++) { const x = gx + (k - (n - 1) / 2) * 7; W.archShape(6.2, 8.4, '#cdbf9e', x, -0.2, 0.12, 0, 0.24); W.archShape(5, 7.4, PAL.dark, x, -0.2, 0.26, 0, 0.2); }
-  W.poi(-40, 10, 'The Huldah Gates', 'Worshipers entered through a double gate and a triple gate in the south wall, then climbed through tunnels up into the Temple courts. Rabbis taught on the broad steps outside.', 'Luke 2:46; Acts 3:1-2');
+  W.poi(-40, 10, 'The Huldah Gates', 'Worshipers entered through a double gate and a triple gate in the south wall, then climbed through tunnels up into the Temple courts. Go in through an arch and climb up as they did. Rabbis taught on the broad steps outside.', 'Luke 2:46; Acts 3:1-2');
   { // a pavement with five stepped baths cut into it; you go down the steps into the water
     const y = -3.2, bot = -5.65, z0 = 47.9, z1 = 56, z2 = 64, z3 = 78, pav = '#dccfb2', slab = (a, b, c, d, t = 3.2) => { W.box(b - a, t, d - c, pav, (a + b) / 2, y - t, (c + d) / 2, 0); W.surfaces.push({ x: (a + b) / 2, z: (c + d) / 2, hw: (b - a) / 2, hd: (d - c) / 2, y }); };
     slab(-90, 70, z0, z1); slab(-90, 70, z2, z3); const water = new THREE.MeshStandardMaterial({ color: '#3f8a94', roughness: 0.08, metalness: 0, transparent: true, opacity: 0.74, envMapIntensity: 1.2 });
@@ -842,6 +862,8 @@ STYLES.jerusalem = (W, o) => {
     W.box(9, TOP - g0, 15, ash, Wx - 20.5, g0, az, 0, true);
     W.surfaces.push({ x: Wx - 20.5, z: az, hw: 4.5, hd: 7.5, y: TOP });
     W.box(25, 1.2, 15.6, '#d8cdb4', Wx - 12.5, TOP - 1.2, az);
+    for (const [x, z, w, d] of [[Wx - 12.5, az - 7.5, 25, 0.5], [Wx - 8, az + 7.5, 16, 0.5], [Wx - 24.9, az, 0.5, 15]]) W.box(w, 1.2, d, '#d8cdb4', x, TOP, z, 0, true); // parapets along the bridge and its stair
+    for (let i = 0; i < 24; i++) { const z = 50.4 - i * 3.1, y = lerp(W.gy(Wx - 20.5, 52) - 0.2, TOP, (52 - z) / 74.5); for (const sd of [-1, 1]) W.box(0.4, 2.6, 3.12, '#d8cdb4', Wx - 20.5 + sd * 3.95, y - 0.9, z, 0, true); }
     const sx_ = Wx - 20.5; W.stairs('z', 52, az + 7.5, sx_, 8, W.gy(sx_, 52) - 0.2, TOP, 48, '#ded2b6');
     for (let i = 0; i < 6; i++) { const z = -14 + i * 11, top = TOP * (1 - (z + 22.5) / 74.5) - 4; if (top < 4) continue; for (const sd of [-1, 1]) W.archShape(6, Math.max(3, top - W.gy(sx_, z)), '#9d9075', sx_ + sd * 4.05, W.gy(sx_, z) - 0.4, z + 5, Math.PI / 2, 0.08); }
     W.poi(Wx - 20, 60, "Robinson's Arch stairway", 'A great arch at the southwest corner carried a staircase from the street up into the Royal Stoa. Its spring stones still jut from the wall. Climb it to reach the Temple courts.', 'Neh 12:37 (an earlier stair); Ps 122:1-2');

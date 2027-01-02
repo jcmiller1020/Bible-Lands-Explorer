@@ -511,11 +511,15 @@ sq.addEventListener('keydown', e => { if (e.key === 'Escape') { sres.hidden = tr
 $('sform').addEventListener('submit', e => { e.preventDefault(); const q = sq.value.trim(); if (!q) return; if (sample) { goAsk(q); } else { const r = searchAll(q)[0]; if (r) r.go(); } sres.hidden = true; sq.blur(); });
 sres.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.i === 'ask') goAsk(sq.value.trim()); else sres._res[+b.dataset.i].go(); sres.hidden = true; sq.value = ''; document.body.classList.remove('searching'); });
 document.addEventListener('pointerdown', e => { if (!e.target.closest('#search')) sres.hidden = true; });
-function goAsk(q) { S.tab = 'ask'; if (isPhone()) setSheet('max'); renderSide(); ask(q); sq.value = ''; document.body.classList.remove('searching'); }
+function goAsk(q) { S.tab = 'ask'; if (isPhone()) setSheet('max'); else if (S.small) sideSmall(false); renderSide(); ask(q); sq.value = ''; document.body.classList.remove('searching'); }
 $('sopen').addEventListener('click', () => { document.body.classList.add('searching'); sq.focus(); });
 
 // ---------- sheet (phone) ----------
-function setSheet(s) { S.sheet = s; $('side').dataset.sheet = s; }
+function setSheet(s) { S.sheet = s; $('side').dataset.sheet = s; sideBtn(); }
+// the – button: on a phone it lowers the sheet, on a larger screen it folds the panel down to the name of the place
+function sideSmall(on) { S.small = on; $('side').classList.toggle('small', on); sideBtn(); }
+function sideBtn() { const small = isPhone() ? S.sheet === 'min' : !!S.small, b = $('sidemin'); if (isPhone() && S.small) { S.small = false; $('side').classList.remove('small'); } b.textContent = small ? '+' : '–'; b.setAttribute('aria-label', small ? 'Open this panel again' : 'Make this small'); b.setAttribute('aria-expanded', String(!small)); }
+$('sidemin').addEventListener('click', e => { e.stopPropagation(); if (isPhone()) setSheet(S.sheet === 'min' ? 'mid' : 'min'); else sideSmall(!S.small); });
 { let y0 = null, h0 = 0; const hd = $('grab');
   hd.addEventListener('pointerdown', e => { y0 = e.clientY; h0 = $('side').getBoundingClientRect().height; hd.setPointerCapture(e.pointerId); });
   hd.addEventListener('pointerup', e => { if (y0 === null) return; const dy = e.clientY - y0; y0 = null; if (Math.abs(dy) < 8) { setSheet(S.sheet === 'min' ? 'mid' : S.sheet === 'mid' ? 'max' : 'min'); return; } const h = h0 - dy, H = innerHeight; setSheet(h < H * 0.25 ? 'min' : h < H * 0.65 ? 'mid' : 'max'); });
@@ -574,11 +578,11 @@ function viewOffset() {
   const w = innerWidth, h = innerHeight; let ox = 0, oy = 0;
   if (!document.body.classList.contains('starting')) {
     if (isPhone()) { const sh = $('side').getBoundingClientRect().height; oy = Math.min(sh, h * 0.6) / 2; }
-    else ox = ($('side').getBoundingClientRect().width + 12) / 2;
+    else if (!S.small) ox = ($('side').getBoundingClientRect().width + 12) / 2;
   }
   map.camera.setViewOffset(w, h, ox, oy, w, h);
 }
-function resize() { const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); map.camera.aspect = w / h; viewOffset(); map.camera.updateProjectionMatrix(); if (town) town.resize(w, h); }
+function resize() { const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); map.camera.aspect = w / h; viewOffset(); map.camera.updateProjectionMatrix(); if (town) town.resize(w, h); sideBtn(); }
 addEventListener('resize', resize);
 let last = performance.now();
 // How sharply towns are drawn: Auto, Sharper or Smoother, chosen with the picture button in a town (see quality.js).
