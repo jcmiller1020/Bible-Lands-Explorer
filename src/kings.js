@@ -51,7 +51,7 @@ export function buildHebron(W, o, look) {
 }
 
 // ---------- Solomon's Temple: 30 m long, 10 m wide and 15 m high inside (60 by 20 by 30 cubits), with side rooms. Its door faces local +z.
-function solomonTemple(W, x, z, rot, y) {
+export function solomonTemple(W, x, z, rot, y) {
   const p = local(x, z, rot), st = W.mat('#e3d6b8', { kind: 'ashlar' }), g = gold(W), br = bronze(W), B = (w, h, d, m, a, b, c, s) => { const [X, Z] = p(a, c); W.box(w, h, d, m, X, y + b, Z, rot, s); }, at = (G, m, a, b, c) => { const [X, Z] = p(a, c); W.add(G, m, X, y + b, Z, rot); };
   B(25, 1.5, 44, st, 0, 0, -1, true); W.colliders[W.colliders.length - 1].top = y + 1.5; { const [X, Z] = p(0, -1); W.surfaces.push({ x: X, z: Z, hw: 12.5, hd: 22, rot, y: y + 1.5 }); }
   for (let i = 0; i < 6; i++) B(13, 0.25 * (6 - i), 0.5, st, 0, 0, 21.2 + i * 0.5); { const [X, Z] = p(0, 22.5); W.surfaces.push({ x: X, z: Z, hw: 6.5, hd: 1.6, rot, ramp: true, y0: y + 1.5, y1: y }); }
@@ -65,7 +65,7 @@ function solomonTemple(W, x, z, rot, y) {
   }
 }
 // the bronze Sea on twelve oxen, 5 m across
-function bronzeSea(W, x, z, y) { const br = bronze(W); W.add(lathe([[0, 0], [1.3, 0.05], [2.2, 0.7], [2.5, 1.7], [2.7, 2.25], [2.58, 2.28], [2.38, 1.7], [0, 1.6]], 44), br, x, y + 1.15, z); W.add(new THREE.CylinderGeometry(2.4, 2.4, 0.04, 40), plain(W, '#4f8790', { rough: 0.04 }), x, y + 3.05, z); for (let i = 0; i < 12; i++) { const a = Math.floor(i / 3) * PI / 2 + ((i % 3) - 1) * 0.42, X = x + Math.sin(a) * 1.75, Z = z + Math.cos(a) * 1.75; W.add(new THREE.CapsuleGeometry(0.28, 0.75, 6, 14).rotateX(PI / 2).scale(1, 1.08, 1), br, X, y + 0.86, Z, a); W.add(new THREE.CapsuleGeometry(0.16, 0.26, 5, 12).rotateX(1.1).translate(0, 0.16, 0.82), br, X, y + 0.9, Z, a); for (const e of [-1, 1]) { W.add(new THREE.ConeGeometry(0.035, 0.28, 7).rotateZ(-e * 0.7).translate(e * 0.17, 0.42, 0.78), br, X, y + 0.9, Z, a); for (const d of [-0.35, 0.4]) W.add(new THREE.CylinderGeometry(0.07, 0.055, 0.66, 8).translate(e * 0.17, 0.33, d), br, X, y, Z, a); } } for (let i = 0; i < 30; i++) { const a = i / 30 * TAU; W.add(new THREE.SphereGeometry(0.1, 8, 6), br, x + Math.cos(a) * 2.58, y + 2.9, z + Math.sin(a) * 2.58); } W.colliders.push({ x, z, r: 2.9 }); }
+export function bronzeSea(W, x, z, y) { const br = bronze(W); W.add(lathe([[0, 0], [1.3, 0.05], [2.2, 0.7], [2.5, 1.7], [2.7, 2.25], [2.58, 2.28], [2.38, 1.7], [0, 1.6]], 44), br, x, y + 1.15, z); W.add(new THREE.CylinderGeometry(2.4, 2.4, 0.04, 40), plain(W, '#4f8790', { rough: 0.04 }), x, y + 3.05, z); for (let i = 0; i < 12; i++) { const a = Math.floor(i / 3) * PI / 2 + ((i % 3) - 1) * 0.42, X = x + Math.sin(a) * 1.75, Z = z + Math.cos(a) * 1.75; W.add(new THREE.CapsuleGeometry(0.28, 0.75, 6, 14).rotateX(PI / 2).scale(1, 1.08, 1), br, X, y + 0.86, Z, a); W.add(new THREE.CapsuleGeometry(0.16, 0.26, 5, 12).rotateX(1.1).translate(0, 0.16, 0.82), br, X, y + 0.9, Z, a); for (const e of [-1, 1]) { W.add(new THREE.ConeGeometry(0.035, 0.28, 7).rotateZ(-e * 0.7).translate(e * 0.17, 0.42, 0.78), br, X, y + 0.9, Z, a); for (const d of [-0.35, 0.4]) W.add(new THREE.CylinderGeometry(0.07, 0.055, 0.66, 8).translate(e * 0.17, 0.33, d), br, X, y, Z, a); } } for (let i = 0; i < 30; i++) { const a = i / 30 * TAU; W.add(new THREE.SphereGeometry(0.1, 8, 6), br, x + Math.cos(a) * 2.58, y + 2.9, z + Math.sin(a) * 2.58); } W.colliders.push({ x, z, r: 2.9 }); }
 
 // ---------- Jerusalem: the City of David and Solomon's Temple ----------
 export function buildDavidsCity(W, o, look) {

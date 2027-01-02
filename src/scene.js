@@ -23,6 +23,8 @@ import { Film, sceneById, stageOf } from './cutscenes.js';
 import { buildSea } from './sea.js';
 import { romanJerusalem, romanVillage } from './rome.js';
 import { buildCity } from './cities.js';
+import { buildUr, buildHarran, buildNineveh, buildBabylon, buildSusa } from './east.js';
+import { buildShechemDivided, buildDanDivided, buildSamaria, buildJezreelRoyal, buildZarephath, buildDibon, buildDamascus, buildJerusalemKings, buildAradFort, buildCarmel } from './divided.js';
 import { CROSSES, rise, near, makeGroundAround, buildCalvary } from './calvary.js';
 import { Intro } from './intro.js';
 
@@ -1300,9 +1302,16 @@ export function npcVoice(n) {
 // ---------- public API ----------
 export const STYLE_NAMES = { gethsemane: 'Garden on the Mount of Olives', golgotha: 'Outside the city wall', galilee: 'Galilean lakeside village', jerusalem: "Herod's Temple Mount", iron: 'Israelite walled town', bronze: 'Canaanite city', camp: "Herdsmen's tent camp", judean: 'Jewish hill village', roman: 'Greco-Roman city', mesopotamia: 'Mesopotamian city', memphis: 'Memphis, old capital of Egypt', goshen: 'Goshen, in the Nile delta', rameses: 'Rameses, royal city of the delta', redsea: 'The crossing of the sea', pithom: 'Pithom, a store city', tabernacle: 'Wilderness camp and tabernacle', desert: 'Open country', lachish: 'Lachish under Assyrian siege, 701 BC', ephesus: 'Ephesus in Paul\'s day', corinth: 'Corinth in Paul\'s day', athens: 'Athens in Paul\'s day', rome: 'Rome when Paul came, about AD 60', jezreel: 'The Jezreel Valley in the days of the judges', shiloh: 'The house of the LORD at Shiloh', ruthtown: 'Bethlehem at the barley harvest', gibeah: 'Saul\'s hometown', elah: 'The Valley of Elah', gath: 'Gath of the Philistines', engedi: 'The oasis of En-gedi', gilboa: 'Mount Gilboa', davidhebron: 'Hebron, David\'s first capital', davidcity: 'The City of David and Solomon\'s Temple', gezer: 'Gezer, Solomon\'s gate city', hazorgate: 'Hazor under Solomon', tyre: 'Tyre, the island city', ezion: 'Solomon\'s harbor on the Red Sea', nazareth: 'The village of Nazareth' };
 
+// places with a plan of their own, by period:site; `scene` in content.js still says what family they belong to
+const PLACE = {
+  'patriarchs:ur': [buildUr, 'Ur of the Chaldeans, about 2000 BC'], 'patriarchs:harran': [buildHarran, 'Harran, the caravan city'], 'kingdoms:nineveh': [buildNineveh, 'Nineveh, capital of Assyria'], 'kingdoms:babylon': [buildBabylon, 'Babylon of Nebuchadnezzar'], 'kingdoms:susa': [buildSusa, 'Susa, the Persian royal city'],
+  'kingdoms:shechem': [buildShechemDivided, 'Shechem, where the kingdom split'], 'kingdoms:dan': [buildDanDivided, 'Dan and its high place'], 'kingdoms:samaria': [buildSamaria, 'Samaria, Israel’s royal capital'], 'kingdoms:jezreel': [buildJezreelRoyal, 'Jezreel, Ahab’s royal fort'], 'kingdoms:zarephath': [buildZarephath, 'Zarephath, a Phoenician port'], 'kingdoms:dibon': [buildDibon, 'Dibon, Mesha’s city in Moab'], 'kingdoms:damascus': [buildDamascus, 'Damascus, capital of Aram'], 'kingdoms:jerusalem': [buildJerusalemKings, 'Jerusalem in the days of Hezekiah'], 'kingdoms:arad': [buildAradFort, 'The fort of Arad'], 'kingdoms:carmel': [buildCarmel, 'Mount Carmel, the day of the fire'],
+};
+export const placeName = (style, era, site) => (PLACE[era + ':' + site] || [])[1] || STYLE_NAMES[style] || '';
+
 export function createTown(style, opt, host) {
-  const W = new World(opt);
-  (STYLES[style] || STYLES.desert)(W, opt);
+  const W = new World(opt), own = PLACE[opt.era + ':' + opt.site];
+  if (own) own[0](W, opt, look); else (STYLES[style] || STYLES.desert)(W, opt);
   if (!W.noScatter) { const g = opt.green ?? 0.5, h = W.size * 0.45; W.scatter(HIGH ? 2600 : 1400, [-h, h, -h, h], { skip: W.noPlants, shrub: g > 0.55 ? '#6f7d48' : g > 0.3 ? '#7f8456' : '#8f8a62', grass: g > 0.55 ? '#8e9a58' : '#a39a66' }); }
   if (style === 'jerusalem') romanJerusalem(W, opt, look); else romanVillage(W, opt, look);
   if (opt.jesus) addJesus(W, opt.jesus);
@@ -1344,7 +1353,7 @@ class Viewer {
       <div class="sc-hint" id="scHint"></div>`);
     this.$ = id => h.querySelector('#' + id);
     this.$('scName').textContent = this.opt.name || '';
-    this.$('scStyle').textContent = STYLE_NAMES[this.opt.style] || '';
+    this.$('scStyle').textContent = placeName(this.opt.style, this.opt.era, this.opt.site);
     this.musicLabel();
     this.cardSmall(false);
     this.evidence = new Evidence(this); this.explore = new Explore(this); this.hint();

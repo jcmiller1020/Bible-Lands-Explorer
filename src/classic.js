@@ -13,6 +13,7 @@ export const ashlar = (W, c = STONE) => W.mat(c, { kind: 'ashlar' });
 // pieces placed in the local space of a building
 export const placer = (W, x, z, rot, y) => { const p = local(x, z, rot); return {
   p, B: (w, h, d, m, a, b, c, solid, r = 0) => { const [X, Z] = p(a, c); W.box(w, h, d, m, X, y + b, Z, rot + r, false); if (solid) W.colliders.push({ x: X, z: Z, hw: w / 2, hd: d / 2, rot: rot + r, top: y + b + h, bottom: y + b }); },
+  C: (r0, r1, h, m, a, b, c, seg = 14, solid) => { const [X, Z] = p(a, c); W.cyl(r0, r1, h, m, X, y + b, Z, seg); if (solid) W.colliders.push({ x: X, z: Z, r: Math.max(r0, r1), top: y + b + h, bottom: y + b }); },
   G: (g, m, a, b, c, r = 0) => { const [X, Z] = p(a, c); W.add(g, m, X, y + b, Z, rot + r); },
   floor: (a, c, hw, hd, h) => { const [X, Z] = p(a, c); W.surfaces.push({ x: X, z: Z, hw, hd, rot, y: y + h }); },
   ramp: (a, c, hw, hd, h0, h1) => { const [X, Z] = p(a, c); W.surfaces.push({ x: X, z: Z, hw, hd, rot, ramp: true, y0: y + h0, y1: y + h1 }); } }; };

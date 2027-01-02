@@ -9,7 +9,7 @@ import { Wardrobe } from './wardrobe.js';
 import { Writing } from './writing.js';
 import { Recite } from './recite.js';
 import { VERSES } from './verses.js';
-import { createTown, STYLE_NAMES } from './scene.js';
+import { createTown, STYLE_NAMES, placeName } from './scene.js';
 import { LEVELS, makeQuality } from './quality.js';
 import { addDetail } from './detail.js';
 import { hasIntro } from './intro.js';
@@ -317,7 +317,7 @@ function renderSide() {
       h += `<h3>Places to visit</h3><ol class="stops">` + p.stops.map((s, i) => { const x = B.sites[s.site]; return `<li><button data-stop="${i}"><b>${esc(x.name)}</b><span>${esc(s.txt.split('. ')[0].replace(/\.$/, ''))}.</span>${s.featured ? '<em>Walkable 3D town</em>' : ''}</button></li>`; }).join('') + '</ol>';
     } else {
       h += `<p class="lead">${esc(st.txt)}</p>`;
-      h += `<div class="looked"><h3>What it likely looked like</h3><p>${esc(st.see)}</p><div class="row"><button class="btn" id="go3d">See it in 3D</button><button class="btn ghost" id="walk3d">Walk the streets</button></div><small>${esc(STYLE_NAMES[st.scene] || '')}: a reconstruction, not a photograph.</small><div class="row"><button class="btn ghost" data-tab="sources">Why it looks this way</button><button class="btn ghost" data-tab="deeper">Go deeper</button></div></div>`;
+      h += `<div class="looked"><h3>What it likely looked like</h3><p>${esc(st.see)}</p><div class="row"><button class="btn" id="go3d">See it in 3D</button><button class="btn ghost" id="walk3d">Walk the streets</button></div><small>${esc(placeName(st.scene, P().id, st.site))}: a reconstruction, not a photograph.</small><div class="row"><button class="btn ghost" data-tab="sources">Why it looks this way</button><button class="btn ghost" data-tab="deeper">Go deeper</button></div></div>`;
       const langs = si.lang.slice(0, 2);
       h += `<div class="names">` + langs.map(l => `<div><span class="scr" lang="${l[0] === 'Greek' ? 'grc' : l[0] === 'Latin' ? 'la' : 'he'}">${esc(l[1] || l[2])}</span><span>${esc(l[2])}${l[3] ? ' · ' + esc(l[3]) : ''}</span></div>`).join('') + `</div>`;
       const other = otherPeriods(st.site, p.id);
@@ -551,7 +551,7 @@ function openScene(st, mode = 'fly', play) {
   S.mode = 'scene'; document.body.classList.add('in-scene');
   const host = $('scene');
   try {
-    town = createTown(st.scene, { site: st.site, name: si.name, style: st.scene, seed: seedOf(st.site + P().id), green: greenAt(si), coast: COAST.has(st.site), cave: st.site === 'bethlehem' && P().id === 'jesus', jesus: P().id === 'jesus' ? st.site : '', canvas, onExit: () => closeScene(), speak: canSpeak() ? (t, o) => speak(t, o) : null, stopSpeak, journey, intro: opening, key, narrate: () => S.narrate, toggleMusic, wind: k => music.wind(k), musicOn: () => music.on, nearby: nearbyStops(st), canGo: site => !!stopFor(site), goStop: (site, play) => goStop(site, play), look: () => quality.pick, setLook, sourcesHTML: () => (B.sources ? B.sources.html(st.scene, st.site, P().id) : '') + '<h3>Go deeper</h3>' + resourceList(resourcesFor(P(), st)) }, host);
+    town = createTown(st.scene, { site: st.site, name: si.name, style: st.scene, era: P().id, seed: seedOf(st.site + P().id), green: greenAt(si), coast: COAST.has(st.site), cave: st.site === 'bethlehem' && P().id === 'jesus', jesus: P().id === 'jesus' ? st.site : '', canvas, onExit: () => closeScene(), speak: canSpeak() ? (t, o) => speak(t, o) : null, stopSpeak, journey, intro: opening, key, narrate: () => S.narrate, toggleMusic, wind: k => music.wind(k), musicOn: () => music.on, nearby: nearbyStops(st), canGo: site => !!stopFor(site), goStop: (site, play) => goStop(site, play), look: () => quality.pick, setLook, sourcesHTML: () => (B.sources ? B.sources.html(st.scene, st.site, P().id) : '') + '<h3>Go deeper</h3>' + resourceList(resourcesFor(P(), st)) }, host);
   } catch (err) { console.error(err); closeScene(); return; }
   journey.note('town', P().id + ':' + st.site); town.resize(innerWidth, innerHeight);
   quality.start(); applyQuality();
