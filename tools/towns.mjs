@@ -2,6 +2,7 @@
 // Usage: node --import ./tools/three-addons.mjs tools/towns.mjs   (run `npm install` once first)
 import fs from 'fs';
 import { createTown, npcVoice } from '../src/scene.js';
+import { SCENES, WHO } from '../src/cutscenes.js';
 const here = p => new URL(p, import.meta.url);
 globalThis.innerWidth = 1200; globalThis.innerHeight = 800; globalThis.matchMedia = () => ({ matches: false });
 globalThis.window = { addEventListener(){}, removeEventListener(){} };
@@ -17,9 +18,13 @@ const quotes = [], out = new Map(), add = (v, t, s) => out.set(v + '|' + t, { v,
 for (const p of B.periods) for (const st of p.stops) {
   if (!st.scene) continue; const si = B.sites[st.site];
   const v = createTown(st.scene, { name: si.name, style: st.scene, seed: seedOf(st.site + p.id), green: greenAt(si), coast: COAST.has(st.site), cave: st.site === 'bethlehem' && p.id === 'jesus', jesus: p.id === 'jesus' ? st.site : '', canvas: q() }, host);
-  for (const poi of v.W.pois) add('af_heart', poi.title + '. ' + poi.text);
+  for (const poi of v.W.pois) {
+    add('af_heart', poi.title + '. ' + poi.text); if (poi.tryit) add('af_heart', poi.tryit[1]);
+    for (const [t, ref, who] of poi.say || []) { quotes.push([st.site + ', ' + poi.title, t, ref]); add(who ? who[1] : 'am_michael', t, 0.88); }
+  }
   for (const n of v.W.npcs) { if (n.animal || !n.name) continue; if (n.q) n.lines.forEach((t, i) => quotes.push([st.site + ', ' + n.name, t, n.refs[i]])); const vo = npcVoice(n); for (const l of (n.lines || ['Shalom!'])) add(vo.kv, l, n.him ? 0.88 : 0); }
 }
+for (const sc of SCENES) for (const sh of sc.shots) for (const [who, t, ref] of sh.say) { quotes.push(['scene: ' + sc.title, t, ref]); add(WHO[who].kv, t, who === 'jesus' ? 0.88 : 0.96); }
 const arr = [...out.values()];
 fs.writeFileSync(here('towns.json'), JSON.stringify(arr));
 fs.writeFileSync(here('quotes.json'), JSON.stringify(quotes)); // for check-words.mjs

@@ -76,6 +76,8 @@ vite.config.js    settings for Vite
 - **Text, places, periods or artifacts:** `src/content.js`. Every stop has a `scene` that names which town style it opens.
 - **Artifact photos:** saved in `public/photos/`, with a `photo` entry on the artifact in `src/content.js`. Use only photos whose license allows it, always fill in the photographer, license and link, and say if the photo shows a replica. Artifacts without a photo show just the drawing.
 - **A town:** `src/scene.js`. Look for `STYLES.jerusalem`, `STYLES.galilee` and so on. Each style builds its buildings, people and points of interest.
+- **Jerusalem's temple life:** `src/temple.js`. **The cross and garden tomb:** `src/calvary.js`. **The short scenes:** `src/cutscenes.js`.
+- **The Places menu and the markers you can click:** `src/explore.js`.
 - **Walking speed:** the Walk, Run and Ride a colt buttons (or keys 1, 2, 3) are `setPace` in `src/scene.js`.
 - **The look (textures, lighting, sky):** `src/gfx.js`.
 - **Music:** `src/audio.js`.
@@ -119,7 +121,7 @@ If you change any narrated text, tour text or a person's line, that line needs r
 1. Install the tools: `pip install kokoro-onnx soundfile` and `npm install`. You also need `ffmpeg`.
 2. Download `kokoro-v1.0.onnx` and `voices-v1.0.bin` from the kokoro-onnx releases into a `models/` folder.
 3. List the lines: `node tools/stops.mjs` and `node --import ./tools/three-addons.mjs tools/towns.mjs`.
-4. Record them: `python3 tools/render.py tools/stops.json`, then the same with `tools/towns.json`. Only missing clips are recorded.
+4. Record them: `python3 tools/render.py tools/stops.json`, then the same with `tools/towns.json`. Only missing clips are recorded. People get a light Middle Eastern accent; run it with `ACCENT=2` for a stronger one or `ACCENT=0` for none.
 
 The words of Jesus and the people around him (`src/jesus.js`) are quoted from the Christian Standard Bible and never reworded; `tools/check-words.mjs` compares them with the Bible text. It also checks every quotation by a Bible person in the other towns. The publisher allows up to 1,000 verses to be quoted with the credit line shown under "Why it looks this way". The Pharisees and Sadducees in the Temple courts are the exception: their lines are written for this page from what the New Testament and Josephus say they taught, and each line shows its source.
 5. Rebuild the clip list: `python3 -c "import os,json; json.dump(sorted(f[:-4] for f in os.listdir('public/audio') if f.endswith('.mp3')), open('public/audio/index.json','w'))"`

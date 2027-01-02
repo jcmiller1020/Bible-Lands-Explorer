@@ -252,6 +252,7 @@ export function movePerson(u, ph, act) {
   if (u.pose === 'pray' && act === 'tend') { const b = Math.sin(ph) * 0.12; arm('R', -0.95 + b, -0.45, 0.05); arm('L', -0.9 - b, -0.5, 0.05); u.head.rotation.x = 0.5; u.head.rotation.y = 0; return; } // kneeling and busy with both hands
   if (u.pose === 'pray') u.near.rotation.x = act === 'peer' ? 0.34 : 0;
   if (u.pose === 'pray' && act === 'peer') { const b = Math.sin(ph * 0.5); arm('R', -1.25, -0.25, 0.2); arm('L', -0.7, -0.5, 0.15); u.head.rotation.x = -0.22; u.head.rotation.y = b * 0.2; return; } // crouching to look into a low place
+  if (act === 'cheer') { const b = Math.sin(ph * 2.2) * 0.25; legs(0, 0); arm('R', -2.5 + b, -0.35, 0.15); arm('L', -0.35, -0.5, 0.1); u.head.rotation.x = -0.08; u.head.rotation.y = b * 0.3; return; } // waving a branch
   if (act === 'perch') { const b = Math.sin(ph * 0.5) * 0.02; for (const [L, k] of [[u.lL, -1], [u.lR, 1]]) { L.position.set(k * 0.1, 0.5, 0.4); L.rotation.x = 0.05; } arm('R', -0.62 + b, -0.72, 0.06); arm('L', -0.62 - b, -0.72, 0.06); u.head.rotation.x = 0.08; u.head.rotation.y = b; return; } // on a bench, feet down
   if (u.pose === 'pray' && act === 'weep') { const b = Math.sin(ph * 1.6) * 0.03; arm('R', -1.05 + b, -2.0, -0.12); arm('L', -1.05 - b, -2.0, -0.12); u.head.rotation.x = 0.4 + b; u.head.rotation.y = 0; return; }
   if (u.pose === 'pray') { const b = Math.sin(ph * 0.5) * 0.03; arm('R', -0.7 + b, -1.55, 0.12); arm('L', -0.7 - b * 0.6, -1.55, 0.12); u.head.rotation.x = -0.24 + Math.sin(ph * 0.3) * 0.05; u.head.rotation.y = 0; return; }

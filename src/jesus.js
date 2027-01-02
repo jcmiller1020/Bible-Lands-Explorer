@@ -2,7 +2,9 @@
 // Every word spoken here is taken from the Gospels in the Christian Standard Bible, used within its
 // publisher's limit for quoting (1,000 verses, with the credit in src/sources.js). Never paraphrase or add words.
 // tools/check-words.mjs compares each line with the Bible text. Changing a line means recording it again (see README).
+import * as THREE from 'three';
 import { rng } from './people.js';
+import { bigTree } from './kit.js';
 
 const J = 'am_michael';   // the recorded voice used for Jesus everywhere
 export const HIM = { robe: '#d8cdb6', cloak: '#b7a688', belt: '#6b5138', skin: '#a06f49', hairColor: '#33241a', eyes: '#3a2415', head: 'bare', beard: true, beardLength: 0.02, young: true, tassels: 0.06, hem: 0.3, girth: 1, scale: 1 };
@@ -142,6 +144,45 @@ export const PLACES = {
 };
 
 // Houses and trees are scattered differently in each town, so slide the whole group to the nearest spot with nothing in the way.
+// The other stops of his life. The exact spot is not known at any of them, so each stands on open ground in or by the town.
+const MARTHA = { female: true, robe: '#8f6a34', headColor: '#e2d7bd', skin: '#a9774f', carry: 'basket' }, MARYB = { female: true, robe: '#5f7a4f', headColor: '#cbbfa8', skin: '#a9774f', young: true }, PHILIP = man('#9d8e75', '#5f6f7d', { skin: '#a9774f', beardLength: 0.02 });
+Object.assign(PLACES, {
+  bethanyjd: { at: [12, 30], face: 0.6, from: [14.8, 35], note: 'Jesus came from Galilee to be baptized by John (Matt 3:13). John’s place on the Jordan is usually looked for on the east bank, near Jericho.',
+    words: [['Allow it for now, because this is the way for us to fulfill all righteousness.', 'Matt 3:15']],
+    with: [{ name: 'John the Baptist', at: [15.4, 31], look: { robe: '#7a5c3c', belt: '#3a2416', head: 'bare', hairColor: '#2c1e14', beardLength: 0.08, skin: '#8c5e3c', barefoot: true }, words: [['I need to be baptized by you, and yet you come to me?', 'Matt 3:14'], ['Look, the Lamb of God, who takes away the sin of the world!', 'John 1:29']] }], crowd: [[9, 35], [10.6, 36.4], [17.8, 35.2], [19, 33]] },
+  cana: { at: [17, 72], face: 0.3, from: [18.4, 77], note: 'Jesus, his mother and his disciples were guests at a wedding in Cana (John 2:1-11).',
+    words: [['What has this concern of yours to do with me, woman? My hour has not yet come.', 'John 2:4'], ['Fill the jars with water', 'John 2:7'], ['Now draw some out and take it to the headwaiter.', 'John 2:8']],
+    with: [{ name: 'Mary, his mother', at: [14.4, 73.4], look: { female: true, robe: '#5b7a96', headColor: '#e2d7bd', skin: '#a9774f' }, words: [['They don’t have any wine.', 'John 2:3'], ['Do whatever he tells you', 'John 2:5']] }, { name: 'The headwaiter', at: [20.6, 73.2], look: { robe: '#8e3b2e', cloak: '#d2a24a', head: 'turban', girth: 1.12 }, words: [['Everyone sets out the fine wine first, then, after people are drunk, the inferior. But you have kept the fine wine until now.', 'John 2:10']] }], crowd: [[13, 76.4], [22, 76], [23.4, 74.4], [12, 74.6]], jars: [16, 69.4] },
+  bethsaida: { at: [14, 39], face: Math.PI, from: [15.5, 33.2], note: 'Philip, Andrew and Peter came from Bethsaida (John 1:44). Its site is debated: et-Tell or el-Araj.',
+    words: [['Do you see anything?', 'Mark 8:23, to a blind man he led out of this village'], ['Woe to you, Chorazin! Woe to you, Bethsaida! For if the miracles that were done in you had been done in Tyre and Sidon, they would have repented in sackcloth and ashes long ago.', 'Matt 11:21']],
+    with: [{ name: 'The blind man', at: [12.2, 37.4], look: man('#9d8e75', null, { hairColor: '#2c1e14' }), words: [['I see people—they look like trees walking.', 'Mark 8:24, before Jesus touched his eyes again and he saw everything clearly']] }, { name: 'Philip', at: [17.2, 37.6], look: PHILIP, words: [['Lord, show us the Father, and that’s enough for us.', 'John 14:8, said later in Jerusalem']] }], crowd: [[10.6, 34], [19, 34.4]] },
+  caesareaph: { at: [14, 60], face: 0, from: [15.6, 65], note: 'Jesus asked this on the road among the villages near Caesarea Philippi (Mark 8:27), a city with temples to Caesar and to the god Pan.',
+    words: [['Who do people say that the Son of Man is?', 'Matt 16:13'], ['But you, who do you say that I am?', 'Matt 16:15'], ['Blessed are you, Simon son of Jonah, because flesh and blood did not reveal this to you, but my Father in heaven. And I also say to you that you are Peter, and on this rock I will build my church, and the gates of Hades will not overpower it.', 'Matt 16:17-18']],
+    with: [{ name: 'Simon Peter', at: [17, 61.4], look: PETER, words: [['You are the Messiah, the Son of the living God.', 'Matt 16:16']] }, { name: 'The disciples', at: [10.8, 61.6], look: ANDREW, words: [['Some say John the Baptist; others, Elijah; still others, Jeremiah or one of the prophets.', 'Matt 16:14']] }], crowd: [[9.6, 63.6], [18.6, 63.8], [20, 61.6]] },
+  jerichont: { at: [14, 60], face: 0, from: [15.6, 65], tree: [18.4, 57], note: 'Jesus passed through Jericho on his last journey to Jerusalem (Luke 18:35-19:10).',
+    words: [['Zacchaeus, hurry and come down because today it is necessary for me to stay at your house.', 'Luke 19:5'], ['Today salvation has come to this house, because he too is a son of Abraham. For the Son of Man has come to seek and to save the lost.', 'Luke 19:9-10'], ['What do you want me to do for you?', 'Luke 18:41'], ['Receive your sight. Your faith has saved you.', 'Luke 18:42']],
+    with: [{ name: 'Zacchaeus', at: [17, 61], look: { robe: '#7a3f6d', cloak: '#d2a24a', head: 'turban', scale: 0.91, beardLength: 0.03 }, words: [['Look, I’ll give half of my possessions to the poor, Lord. And if I have extorted anything from anyone, I’ll pay back four times as much.', 'Luke 19:8']] }, { name: 'The blind man', at: [10.8, 62], sit: true, look: man('#9d8e75', null), words: [['Jesus, Son of David, have mercy on me!', 'Luke 18:38'], ['Lord, I want to see.', 'Luke 18:41']] }], crowd: [[9.6, 64.6], [19.4, 64], [20.6, 62.4], [12.4, 66]] },
+  bethany: { at: [17, 72], face: 0.3, from: [18.4, 77], note: 'Martha, Mary and their brother Lazarus lived here, and Jesus often stayed with them (John 11:1-44; Luke 10:38-42).',
+    words: [['I am the resurrection and the life. The one who believes in me, even if he dies, will live. Everyone who lives and believes in me will never die. Do you believe this?', 'John 11:25-26'], ['Martha, Martha, you are worried and upset about many things, but one thing is necessary. Mary has made the right choice, and it will not be taken away from her.', 'Luke 10:41-42'], ['Father, I thank you that you heard me. I know that you always hear me, but because of the crowd standing here I said this, so that they may believe you sent me.', 'John 11:41-42'], ['Lazarus, come out!', 'John 11:43']],
+    with: [{ name: 'Martha', at: [14.2, 73.6], look: MARTHA, words: [['Lord, don’t you care that my sister has left me to serve alone? So tell her to give me a hand.', 'Luke 10:40'], ['Yes, Lord, I believe you are the Messiah, the Son of God, who comes into the world.', 'John 11:27']] }, { name: 'Mary of Bethany', at: [18.8, 73.8], sit: true, look: MARYB, words: [['Lord, if you had been here, my brother wouldn’t have died!', 'John 11:32']] }], crowd: [[12.6, 76.6], [22, 76], [23, 73.6]] },
+  emmaus: { at: [17, 72], face: 0.3, from: [18.4, 77], note: 'On the day he rose, Jesus walked with two disciples to Emmaus, and they did not recognize him until he broke the bread (Luke 24:13-35). Which village was Emmaus is debated.',
+    words: [['What is this dispute that you’re having with each other as you are walking?', 'Luke 24:17'], ['How foolish you are, and how slow to believe all that the prophets have spoken! Wasn’t it necessary for the Messiah to suffer these things and enter into his glory?', 'Luke 24:25-26']],
+    with: [{ name: 'Cleopas', at: [14.4, 73.6], look: man('#8f7d63', '#4f5f4a', { carry: 'staff', hairColor: '#6b625a' }), words: [['Are you the only visitor in Jerusalem who doesn’t know the things that happened there in these days?', 'Luke 24:18'], ['Stay with us, because it’s almost evening, and now the day is almost over.', 'Luke 24:29, both of them together']] }, { name: 'The other disciple', at: [20.2, 73.8], look: man('#cbbfa8', null, { head: 'scarf' }), words: [['Weren’t our hearts burning within us while he was talking with us on the road and explaining the Scriptures to us?', 'Luke 24:32, said by both']] }], crowd: [] },
+});
+// More that he said at places already built: title of the place -> what he said there
+const MOMENTS = { capernaum: {
+  'The synagogue': [['Be silent, and come out of him!', 'Mark 1:25, to an unclean spirit in this synagogue'], ['I am the bread of life. No one who comes to me will ever be hungry, and no one who believes in me will ever be thirsty again.', 'John 6:35']],
+  "Peter's house": [['Son, your sins are forgiven.', 'Mark 2:5, to a man let down through the roof'], ['I tell you: get up, take your mat, and go home.', 'Mark 2:11']],
+  'The harbor': [['Put out into deep water and let down your nets for a catch.', 'Luke 5:4'], ['Don’t be afraid. From now on you will be catching people.', 'Luke 5:10']],
+  'The toll booth': [['Follow me', 'Mark 2:14, to Levi at the tax office'], ['It is not those who are well who need a doctor, but those who are sick. I didn’t come to call the righteous, but sinners.', 'Mark 2:17']],
+} };
+// the great stone jars of Cana, turned from one block of chalk
+const stoneJar = (W, x, z) => { const g = new THREE.LatheGeometry([[0, 0], [0.2, 0], [0.22, 0.08], [0.16, 0.14], [0.27, 0.3], [0.31, 0.62], [0.29, 0.78], [0.33, 0.8], [0.33, 0.86], [0.26, 0.86], [0.25, 0.6], [0, 0.6]].map(p => new THREE.Vector2(...p)), 24); W.add(g, W.mat('#d3c9ae', { kind: 'plaster', side: THREE.DoubleSide }), x, W.gy(x, z), z); W.colliders.push({ x, z, r: 0.35 }); };
+function addMoments(W, site) {
+  for (const q of W.pois) { const say = q.say || (MOMENTS[site] || {})[q.title]; if (!say) continue; q.say = say; if (q.him) continue;
+    for (const d of [3, 4.5, 6, 8]) { for (let i = 0; i < 12 && !q.him; i++) { const a = i / 12 * 6.283, x = q.x + Math.cos(a) * d, z = q.z + Math.sin(a) * d, s = { x, z }; W.collide(s, 0.8, W.heightAt(x, z, 200)); if (Math.hypot(s.x - x, s.z - z) < 0.05 && W.gy(x, z) > (W.waterY ?? -1e9) + 0.3) q.him = [x, z]; } if (q.him) break; } }
+}
+
 function clearSpot(W, p) {
   if (!p || p.fixed) return p || null;
   const all = [p.at, p.from, ...p.with.map(d => d.at), ...p.crowd];
@@ -149,7 +190,7 @@ function clearSpot(W, p) {
   const tries = []; for (let dx = -40; dx <= 40; dx += 2) for (let dz = -30; dz <= 0; dz += 2) tries.push([dx, dz, Math.abs(dx) + 2 * Math.abs(dz)]);
   tries.sort((a, b) => a[2] - b[2]);
   const t = tries.find(([dx, dz]) => !all.some(([x, z]) => hit(x + dx, z + dz))) || [0, 0], mv = ([x, z]) => [x + t[0], z + t[1]];
-  return { ...p, at: mv(p.at), from: mv(p.from), well: p.well && mv(p.well), with: p.with.map(d => ({ ...d, at: mv(d.at) })), crowd: p.crowd.map(mv) };
+  return { ...p, at: mv(p.at), from: mv(p.from), well: p.well && mv(p.well), tree: p.tree && mv(p.tree), jars: p.jars && mv(p.jars), with: p.with.map(d => ({ ...d, at: mv(d.at) })), crowd: p.crowd.map(mv) };
 }
 
 export function addJesus(W, site) {
@@ -158,6 +199,9 @@ export function addJesus(W, site) {
   const put = (x, z, s) => { const n = W.npc(x, z, { y: p.y, ...s }); n.phase = r() * 10; if (s.raise) n.mesh.position.y += s.raise; return n; };
   const spoken = w => ({ lines: w.map(a => a[0]), refs: w.map(a => a[1]) });
   if (p.well) W.well(...p.well);
+  if (p.tree) bigTree(W, ...p.tree, 1.25, '#5f7f46'); // a sycamore fig to climb
+  if (p.jars) for (let i = 0; i < 6; i++) stoneJar(W, p.jars[0] - 2 + i * 0.95, p.jars[1] + (i % 2) * 0.3);
+  addMoments(W, site);
   W.jesus = { from: p.from, view: p.view, y: p.y, npc: put(jx, jz, { name: 'Jesus', him: true, kv: J, raise: p.raise, flow: p.flow, behavior: p.pose || (p.sit ? 'sit' : 'teach'), face: p.face, look: { ...HIM, carry: p.carry, pose: p.pose }, note: p.note, ...spoken(p.words) }) };
   const toHim = (x, z) => Math.atan2(jx - x, jz - z);
   for (const d of p.with) put(d.at[0], d.at[1], { name: d.name, gospel: true, raise: d.raise, behavior: d.pose || (d.sit ? 'sit' : 'stand'), face: d.face ?? toHim(...d.at), look: { ...d.look, pose: d.pose }, ...spoken(d.words) });

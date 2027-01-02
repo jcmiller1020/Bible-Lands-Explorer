@@ -8,11 +8,14 @@ const { PLACES } = await import('../src/jesus.js');
 const V = JSON.parse(fs.readFileSync(process.argv[2], 'utf8')); let bad = 0, n = 0;
 const flat = s => s.replace(/[“”]/g, '').replace(/\s+/g, ' ').trim();
 const Q = JSON.parse(fs.readFileSync(new URL('./quotes.json', import.meta.url), 'utf8')), SHORT = { Judges: 'Judg', '1 Samuel': '1 Sam', '2 Samuel': '2 Sam', '1 Kings': '1 Kgs', Psalm: 'Ps', Romans: 'Rom', '1 Corinthians': '1 Cor', Ephesians: 'Eph', Philippians: 'Phil' };
+// only what is said aloud, leaving out tags such as 'Jesus told him'
+const speech = s => flat(s.replace(/,”([^“”]*)\.\s*“/g, '. ').replace(/”([^“”]*)“/g, ' ').replace(/^[^“”]*“/, '').replace(/”[^“”]*$/, '')).replace(/— /g, '—').toLowerCase();
 const all = [...Object.entries(PLACES).flatMap(([site, p]) => [...[p, ...p.with].flatMap(x => x.words), ...(p.also || []).filter(a => a.refs).flatMap(a => a.lines.map((l, i) => [l, a.refs[i]]))].map(w => [site, ...w])), ...Q];
 for (const [site, t, ref] of all) {
   n++; const m = ref.match(/^(.+?) (\d+):(\d+)(?:-(\d+))?/), b = SHORT[m[1]] || m[1], list = [];
   for (let i = +m[3]; i <= +(m[4] || m[3]); i++) list.push(V[`${b} ${m[2]}:${i}`] || '?');
   const text = flat(list.join(' ')).toLowerCase().replace(/, (?:he replied|achish said to his servants|they said)([.,])/g, (_, c) => c === '.' ? '.' : ''); // leave out who is speaking
-  if (!text.includes(flat(t).toLowerCase().replace(/[.,;!?—]+$/, ''))) { bad++; console.log('DIFFERENT', site, ref, '\n  ours :', t, '\n  Bible:', text); }
+  const ours = flat(t).toLowerCase().replace(/[.,;!?—]+$/, '');
+  if (!text.includes(ours) && !speech(list.join(' ')).includes(ours)) { bad++; console.log('DIFFERENT', site, ref, '\n  ours :', t, '\n  Bible:', text); }
 }
 console.log(n, 'lines checked,', bad, 'different'); process.exit(bad ? 1 : 0);

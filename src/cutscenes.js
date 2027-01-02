@@ -219,7 +219,7 @@ export class Film {
     for (const [n, a, c, o] of [['joseph', -0.52, 1.25, 0], ['nicodemus', 0.52, 1.25, 1], ['servant', -0.52, -1.25, 2], ['servant2', 0.52, -1.25, 3]]) { const px = x + a * k + c * s, pz = z - a * s + c * k; this.put(n, px, pz, r); this.v.animFig(this.figs[n], this.t * 4.9 + o * 1.7, 'bear'); }
   }
   cloths() { this.prop('cloths', BX + 0.35, BZ, -Math.PI / 2, T.benchY + 0.075); this.prop('folded', BX - 1.05, BZ + 0.02, 0.15, T.benchY + 0.1); }
-  angels(turn = 0) { this.cloths(); for (const [n, x, a] of [['angel1', -36.35, 0.55], ['angel2', -34.35, -0.35]]) { const m = this.put(n, x, BZ + 0.3, turn ? mix(a, toward(x, BZ + 0.3, -32.2, -16), 0.75) : a, T.benchY - 0.43); this.act(n, 'perch', 0.6); } }
+  angels(turn = 0) { this.cloths(); for (const [n, x, a] of [['angel1', -36.35, 0.55], ['angel2', -34.35, -0.35]]) { const m = this.put(n, x, BZ + 0.3, turn ? mix(a, toward(x, BZ + 0.3, -32.2, -16), 0.75) : a, T.benchY - 0.43); this.act(n, 'perch', 0.6); if (!m.userData.lap) { const g = surface(30, 14, (u, t) => { const a = u * Math.PI * 2, k = Math.min(1, t / 0.3), d = Math.max(0, (t - 0.3) / 0.7), w = 1 + 0.05 * Math.sin(a * 7) * d; return [Math.sin(a) * (0.2 + d * 0.03) * w, 0.52 + Math.cos(a) * 0.1 * (1 - d) - d * 0.45, 0.02 + k * 0.38 + (d ? 0.04 + Math.cos(a) * 0.17 * Math.min(1, d * 7) : 0), 1]; }, '#fffdf6', true); m.userData.lap = new THREE.Mesh(g, this.v.W.clothMat); m.add(m.userData.lap); } } }
   // ----- running it -----
   light(A, B = A, k = 0) {
     const a = LIGHT[A], b = LIGHT[B], W = this.W, u = W.skyMesh.material.uniforms, C = (o, p, q) => o.set(p).lerp(new THREE.Color(q), k), d = new THREE.Vector3(...a.sun).lerp(new THREE.Vector3(...b.sun), k).normalize(), n = key => mix(a[key], b[key], k);

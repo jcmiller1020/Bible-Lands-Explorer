@@ -8,7 +8,7 @@ let PINS = true; try { PINS = localStorage.getItem('ble-pins') !== 'off'; } catc
 
 export class Explore {
   constructor(v) {
-    this.v = v; const W = v.W, K = W.calvary; this.scenes = K ? SCENES.map(s => ({ ...s, x: s.at[0] + K.ox, z: s.at[1] + K.oz })) : [];
+    this.v = v; const W = v.W, K = W.calvary; this.scenes = K && W.jesus ? SCENES.map(s => ({ ...s, x: s.at[0] + K.ox, z: s.at[1] + K.oz })) : [];
     this.pins = []; this.tick = 0; this.box = v.$('scPins'); this.menu = v.$('scMenu'); this.btn = v.$('scPlaces');
     if (!this.box || !this.box.append || typeof document === 'undefined' || !document.createElement) { this.off = true; return; }
     for (const s of this.scenes) this.pin('play', s, s.x, W.gy(s.x, s.z) + 2.7, s.z, s.title);
@@ -59,7 +59,7 @@ export class Explore {
     const T = v.$('scCardT'), P = v.$('scCardP'), R = v.$('scCardR');
     if (d === 'try') { P.textContent = o.tryit[1]; R.textContent = o.tryit[2] || ''; if (o.tryit[3]) o.tryit[3](W, v); if (v.opt.speak) v.opt.speak(o.tryit[1]); v.$('scCard').scrollTop = 0; return; }
     const i = o.said = ((o.said ?? -1) + 1) % o.say.length, [text, ref, who] = o.say[i], j = W.jesus;
-    if (!who && j && o.him && v.mode === 'walk') { this.bring(o); v.near = j.npc; j.npc.heard = true; j.npc.said = i - 1; v.talk(); this.more(null); return; } // he comes and stands here
+    if (!who && j && o.him && !o.still && v.mode === 'walk') { this.bring(o); v.near = j.npc; j.npc.heard = true; j.npc.said = i - 1; v.talk(); this.more(null); return; } // he comes and stands here
     T.textContent = who ? who[0] : 'Jesus'; P.textContent = '“' + text + '”'; R.textContent = ref + ' (CSB).'; v.$('scCard').scrollTop = 0; const b = v.$('scMore').querySelector('[data-do=say]'); if (b && o.say.length > 1) b.innerHTML = ICON.him + ' Hear more'; if (v.opt.speak) v.opt.speak(text, { kv: who ? who[1] : 'am_michael', voice: 'rounded', rate: 0.9 });
   }
   bring(o) {

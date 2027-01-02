@@ -12,6 +12,7 @@ import { buildEphesus, buildCorinth, buildAthens, buildRome } from './paul.js';
 import { buildMemphis, buildGoshen, buildRameses, buildPithom } from './egypt.js';
 import { buildGarden } from './garden.js';
 import { buildGolgotha, cross } from './golgotha.js';
+import { buildTemple, kidron, kept } from './temple.js';
 import { Explore } from './explore.js';
 import { Film, sceneById } from './cutscenes.js';
 import { CROSSES, rise, near, makeGroundAround, buildCalvary } from './calvary.js';
@@ -624,10 +625,11 @@ STYLES.galilee = (W, o) => {
   W.box(19.4, 0.5, 25.2, PAL.roofMud, 8, sy + 8.1, -46, 0);
   W.box(3.2, 3.4, 0.2, PAL.dark, 8, sy + 0.7, -46 + 12.25, 0);
   W.box(1.4, 2.6, 0.2, PAL.dark, 3, sy + 0.7, -46 + 12.25, 0); W.box(1.4, 2.6, 0.2, PAL.dark, 13, sy + 0.7, -46 + 12.25, 0);
-  W.poi(8, -32, 'The synagogue', 'Under the white limestone synagogue visitors see today (4th–5th century) lies a black basalt floor and walls of an earlier building, probably the synagogue where Jesus taught. Luke says a Roman centurion built a synagogue here.', 'Mark 1:21-28; Luke 7:1-5');
+  if (W.opt.name && W.opt.name !== 'Capernaum') W.poi(8, -32, 'The synagogue', 'Jesus taught in the synagogues all over Galilee. First-century synagogues were plain halls with stone benches round the walls, where the Scriptures were read on the Sabbath. One dug at Magdala, with a carved stone in the middle, stood in his lifetime.', 'Matt 4:23; Luke 4:16-21'); else W.poi(8, -32, 'The synagogue', 'Under the white limestone synagogue visitors see today (4th–5th century) lies a black basalt floor and walls of an earlier building, probably the synagogue where Jesus taught. Luke says a Roman centurion built a synagogue here.', 'Mark 1:21-28; Luke 7:1-5');
   // Peter's house: an insula with a large room later venerated
   W.courtyardHouse(8, -18, 14, walls, roof, 0, {});
-  W.poi(8, -9, "Peter's house", "Excavators found a house whose largest room was plastered and covered with Christian graffiti by the 2nd–4th centuries, and later enclosed by an octagonal church. Many scholars think it was Simon Peter's home.", 'Mark 1:29-34; Mark 2:1-4');
+  const cap = !W.opt.name || W.opt.name === 'Capernaum'; // the other lake towns share these buildings, but not their stories
+  if (cap) W.poi(8, -9, "Peter's house", "Excavators found a house whose largest room was plastered and covered with Christian graffiti by the 2nd–4th centuries, and later enclosed by an octagonal church. Many scholars think it was Simon Peter's home.", 'Mark 1:29-34; Mark 2:1-4');
   // harbor, boats, nets
   W.box(4, 1.4, 34, '#4a4744', 45, -1.2, shore + 14, 0, false);
   W.surfaces.push({ x: 45, z: shore + 14, hw: 2, hd: 17, y: 0.2 });
@@ -637,7 +639,7 @@ STYLES.galilee = (W, o) => {
   W.poi(45, shore + 2, 'The harbor', 'A stone pier and breakwaters sheltered fishing boats. The Galilee Boat, found near Magdala in 1986, is about 27 feet long, the kind of boat the disciples fished from.', 'Luke 5:1-11');
   // road and customs booth to the east (toward Philip's territory)
   W.stall(118, -20, Math.PI / 2, '#6b4a2f');
-  W.poi(114, -20, 'The toll booth', 'Capernaum sat on a road near the border of Herod Antipas\'s Galilee and Philip\'s territory across the Jordan. Goods passing through paid toll here, which is where Jesus called Levi.', 'Mark 2:13-17');
+  if (cap) W.poi(114, -20, 'The toll booth', 'Capernaum sat on a road near the border of Herod Antipas\'s Galilee and Philip\'s territory across the Jordan. Goods passing through paid toll here, which is where Jesus called Levi.', 'Mark 2:13-17');
   // trees
   for (let i = 0; i < 30; i++) { const x = W.rand(-160, 160), z = W.rand(-260, -130); W.tree('olive', x, z); }
   for (let i = 0; i < 12; i++) { const x = W.rand(-110, 110), z = W.rand(shore - 12, shore - 3); if (Math.abs(x - 45) > 6) W.tree('palm', x, z); }
@@ -672,18 +674,20 @@ STYLES.jerusalem = (W, o) => {
   W.groundFn = (x, z) => {
     let h = 0;
     if (z > S) h -= (z - S) * 0.06;                            // Ophel slopes down to the south
-    if (x > Ex) h -= (x - Ex) * 0.16;                          // Kidron valley to the east
+    h += kidron(x);                                            // the Kidron valley, then the Mount of Olives
     if (x < Wx - 60) h += Math.min(28, (Wx - 60 - x) * 0.12);  // upper city rises to the west
     if (z < N) h += Math.min(14, (N - z) * 0.08);
     h += (fbm(x * 0.02, z * 0.02) - 0.5) * 2;
     const px = Math.abs(x + 30), pz = Math.abs(z - 600);
+    { const bx = Math.abs(x - 60), bz = Math.abs(z + 650), k = Math.max(0, Math.min(1, (80 - bx) / 12, (72 - bz) / 12)); if (k > 0) { h += (13 - h) * k; if (bx < 50 && bz > 4 && bz < 46) h -= Math.min(3.2, Math.min(50 - bx, bz - 4, 46 - bz) * 0.8); } } // the two pools of Bethesda
     if (px < 36 && pz < 28) { const e = Math.min(36 - px, 28 - pz); h -= Math.min(2.6, e * 0.2); }
     const k = near(x - GX, z - GZ); if (k > 0) h += (GY + rise(x - GX, z - GZ) - h) * k; // the quarry with the cross and the tomb
     return h;
   };
   W.sky('#86b5d8', '#efe9dc', '#e6e1d4', 250, 2200);
   W.lights('#fff0d0', '#d4e4f0', '#b09878', 0.5, 0.95);
-  makeGroundAround(W, GX, GZ, () => W.makeGround(W.groundColors('#b8a888', '#c9b899', '#9d9272'), 1600, 220));
+  { const base = W.groundColors('#b8a888', '#c9b899', '#9d9272'), g = C('#868c58'), g2 = C('#a39a66'), wild = (x, z, y, c) => { base(x, z, y, c); const e = Math.max(0, Math.min(1, (x - 165) / 70)), n = z < -335 ? Math.min(1, (-335 - z) / 60) * 0.7 : 0, k = Math.max(e, x < 140 ? n : 0); if (k) c.lerp(fbm(x * 0.03 + 9, z * 0.03) > 0.5 ? g : g2, k * (0.45 + 0.4 * fbm(x * 0.06, z * 0.06 + 4))); }; // greener slopes outside the walls in spring
+    makeGroundAround(W, GX, GZ, () => W.makeGround(wild, 1600, 220)); }
   W.horizon('#a99f83', 1400, 3000, 40, 160);
   // Mount of Olives
   { const g = new THREE.SphereGeometry(1, 20, 10); g.scale(260, 110, 520); g.translate(930, -25, -200); W.add(g, '#8e8e66'); }
@@ -715,7 +719,6 @@ STYLES.jerusalem = (W, o) => {
   W.gable(Ex - Wx, 11.4, 3.2, PAL.roofTile, 0, TOP + colH + 10.5, (stoaZ0 + stoaZ1) / 2);
   for (const dz of [-8.2, 8.2]) W.box(Ex - Wx, 0.5, 11.5, PAL.roofTile, 0, TOP + colH + 1.9, (stoaZ0 + stoaZ1) / 2 + dz);
   W.box(Ex - Wx, colH + 2, 1.2, ash, 0, TOP, -1.4, 0, true);
-  W.poi(-60, -20, 'The Royal Stoa', 'A basilica of 162 columns in four rows along the south side of the Temple Mount (Josephus). Money-changers and sellers of animals probably worked here, where Jesus overturned their tables.', 'Mark 11:15-17; John 2:13-16');
   // the "pinnacle": the high southeast corner over the Kidron valley
   W.box(14, 28, 14, ash, Ex - 7, TOP, S - 7.5, 0, true); W.box(15, 0.8, 15, '#d8cdb4', Ex - 7, TOP + 28, S - 7.5);
   W.poi(Ex - 16, -12, 'The pinnacle of the Temple', 'The southeast corner of the Temple Mount rose high above the Kidron valley. Many think this is the "pinnacle" where the devil set Jesus during his temptation.', 'Matt 4:5-7; Luke 4:9');
@@ -762,7 +765,6 @@ STYLES.jerusalem = (W, o) => {
   // Nicanor Gate and the fifteen curved steps up into the Court of Israel
   W.stairs('x', 40, 32, icm, 18, Y1, Y2, 15, '#e7e0cf');
   for (const sd of [-1, 1]) W.box(0.35, 8, 3.2, PAL.gold, 29.1, Y2, icm + sd * 4.4, 0);
-  W.poi(48, icm + 10, 'The Court of the Women', 'Any Israelite, man or woman, could come this far. Thirteen trumpet-shaped chests for offerings stood here, where Jesus watched a poor widow give two small coins. From here fifteen curved steps climbed to the Nicanor Gate.', 'Mark 12:41-44; Luke 2:36-38');
   // court of the priests: a low rail, then the altar and the sanctuary
   W.box(1, 1.2, icd - 8, '#d8cdb4', 22, Y2, icm, 0, true);
   W.box(16, 7.5, 16, '#cfc6b2', 8, Y2, icm, 0, true);
@@ -835,18 +837,18 @@ STYLES.jerusalem = (W, o) => {
     for (let gx = -200; gx < 160; gx += cell) for (let gz = 84; gz < 560; gz += cell) {
       if (W.r() > dens) continue;
       const x = gx + W.rand(-1.5, 1.5), z = gz + W.rand(-1.5, 1.5);
-      if ((Math.abs(x) < 70 && z < 120) || Math.abs(x + 30) < 13 || (z > 540 && Math.abs(x + 30) < 60) || (Math.abs(x + 160) < 20 && z < 140)) continue;
+      if ((Math.abs(x) < 70 && z < 120) || Math.abs(x + 30) < 13 || (z > 540 && Math.abs(x + 30) < 60) || (Math.abs(x + 160) < 20 && z < 140) || kept(x, z)) continue;
       W.courtyardHouse(x, z, W.rand(9.5, 11.5), PAL.limestone, PAL.roofMud, W.pick([0, Math.PI / 2, Math.PI, -Math.PI / 2]), { parapet: W.r() < 0.5 });
     }
     for (let gx = -480; gx < -215; gx += 17) for (let gz = -290; gz < 260; gz += 17) {
       if (W.r() > dens + 0.1) continue;
       const x = gx + W.rand(-2, 2), z = gz + W.rand(-2, 2);
-      if ((Math.abs(x + 560) < 85 && z < 0) || (z < -260 && x > -420) || Math.abs(x + 250) < 10) continue;
+      if ((Math.abs(x + 560) < 85 && z < 0) || (z < -260 && x > -420) || Math.abs(x + 250) < 10 || kept(x, z)) continue;
       W.courtyardHouse(x, z, W.rand(13, 15.5), PAL.white, PAL.roofMud, W.pick([0, Math.PI / 2, Math.PI, -Math.PI / 2]), { h: 4.4, parapet: true });
       if (W.r() < 0.35) W.tree(W.pick(['cypress', 'olive', 'fig', 'palm']), x + W.rand(-3, 3), z + W.rand(-3, 3), 0.8);
     }
     // olive groves on the Mount of Olives and in the Kidron, gardens in the Hinnom valley
-    for (let i = 0; i < (HIGH ? 160 : 80); i++) W.tree('olive', W.rand(250, 650), W.rand(-560, 260), W.rand(0.8, 1.2));
+    for (let i = 0; i < (HIGH ? 300 : 170); i++) { const near = i % 3 === 0, x = near ? W.rand(284, 440) : W.rand(284, 690), z = near ? W.rand(-340, -40) : W.rand(-560, 260), s = W.rand(0.8, 1.2); if (Math.abs(z + 168) < 24 || (x < 324 && Math.abs(z + 245) < 40) || (x < 300 && Math.abs(z) < 46)) continue; W.tree('olive', x, z, s); }
     for (let i = 0; i < 40; i++) W.tree(W.pick(['olive', 'fig', 'cypress']), W.rand(-420, 160), W.rand(570, 680), W.rand(0.8, 1.1));
   }
   // people
@@ -855,9 +857,6 @@ STYLES.jerusalem = (W, o) => {
   P(-12, 33, { name: 'Teacher', behavior: 'talk', face: Math.PI, look: look(W, 'israelite', { head: 'turban', robe: '#efe8d6', cloak: '#3e5b7a', carry: 'scroll' }), lines: ['Sit. Tell me, which commandment is first of all?', 'Here on the steps we read and argue over the Law. Even the boys ask good questions.'], note: 'Mark 12:28; Luke 2:46: Jesus as a boy sitting among the teachers.' });
   for (let i = 0; i < 4; i++) P(-14 + i * 1.6, 30.5, { name: 'Student', behavior: 'sit', face: 0, look: look(W, 'israelite', { head: 'cap' }), lines: ['Our teacher can recite the whole of Deuteronomy.'], note: 'Acts 22:3: Paul was educated "at the feet of Gamaliel".' });
   P(-40, 46, { name: 'Woman at the pools', behavior: 'stand', look: look(W, 'israelite', { female: true }), lines: ['Everyone immerses before going up. The steps go down on one side and up on the other.'], note: 'Stepped pools by the Temple were used for ritual purity.' });
-  P(-60, -20, { name: 'Money-changer', behavior: 'stand', y: TOP, look: look(W, 'israelite', { robe: '#8e3b2e', cloak: '#d2a24a' }), lines: ['Tyrian shekels only for the Temple tax! I\'ll change your Roman coins, for a small fee.'], note: 'The half-shekel Temple tax was paid in Tyrian silver (Matt 17:24; Mark 11:15).' });
-  W.stall(-60, -24, 0, '#8e3b2e'); W.stall(-30, -24, 0, '#3e5b7a');
-  P(-30, -20, { name: 'Dove seller', behavior: 'stand', y: TOP, look: look(W, 'israelite', { female: false }), lines: ['Doves for purification! Two birds, the poor family\'s offering.'], note: 'Lev 12:8; Luke 2:22-24: Mary and Joseph offered two birds.' });
   for (let i = 0; i < 8; i++) P(W.rand(38, 78), W.rand(icz0 + 10, icz1 - 10), { name: 'Worshiper', behavior: 'wander', radius: 12, y: Y1, look: look(W, 'israelite', { female: W.r() < 0.5 }), lines: ['I put my offering in the trumpet chest. The Lord sees what is given in secret.', 'The Levites stand on the fifteen steps and sing the songs of ascents.', 'Anna the prophetess prayed here night and day, they say.'], note: 'Luke 2:36-38; Mark 12:41-44.' });
   for (let i = 0; i < 4; i++) P(W.rand(24, 29), W.rand(icz0 + 14, icz1 - 14), { name: 'Worshiper', behavior: 'stand', face: -Math.PI / 2, y: Y2, look: look(W, 'israelite', { female: false, cloak: '#e9e2cf' }), lines: ['From here we watch the priests at the altar and pray at the hour of incense.'], note: 'Luke 1:10: the whole multitude praying outside at the hour of incense.' });
   for (let i = 0; i < 12; i++) P(W.rand(-110, 110), W.rand(-440, -60), { name: 'Worshiper', behavior: 'wander', radius: 40, y: TOP, look: look(W, 'israelite', { female: W.r() < 0.35 }), lines: ['The Levites sing at the evening sacrifice. Stay and listen.', 'My son is bringing a lamb for the Passover.'], note: 'Luke 1:10: the people praying outside at the hour of incense.' });
@@ -877,7 +876,6 @@ STYLES.jerusalem = (W, o) => {
       W.box(t, 3, d - 2 * t, '#d9cdb0', SX - w / 2 + t / 2, top - 3, pz, 0); W.box(t, 3, d - 2 * t, '#d9cdb0', SX + w / 2 - t / 2, top - 3, pz, 0); }
     W.box(40, 0.3, 24, '#4f8694', SX, py - 3.0, pz, 0);
     W.colliders.push({ x: SX, z: pz, hw: 19, hd: 11, rot: 0 });
-    W.poi(SX, pz - 32, 'The Pool of Siloam', 'Found in 2004: a large pool of the Second Temple period with broad steps down each side, fed by the water of Hezekiah\'s tunnel. Here the man born blind washed and came back seeing.', 'John 9:1-11; Isa 8:6');
     W.npc(SX - 14, pz - 13, { name: 'Man washing', behavior: 'work', look: look(W, 'israelite', { head: 'bare' }), lines: ['Living water, straight from the spring. Pilgrims wash here before going up to the Temple.'], note: 'The pool lay at the start of the pilgrims\' road up to the Temple.' });
     W.npc(SX + 10, pz + 14, { name: 'Woman filling jars', behavior: 'work', look: look(W, 'israelite', { female: true, carry: 'jar' }), lines: ['On the last day of the Feast of Booths the priests come down here with a golden pitcher to draw water.'], note: 'The water ceremony of Sukkot; compare John 7:37-38.' });
     for (let i = 0; i < 4; i++) W.npc(SX + W.rand(-20, 20), pz - W.rand(40, 120), { name: 'Pilgrim', behavior: 'walk', path: [[SX - 2 + i, pz - 40], [SX - 2 + i, 70]], look: look(W, 'israelite', { female: i % 2 === 1 }), lines: ['"I was glad when they said to me, Let us go to the house of the LORD!"'], note: 'Ps 122:1.' });
@@ -890,7 +888,7 @@ STYLES.jerusalem = (W, o) => {
     for (const dz of [-80, 80]) { W.box(56, 14, 70, '#ece5d4', hx, hy + 3, hz + dz, 0, true); W.box(58, 0.6, 72, PAL.roofMud, hx, hy + 17, hz + dz, 0); }
     const pc = []; for (let i = 0; i < 10; i++) pc.push([hx - 40 + i * 9, hy + 3, hz - 30, true], [hx - 40 + i * 9, hy + 3, hz + 30, true]); W.columns(pc, 0.5, 7, PAL.marble);
     for (let i = 0; i < 10; i++) W.tree(i % 3 ? 'palm' : 'olive', hx + W.rand(-50, 50), hz + W.rand(-20, 20));
-    W.box(20, 3, 30, '#4f8694', hx + 40, hy + 3, hz, 0);
+    W.box(22, 0.4, 32, '#e3dccb', hx + 40, hy + 3, hz, 0); W.box(20, 0.06, 30, '#4f8694', hx + 40, hy + 3.4, hz, 0);
     for (const [tx, h] of [[-40, 46], [0, 38], [40, 32]]) W.box(18, h, 18, '#dccfae', hx + tx, hy - 1, hz - 160, 0, true);
     W.poi(hx + 75, hz + 40, "Herod's palace", "Herod's great palace on the western hill, with gardens, pools and banquet halls, guarded by three towers named Phasael, Hippicus and Mariamne. Many scholars think Pilate stayed here at the feasts and judged Jesus at this praetorium; others prefer the Antonia Fortress.", 'Mark 15:16; John 18:28; John 19:13');
     W.npc(hx + 72, hz + 32, { name: 'Roman guard', behavior: 'stand', face: Math.PI / 2, look: look(W, 'roman', { robe: '#b23a2a', head: 'helmet', carry: 'spear' }), lines: ['The governor comes up from Caesarea for the Jewish feasts. More soldiers, more trouble.'], note: 'Pilate normally lived at Caesarea and came to Jerusalem at festivals.' });
@@ -916,10 +914,10 @@ STYLES.jerusalem = (W, o) => {
     W.columns(cols, 0.5, 6.5, PAL.marble);
     for (const dz of [-25, 25]) { W.box(100, 0.3, 44, '#4f8694', bx, by - 2.2, bz + dz, 0); W.colliders.push({ x: bx, z: bz + dz, hw: 50, hd: 21, rot: 0 }); }
     for (const [x, z, w, d] of [[bx, bz - 50, 112, 7], [bx, bz + 50, 112, 7], [bx, bz, 112, 5], [bx - 54, bz, 7, 106], [bx + 54, bz, 7, 106]]) W.box(w, 0.6, d, PAL.roofMud, x, by + 7, z, 0);
-    W.poi(bx, bz + 60, 'The Pool of Bethesda', 'Excavations north of the Temple found two large pools with a dividing wall between them, fitting John\'s "five roofed colonnades". Here Jesus healed a man who had been ill for 38 years.', 'John 5:1-9');
     for (let i = 0; i < 5; i++) W.npc(bx - 44 + i * 18, bz + 53, { name: 'Sick man', behavior: 'sit', face: 0, look: look(W, 'israelite', { robe: '#9d8e75' }), lines: ['I have no one to put me into the pool when the water is stirred.'], note: 'John 5:7.' });
     W.npc(bx + 20, bz + 56, { name: 'Attendant', behavior: 'wander', radius: 10, look: look(W, 'israelite', { female: true }), lines: ['People come here every day hoping to be healed.'], note: 'John 5:3: a multitude of invalids lay in the colonnades.' });
   }
+  buildTemple(W, look, o);
   W.start = { x: 0, z: 30, yaw: Math.PI };
   W.center.set(0, 20, -200); W.overviewDist = 620;
 };
@@ -1367,7 +1365,7 @@ class Viewer {
       <div class="sc-look" id="scLookBox" role="group" aria-label="Picture quality" hidden><b>Picture quality</b><button data-look="auto"><b>Auto</b><span>Sharp, and eases off only if movement stays slow</span></button><button data-look="sharp"><b>Sharper</b><span>Always full detail; big towns may feel slower</span></button><button data-look="smooth"><b>Smoother</b><span>A little softer, easier on your device</span></button></div>
       <div class="sc-note" id="scNote"></div><button class="sc-why" id="scWhy">Why it looks this way</button><div class="sc-pace" id="scPace" role="group" aria-label="Your speed" hidden><button data-pace="0">Walk</button><button data-pace="1">Run</button><button data-pace="2">Ride a colt</button></div><button class="sc-jesus" id="scJesus" hidden>Go to Jesus</button>
       <div class="sc-src" id="scSrc" hidden><button class="sc-x" id="scSrcX" aria-label="Close">×</button><div id="scSrcB"></div></div>
-      <div class="sc-card" id="scCard" hidden><b id="scCardT"></b><p id="scCardP"></p><p class="sc-ref" id="scCardR"></p><div class="sc-more" id="scMore"></div><button id="scTalk">Talk</button>
+      <div class="sc-card" id="scCard" hidden><b id="scCardT"></b><div class="sc-more" id="scMore"></div><p id="scCardP"></p><p class="sc-ref" id="scCardR"></p><button id="scTalk">Talk</button>
         <div class="sc-nav" id="scNav" hidden><button id="scPrev" aria-label="Previous stop">‹</button><span id="scCount"></span><button id="scNext" aria-label="Next stop">›</button><button id="scListen" class="ghost" hidden>Listen</button><button id="scEnd" class="ghost">End tour</button></div></div>
       <div class="sc-joy" id="scJoy" hidden><div id="scKnob"></div></div>
       <div class="sc-hint" id="scHint"></div>`);
@@ -1595,6 +1593,7 @@ class Viewer {
     for (const n of W.npcs) {
       const m = n.mesh; const d2 = m.position.distanceToSquared(cam), far = d2 > 250 * 250;
       if (m.userData.lod) m.userData.lod(d2 < (m.userData.near && m.userData.near.visible ? 44 * 44 : 36 * 36)); // detailed body only when close
+      if (!this.film) m.visible = d2 < 240 * 240; // too small to see beyond this
       n.phase += dt;
       if (n.talking > 0) { n.talking -= dt; this.animFig(m, n.him ? n.phase * 1.4 : n.phase * 3, 'talk'); continue; } // praying and sleeping people keep their pose (people.js)
       const b = n.behavior;
@@ -1624,7 +1623,7 @@ class Viewer {
         }
         if (!far) this.animFig(m, n.phase * (n.speed || 1) * 3, moving ? 'walk' : b === 'graze' ? 'feed' : 'stand');
       } else if (!far) this.animFig(m, n.phase * 2, b === 'work' ? 'work' : b === 'talk' || b === 'teach' ? 'talk' : b === 'sit' ? 'sit' : 'stand');
-      if (b === 'sit') m.position.y = W.heightAt(m.position.x, m.position.z, m.position.y + 0.5) - 0.42;
+      if (b === 'sit') m.position.y = W.heightAt(m.position.x, m.position.z, m.position.y + 0.5 - (n.seat || 0)) - 0.42 + (n.seat || 0);
     }
   }
   dispose() {
