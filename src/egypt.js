@@ -110,7 +110,7 @@ function vault(W, x, z, w, L, h, col, y = 0) {
 function silo(W, x, z, r, h, col = '#d9ccb0') { W.add(new THREE.LatheGeometry([[r, -0.3], [r, h * 0.3], [r * 0.9, h * 0.58], [r * 0.62, h * 0.83], [r * 0.26, h * 0.97], [r * 0.24, h * 1.02], [0, h * 1.02]].map(p => V(...p)), 24), W.mat(col, { kind: 'plaster' }), x, W.gy(x, z), z); W.box(0.7, 0.8, 0.14, WOOD, x, W.gy(x, z) + 0.3, z + r + 0.01); W.colliders.push({ x, z, r: r + 0.1 }); }
 const heap = (W, x, z, r, h, col) => W.add(new THREE.LatheGeometry([[r, -0.1], [r * 0.75, h * 0.35], [r * 0.35, h * 0.82], [0, h]].map(p => V(...p)), 14), W.mat(col, { kind: 'ground' }), x, W.gy(x, z), z);
 // papyrus reeds: tall stems with feathery heads, drawn as one batch
-function papyrus(W, spots) {
+export function papyrus(W, spots) {
   const q = new THREE.Quaternion(), m = new THREE.Matrix4(), up = new THREE.Vector3(0, 1, 0);
   const stems = [], heads = []; // one clump of leaning stems, each with a feathery tuft of fine rays
   for (let k = 0; k < 7; k++) {

@@ -248,7 +248,7 @@ BLE.periods = [
       txt: "A store city built by Hebrew labor in the Wadi Tumilat, the corridor from the delta toward Sinai. Both Tell el-Retabeh and Tell el-Maskhuta have been proposed.",
       see: "Storehouses, a temple of Atum and brick-making yards with straw and Nile mud.",
       refs: [["Exod 1:11", "Pithom and Raamses built as store cities"], ["Exod 5:6-19", "Bricks without straw"]] },
-    { site: "redsea", view: "world", scene: "desert",
+    { site: "redsea", view: "world", scene: "redsea",
       txt: "God parts the sea and Israel crosses on dry ground while Pharaoh's chariots are overthrown. The Hebrew is Yam Suf, 'Sea of Reeds'; proposals include the lakes along today's Suez Canal, the Gulf of Suez and the Gulf of Aqaba.",
       see: "Marshy lakes and desert shore on Egypt's eastern frontier, guarded by Egyptian forts.",
       refs: [["Exod 14:21-31", "The crossing of the sea"], ["Exod 15:1-21", "The Song of Moses and Miriam"], ["1 Cor 10:1-2", "Paul: 'baptized into Moses in the cloud and in the sea'"]] },

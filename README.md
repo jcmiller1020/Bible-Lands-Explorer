@@ -56,6 +56,9 @@ src/
   jesus.js        where Jesus and the disciples stand, and the Gospel words they speak
   garden.js       Gethsemane at night
   golgotha.js     Golgotha, outside the city wall
+  sea.js          the crossing of the sea
+  crowd.js        large crowds of people and animals, drawn cheaply
+  epics.js        the David and Goliath and Exodus scenes
   detail.js       loads sharper squares of the map when you zoom in
   quality.js      decides how sharply towns are drawn (Auto, Sharper, Smoother)
   gfx.js          the look of the towns: stone and plaster textures, sky, light, shadows

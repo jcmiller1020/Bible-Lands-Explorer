@@ -14,7 +14,8 @@ import { buildGarden } from './garden.js';
 import { buildGolgotha, cross } from './golgotha.js';
 import { buildTemple, kidron, kept } from './temple.js';
 import { Explore } from './explore.js';
-import { Film, sceneById } from './cutscenes.js';
+import { Film, sceneById, stageOf } from './cutscenes.js';
+import { buildSea } from './sea.js';
 import { CROSSES, rise, near, makeGroundAround, buildCalvary } from './calvary.js';
 
 // ---------- small helpers ----------
@@ -539,7 +540,7 @@ class World {
     const cloth = this.clothMat || (this.clothMat = makeMaterial('#ffffff', 'cloth', { vertexColors: true, rough: 0.92, env: 0.6, side: THREE.DoubleSide }));
     const skin = this.skinMat || (this.skinMat = makeMaterial('#ffffff', 'plain', { vertexColors: true, rough: 0.72, env: 0.5, side: THREE.DoubleSide }));
     this.figN = (this.figN || 0) + 1;
-    return buildPerson(o, rng((this.opt.seed || 7) * 131 + this.figN * 7919), cloth, skin, (n, u) => this.carried(o.carry, n, u));
+    return buildPerson(o, rng(o.seed || (this.opt.seed || 7) * 131 + this.figN * 7919), cloth, skin, (n, u) => this.carried(o.carry, n, u));
   }
   carried(kind, n, u) { // things in people's hands or on their heads
     const M = (geo, c, x, y, z, parent = n, opt) => { const m = new THREE.Mesh(geo, this.mat(c, opt)); m.position.set(x, y, z); parent.add(m); return m; };
@@ -1166,6 +1167,7 @@ STYLES.mesopotamia = (W, o) => {
 
 // Egypt: see egypt.js
 for (const [k, f] of Object.entries({ jezreel: buildJezreel, shiloh: buildShiloh, ruthtown: buildBethlehem, gibeah: buildGibeah, elah: buildElah, gath: buildGath, engedi: buildEngedi, gilboa: buildGilboa, davidhebron: buildHebron, davidcity: buildDavidsCity, gezer: buildGezer, hazorgate: buildHazor, tyre: buildTyre, ezion: buildEzion, ephesus: buildEphesus, corinth: buildCorinth, athens: buildAthens, rome: buildRome })) STYLES[k] = (W, o) => f(W, o, look);
+STYLES.redsea = (W, o) => buildSea(W, o, look);
 STYLES.memphis = (W, o) => buildMemphis(W, o, look); STYLES.goshen = (W, o) => buildGoshen(W, o, look); STYLES.rameses = (W, o) => buildRameses(W, o, look); STYLES.pithom = (W, o) => buildPithom(W, o, look);
 
 STYLES.tabernacle = (W, o) => {
@@ -1327,7 +1329,7 @@ export function npcVoice(n) {
 }
 
 // ---------- public API ----------
-export const STYLE_NAMES = { gethsemane: 'Garden on the Mount of Olives', golgotha: 'Outside the city wall', galilee: 'Galilean lakeside village', jerusalem: "Herod's Temple Mount", iron: 'Israelite walled town', bronze: 'Canaanite city', camp: "Herdsmen's tent camp", judean: 'Jewish hill village', roman: 'Greco-Roman city', mesopotamia: 'Mesopotamian city', memphis: 'Memphis, old capital of Egypt', goshen: 'Goshen, in the Nile delta', rameses: 'Rameses, royal city of the delta', pithom: 'Pithom, a store city', tabernacle: 'Wilderness camp and tabernacle', desert: 'Open country', lachish: 'Lachish under Assyrian siege, 701 BC', ephesus: 'Ephesus in Paul\'s day', corinth: 'Corinth in Paul\'s day', athens: 'Athens in Paul\'s day', rome: 'Rome when Paul came, about AD 60', jezreel: 'The Jezreel Valley in the days of the judges', shiloh: 'The house of the LORD at Shiloh', ruthtown: 'Bethlehem at the barley harvest', gibeah: 'Saul\'s hometown', elah: 'The Valley of Elah', gath: 'Gath of the Philistines', engedi: 'The oasis of En-gedi', gilboa: 'Mount Gilboa', davidhebron: 'Hebron, David\'s first capital', davidcity: 'The City of David and Solomon\'s Temple', gezer: 'Gezer, Solomon\'s gate city', hazorgate: 'Hazor under Solomon', tyre: 'Tyre, the island city', ezion: 'Solomon\'s harbor on the Red Sea', nazareth: 'The village of Nazareth' };
+export const STYLE_NAMES = { gethsemane: 'Garden on the Mount of Olives', golgotha: 'Outside the city wall', galilee: 'Galilean lakeside village', jerusalem: "Herod's Temple Mount", iron: 'Israelite walled town', bronze: 'Canaanite city', camp: "Herdsmen's tent camp", judean: 'Jewish hill village', roman: 'Greco-Roman city', mesopotamia: 'Mesopotamian city', memphis: 'Memphis, old capital of Egypt', goshen: 'Goshen, in the Nile delta', rameses: 'Rameses, royal city of the delta', redsea: 'The crossing of the sea', pithom: 'Pithom, a store city', tabernacle: 'Wilderness camp and tabernacle', desert: 'Open country', lachish: 'Lachish under Assyrian siege, 701 BC', ephesus: 'Ephesus in Paul\'s day', corinth: 'Corinth in Paul\'s day', athens: 'Athens in Paul\'s day', rome: 'Rome when Paul came, about AD 60', jezreel: 'The Jezreel Valley in the days of the judges', shiloh: 'The house of the LORD at Shiloh', ruthtown: 'Bethlehem at the barley harvest', gibeah: 'Saul\'s hometown', elah: 'The Valley of Elah', gath: 'Gath of the Philistines', engedi: 'The oasis of En-gedi', gilboa: 'Mount Gilboa', davidhebron: 'Hebron, David\'s first capital', davidcity: 'The City of David and Solomon\'s Temple', gezer: 'Gezer, Solomon\'s gate city', hazorgate: 'Hazor under Solomon', tyre: 'Tyre, the island city', ezion: 'Solomon\'s harbor on the Red Sea', nazareth: 'The village of Nazareth' };
 
 export function createTown(style, opt, host) {
   const W = new World(opt);
@@ -1343,7 +1345,7 @@ let PACE = 0; // kept while you move from town to town
 class Viewer {
   constructor(W, host, opt) {
     this.W = W; this.opt = opt; this.host = host;
-    this.camera = new THREE.PerspectiveCamera(60, 1, 0.3, 5000);
+    this.camera = new THREE.PerspectiveCamera(60, 1, 0.3, 5000); W.cam = this.camera; W.move = (m, ph, act) => this.animFig(m, ph, act);
     this.mode = 'fly'; this.yaw = 0.6; this.pitch = 0.5; this.dist = W.overviewDist; this.auto = true;
     this.keys = {}; this.joy = { x: 0, y: 0 }; this.t = 0; this.talkN = 0;
     // player
@@ -1466,9 +1468,9 @@ class Viewer {
     this.setMode('walk'); this.player.position.set(x, this.W.heightAt(x, z, y), z); this.vy = 0; this.pyaw = Math.atan2(tx - x, tz - z); this.player.rotation.y = this.pyaw; this.cyaw = this.pyaw + Math.PI + 0.25; this.cpitch = 0.2; if (this.colt) this.colt.rotation.y = this.pyaw;
   }
   playScene(id) {
-    const d = sceneById(id); if (!d || this.film) return; if (!this.W.calvary) { if (this.opt.goStop) this.opt.goStop(d.site, id); return; }
+    const d = sceneById(id); const K = d && stageOf(this.W, d); if (!d || this.film) return; if (!K) { if (this.opt.goStop) this.opt.goStop(d.site, id); return; }
     if (this.tour != null) this.tourEnd(); if (this.opt.stopSpeak) this.opt.stopSpeak(); this.keys = {}; this.joy.x = this.joy.y = 0; this.$('scCard').hidden = true; this.near = null; if (this.camera.view) this.camera.clearViewOffset(); this.lift = 0;
-    this.film = new Film(this, d, () => { this.film = null; const K = this.W.calvary, at = ([x, z]) => [x + K.ox, z + K.oz]; this.stand(...at(d.stand), ...at(d.look)); });
+    this.film = new Film(this, d, () => { this.film = null; const at = ([x, z]) => [x + K.ox, z + K.oz]; this.stand(...at(d.stand), ...at(d.look)); });
   }
   goToJesus() { // walk mode, standing a few steps in front of him
     const j = this.W.jesus; if (!j) return; const [x, z] = j.from, q = j.npc.mesh.position;
@@ -1593,6 +1595,7 @@ class Viewer {
     for (const n of W.npcs) {
       const m = n.mesh; const d2 = m.position.distanceToSquared(cam), far = d2 > 250 * 250;
       if (m.userData.lod) m.userData.lod(d2 < (m.userData.near && m.userData.near.visible ? 44 * 44 : 36 * 36)); // detailed body only when close
+      if (n.film) continue; // moved by the scene that is playing
       if (!this.film) m.visible = d2 < 240 * 240; // too small to see beyond this
       n.phase += dt;
       if (n.talking > 0) { n.talking -= dt; this.animFig(m, n.him ? n.phase * 1.4 : n.phase * 3, 'talk'); continue; } // praying and sleeping people keep their pose (people.js)
@@ -1622,7 +1625,7 @@ class Viewer {
           }
         }
         if (!far) this.animFig(m, n.phase * (n.speed || 1) * 3, moving ? 'walk' : b === 'graze' ? 'feed' : 'stand');
-      } else if (!far) this.animFig(m, n.phase * 2, b === 'work' ? 'work' : b === 'talk' || b === 'teach' ? 'talk' : b === 'sit' ? 'sit' : 'stand');
+      } else if (!far) this.animFig(m, n.phase * 2, b === 'work' ? 'work' : b === 'talk' || b === 'teach' ? 'talk' : b === 'sit' ? 'sit' : b === 'dance' ? 'dance' : 'stand');
       if (b === 'sit') m.position.y = W.heightAt(m.position.x, m.position.z, m.position.y + 0.5 - (n.seat || 0)) - 0.42 + (n.seat || 0);
     }
   }

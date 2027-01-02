@@ -5,6 +5,7 @@ import * as THREE from 'three';
 import { surface } from './people.js';
 import { HIM, PETER, JOHN } from './jesus.js';
 import { TOMB as T, CROSSES } from './calvary.js';
+import { EPIC_SCENES, EPIC_CAST, EPIC_PROPS, EPIC_WHO, EPIC_LIGHT } from './epics.js';
 
 const mix = (a, b, t) => a + (b - a) * t, ease = t => { t = Math.min(1, Math.max(0, t)); return t * t * (3 - 2 * t); }, TAU = Math.PI * 2, toward = (x, z, a, b) => Math.atan2(a - x, b - z);
 
@@ -163,26 +164,30 @@ export const SCENES = [
       go: c => { c.walk('magdalene', c.away, 0, 1.9, 'run', 'run'); } },
   ] },
 ];
+SCENES.push(...EPIC_SCENES); Object.assign(CAST, EPIC_CAST); Object.assign(PROPS, EPIC_PROPS); Object.assign(WHO, EPIC_WHO); Object.assign(LIGHT, EPIC_LIGHT);
+// where a scene can play in this town: the cross-and-tomb area, or a town's own stage
+export const stageOf = (W, d) => d.site === 'golgotha' ? W.calvary : W.stage && W.stage.id === d.site ? W.stage : null;
 export const sceneById = id => SCENES.find(s => s.id === id);
 
 // ---------- the player ----------
 const CHARS = 13.5; // about how many letters are read each second
 export class Film {
   constructor(viewer, def, done) {
-    const v = this.v = viewer, W = this.W = v.W, K = W.calvary; this.def = def; this.done = done; this.ox = K.ox; this.oz = K.oz; this.G = K.G; this.figs = {}; this.props = {}; this.group = new THREE.Group(); W.scene.add(this.group);
+    const v = this.v = viewer, W = this.W = v.W, K = this.K = stageOf(W, def); this.def = def; this.done = done; this.ox = K.ox; this.oz = K.oz; this.G = K.G; this.figs = {}; this.props = {}; this.group = new THREE.Group(); W.scene.add(this.group);
     this.run = [[22, 20.5], [6, 15], [-8, 4.5], [-16, -6], [-18, -15], [-20, -16], [-30.9, -15.9]];
     this.away = [[-28, -16], [-20, -16], [-16.8, -14], [-15.5, -6], [-9, 4], [4, 15]];
-    this.hidden = W.npcs.filter(n => n.mesh.visible && Math.hypot(n.mesh.position.x - K.ox, n.mesh.position.z - K.oz) < 75).map(n => n.mesh); for (const m of this.hidden) m.visible = false;
+    if (K.all) for (const n of W.npcs) n.mesh.visible = true;
+    this.hidden = W.npcs.filter(n => def.hide ? def.hide.test(n.name || '') : n.mesh.visible && Math.hypot(n.mesh.position.x - K.ox, n.mesh.position.z - K.oz) < 75).map(n => n.mesh); for (const m of this.hidden) m.visible = false;
     for (const k of ['player', 'colt', 'rider']) if (v[k] && v[k].visible) { v[k].visible = false; this.hidden.push(v[k]); }
     const s = W.sun, u = W.skyMesh.material.uniforms, hemi = W.scene.children.find(o => o.isHemisphereLight), c = v.camera;
-    this.keep = { sun: s.color.clone(), k: s.intensity, off: W.sunOffset.clone(), a: u.a.value.clone(), b: u.b.value.clone(), dir: u.sun.value.clone(), night: u.night.value, hemi: hemi.intensity, env: W.scene.environmentIntensity, fog: W.scene.fog.color.clone(), exp: W.exposure, near: c.near, fov: c.fov, cen: W.center.clone(), lamp: K.lamp.intensity };
+    this.keep = { sun: s.color.clone(), k: s.intensity, off: W.sunOffset.clone(), a: u.a.value.clone(), b: u.b.value.clone(), dir: u.sun.value.clone(), night: u.night.value, hemi: hemi.intensity, env: W.scene.environmentIntensity, fog: W.scene.fog.color.clone(), exp: W.exposure, near: c.near, fov: c.fov, cen: W.center.clone(), lamp: K.lamp ? K.lamp.intensity : 0 };
     this.hemi = hemi; c.near = 0.12; this.ui(); this.shot(0);
   }
   // ----- helpers the shots use -----
   g(x, z) { return this.W.gy(x + this.ox, z + this.oz) - this.G; }
   fig(name) {
     let m = this.figs[name]; if (m) { m.visible = true; return m; }
-    const o = CAST[name]; m = this.figs[name] = this.W.figure({ ...o, scale: o.female ? 0.96 : 1 }); m.userData.detail();
+    const o = CAST[name]; m = this.figs[name] = this.W.figure({ ...o, scale: o.scale || (o.female ? 0.96 : 1) }); m.userData.detail();
     if (o.glow) m.traverse(q => { if (q.isMesh) { q.material = q.material.clone(); q.material.emissive = new THREE.Color('#fff3d8'); q.material.emissiveIntensity = q.material.roughness > 0.8 ? o.glow : 0.12; q.castShadow = false; } });
     this.group.add(m); return m;
   }
@@ -199,7 +204,11 @@ export class Film {
   }
   walk(name, pts, t0, speed, how, then, face) { const p = this.along(pts, Math.max(0, this.t - t0) * speed), stop = p.over || this.t < t0; const m = this.put(name, p.x, p.z, p.r); if (p.over && face) { m.turn = Math.min(1, (m.turn || 0) + this.dt * 2); let d = toward(p.x, p.z, ...face) - p.r; d = ((d + Math.PI * 3) % TAU) - Math.PI; m.rotation.y = p.r + d * ease(m.turn); } else m.turn = 0; this.act(name, stop ? then : how, stop ? 0.5 : how === 'run' ? 1 : speed); return p.over; }
   runner(name, d, side, speed) { const p = this.along(this.run, d); this.put(name, p.x + Math.cos(p.r) * side, p.z - Math.sin(p.r) * side, p.r); this.act(name, 'run', speed / 4.3); }
-  stone(k) { this.W.calvary.roll(k); }
+  stone(k) { if (this.K.roll) this.K.roll(k); }
+  army(name, fn) { // move a whole group of the town's own people; fn(i, home) gives [x, z, face, act, rate]
+    let i = 0; for (const n of this.W.npcs) if (n.name === name) { const m = n.mesh, h = n.was ||= { x: m.position.x, z: m.position.z, r: m.rotation.y, y: m.position.y }, q = fn(i++, h); n.film = true; m.position.set(q[0], this.W.gy(q[0], q[1]), q[1]); m.rotation.y = q[2]; this.v.animFig(m, this.t * (q[3] === 'run' ? 10 : q[3] === 'walk' ? 5.2 : 2) * (q[4] || 1) + i * 1.7, q[3]); }
+  }
+  freeArmies() { for (const n of this.W.npcs) if (n.film) { n.film = false; n.mesh.position.set(n.was.x, n.was.y, n.was.z); n.mesh.rotation.y = n.was.r; } if (this.K.reset) this.K.reset(); }
   onCross(k) { // Jesus on the cross (k = 0), then let down gently in the linen (k = 1)
     let m = this.figs.him; if (!m) { m = this.figs.him = this.W.figure({ ...HIM, pose: 'cross' }); m.userData.detail(); this.group.add(m); } m.visible = true;
     m.position.set(CX + this.ox, this.G + HILL + mix(0.42, 0.04, k), CZ + 0.17 + k * 0.34 + this.oz); m.rotation.set(0.1 * k, 0, 0); m.scale.setScalar(1);
@@ -228,7 +237,7 @@ export class Film {
   shot(i) {
     const S = this.def.shots; if (i >= S.length) { this.finish(); return; } if (i < 0) i = 0;
     this.i = i; this.t = 0; this.dt = 0; this.ending = 0; this.saying = -1; this.spoken = false; for (const o of [...Object.values(this.figs), ...Object.values(this.props)]) { o.visible = false; o.turn = 0; }
-    this.stone(this.def.stone); const s = S[i], len = s.say.reduce((n, l) => n + l[1].length / CHARS + 0.9, 0); this.len = Math.max(s.min, len); this.bar.style.width = (i / S.length * 100) + '%'; this.line(0);
+    this.freeArmies(); this.stone(this.def.stone); const s = S[i], len = s.say.reduce((n, l) => n + l[1].length / CHARS + 0.9, 0); this.len = Math.max(s.min, len); this.bar.style.width = (i / S.length * 100) + '%'; this.line(0);
   }
   line(n) {
     const s = this.def.shots[this.i], l = s.say[n], id = this.token = (this.token || 0) + 1; this.now = n; if (!l) { this.spoken = true; return; }
@@ -246,10 +255,10 @@ export class Film {
     for (const q of this.timers || []) { q.s -= dt; if (q.s <= 0 && !q.done) { q.done = true; if (q.i === this.i) q.fn(); } } if (this.timers) this.timers = this.timers.filter(q => !q.done); if (this.over) return;
     const k = Math.min(1, this.t / this.len), e = ease(k) * 0.5 + k * 0.5; s.go && s.go(this);
     const L = s.light || this.def.light; Array.isArray(L) ? this.light(L[0], L[1], k) : this.light(L);
-    const lamp = W.calvary.lamp; if (s.lamp) { lamp.color.set(s.lamp[0]); lamp.intensity = s.lamp[1] * (s.lamp[0] === '#ffae62' ? 0.94 + 0.05 * Math.sin(this.t * 9) + 0.03 * Math.sin(this.t * 23) : 1); } else lamp.intensity = 0;
-    const [c, a] = s.view ? s.view(this) : [s.cam.map((q, i) => mix(q, (s.cam2 || s.cam)[i], e)), s.at.map((q, i) => mix(q, (s.at2 || s.at)[i], e))], cam = v.camera, tall = cam.aspect < 1, P = (p, o) => o.set(p[0] + this.ox, p[1] + this.G, p[2] + this.oz), look = P(a, new THREE.Vector3());
+    const lamp = this.K.lamp; if (!lamp) ; else if (s.lamp) { lamp.color.set(s.lamp[0]); lamp.intensity = s.lamp[1] * (s.lamp[0] === '#ffae62' ? 0.94 + 0.05 * Math.sin(this.t * 9) + 0.03 * Math.sin(this.t * 23) : 1); } else lamp.intensity = 0;
+    const [c, a] = s.view ? s.view(this) : [s.cam.map((q, i) => mix(q, (s.cam2 || s.cam)[i], e)), s.at.map((q, i) => mix(q, (s.at2 || s.at)[i], e))], cam = v.camera, tall = cam.aspect < 1, up = s.rel ? this.g(...s.rel) : 0, P = (p, o) => o.set(p[0] + this.ox, p[1] + this.G + up, p[2] + this.oz), look = P(a, new THREE.Vector3());
     P(c, cam.position); const fov = s.fov || 44; cam.fov = tall ? Math.min(78, fov * 1.42) : fov; cam.updateProjectionMatrix(); cam.lookAt(look); cam.updateMatrixWorld();
-    W.sun.position.copy(look).add(W.sunOffset); W.sun.target.position.copy(look); const sc = W.sun.shadow.camera; if (sc.right !== 17) { sc.left = sc.bottom = -17; sc.right = sc.top = 17; sc.updateProjectionMatrix(); }
+    W.sun.position.copy(look).add(W.sunOffset); W.sun.target.position.copy(look); const sc = W.sun.shadow.camera, sr = s.sh || 17; if (sc.right !== sr) { sc.left = sc.bottom = -sr; sc.right = sc.top = sr; sc.updateProjectionMatrix(); }
     if (this.spoken && this.t >= s.min && !this.ending) this.ending = 0.001; if (this.ending) this.ending += dt;
     this.black.style.opacity = this.ending ? Math.min(1, this.ending / 0.5) : Math.max(0, 1 - this.t / 0.6); this.title.style.opacity = this.i === 0 ? Math.min(1, this.t * 2) * Math.max(0, Math.min(1, 5.5 - this.t)) : 0;
     if (this.ending > 0.55) this.shot(this.i + 1);
@@ -261,12 +270,12 @@ export class Film {
     this.v.host.classList.add('filming');
   }
   finish() {
-    this.over = true; this.bar.style.width = '100%'; this.cap.hidden = true; this.black.style.opacity = 0.55; const i = SCENES.indexOf(this.def), nx = SCENES[i + 1];
+    this.over = true; this.bar.style.width = '100%'; this.cap.hidden = true; this.black.style.opacity = 0.55; const own = SCENES.filter(s => s.site === this.def.site), nx = own[own.indexOf(this.def) + 1];
     this.endEl.innerHTML = `<b>${this.def.title}</b><p>${this.def.ref}</p>${nx ? `<button data-f="play:${nx.id}">▶ Next: ${nx.title}</button>` : ''}<button class="ghost" data-f="again">Watch again</button><button class="ghost" data-f="close">Look around here</button>`; this.endEl.hidden = false; const b = this.endEl.querySelector('button'); b && b.focus && b.focus();
   }
   close(quiet) {
     if (this.shut) return; this.shut = this.over = true; clearTimeout(this.guard); if (this.v.opt.stopSpeak) { this.saying = -2; this.v.opt.stopSpeak(); }
-    const K = this.keep, W = this.W, u = W.skyMesh.material.uniforms, c = this.v.camera; W.sun.color.copy(K.sun); W.sun.intensity = K.k; W.sunOffset.copy(K.off); u.a.value.copy(K.a); u.b.value.copy(K.b); u.sun.value.copy(K.dir); u.night.value = K.night; this.hemi.intensity = K.hemi; W.scene.environmentIntensity = K.env; W.scene.fog.color.copy(K.fog); W.exposure = K.exp; W.calvary.lamp.intensity = K.lamp; c.near = K.near; c.fov = K.fov; c.updateProjectionMatrix(); this.stone(0);
+    const K = this.keep, W = this.W, u = W.skyMesh.material.uniforms, c = this.v.camera; W.sun.color.copy(K.sun); W.sun.intensity = K.k; W.sunOffset.copy(K.off); u.a.value.copy(K.a); u.b.value.copy(K.b); u.sun.value.copy(K.dir); u.night.value = K.night; this.hemi.intensity = K.hemi; W.scene.environmentIntensity = K.env; W.scene.fog.color.copy(K.fog); W.exposure = K.exp; if (this.K.lamp) this.K.lamp.intensity = K.lamp; c.near = K.near; c.fov = K.fov; c.updateProjectionMatrix(); this.freeArmies(); this.stone(0);
     for (const m of this.hidden) m.visible = true; this.group.traverse(o => { if (o.geometry) o.geometry.dispose(); }); W.scene.remove(this.group); this.el.remove(); this.v.host.classList.remove('filming'); this.done(quiet);
   }
 }

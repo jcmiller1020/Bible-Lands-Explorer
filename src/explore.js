@@ -1,6 +1,6 @@
 // Finding your way: the Places menu, the markers you can click, and the extra buttons on a card
 // (hear what Jesus said here, try something, play a scene, go to a linked place).
-import { SCENES } from './cutscenes.js';
+import { SCENES, stageOf } from './cutscenes.js';
 
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const ICON = { play: '<svg viewBox="0 0 24 24" width="18" height="18"><path d="M8 5v14l11-7z" fill="currentColor"/></svg>', place: '<svg viewBox="0 0 24 24" width="16" height="16"><circle cx="12" cy="12" r="5" fill="currentColor"/></svg>', him: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M4 5h16v11H10l-5 4v-4H4z"/></svg>', talk: '<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><circle cx="6" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="18" cy="12" r="2"/></svg>' };
@@ -8,7 +8,7 @@ let PINS = true; try { PINS = localStorage.getItem('ble-pins') !== 'off'; } catc
 
 export class Explore {
   constructor(v) {
-    this.v = v; const W = v.W, K = W.calvary; this.scenes = K && W.jesus ? SCENES.map(s => ({ ...s, x: s.at[0] + K.ox, z: s.at[1] + K.oz })) : [];
+    this.v = v; const W = v.W, on = s => stageOf(W, s); this.scenes = SCENES.filter(s => on(s) && (W.jesus || s.site !== 'golgotha')).map(s => ({ ...s, x: s.at[0] + on(s).ox, z: s.at[1] + on(s).oz }));
     this.pins = []; this.tick = 0; this.box = v.$('scPins'); this.menu = v.$('scMenu'); this.btn = v.$('scPlaces');
     if (!this.box || !this.box.append || typeof document === 'undefined' || !document.createElement) { this.off = true; return; }
     for (const s of this.scenes) this.pin('play', s, s.x, W.gy(s.x, s.z) + 2.7, s.z, s.title);

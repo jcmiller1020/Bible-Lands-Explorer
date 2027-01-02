@@ -24,7 +24,7 @@ ACCENT = int(os.environ.get('ACCENT', '1'))
 NARRATOR = 'af_heart'
 # the name in the site's code -> the voices mixed to make it (the breathy or muffled ones are replaced)
 MIX = {'af_bella': {'af_bella': .7, 'ef_dora': .3}, 'af_nicole': {'af_nova': .65, 'ef_dora': .35}, 'af_sarah': {'af_sarah': .7, 'if_sara': .3}, 'af_aoede': {'af_alloy': .7, 'if_sara': .3}, 'af_kore': {'af_jessica': .65, 'ef_dora': .35}, 'af_sky': {'af_sky': .75, 'ef_dora': .25},
-       'am_michael': {'am_michael': .7, 'em_alex': .3}, 'am_adam': {'am_adam': .65, 'im_nicola': .35}, 'am_eric': {'am_puck': .6, 'em_alex': .4}, 'am_liam': {'am_liam': .65, 'em_alex': .35}, 'am_onyx': {'am_echo': .6, 'im_nicola': .4}, 'bm_george': {'bm_george': .65, 'em_alex': .35}, 'bm_lewis': {'bm_lewis': .7, 'im_nicola': .3}, 'am_fenrir': {'am_fenrir': .65, 'im_nicola': .35}}
+       'am_michael': {'am_michael': .7, 'em_alex': .3}, 'am_adam': {'am_adam': .65, 'im_nicola': .35}, 'am_eric': {'am_puck': .6, 'em_alex': .4}, 'af_nova': {'af_nova': .75, 'ef_dora': .25}, 'am_puck': {'am_puck': .7, 'im_nicola': .3}, 'am_liam': {'am_liam': .65, 'em_alex': .35}, 'am_onyx': {'am_echo': .6, 'im_nicola': .4}, 'bm_george': {'bm_george': .65, 'em_alex': .35}, 'bm_lewis': {'bm_lewis': .7, 'im_nicola': .3}, 'am_fenrir': {'am_fenrir': .65, 'im_nicola': .35}}
 def accented(p):
     p = p.replace('ɾ', 't')
     for a, b in [('ɚ', 'əɾ'), ('ɜːɹ', 'eɾ'), ('ɜː', 'eɾ'), ('ɹ', 'ɾ'), ('oʊ', 'oː'), ('eɪ', 'eː')]: p = p.replace(a, b)
